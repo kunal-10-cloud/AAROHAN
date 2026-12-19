@@ -22,3 +22,4 @@ samconfig.local.toml
 # Local data
 data/snapshots/
 .localstack/
+data/aqi_cache/
