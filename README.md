@@ -22,6 +22,7 @@ Winter health for North India: a responsive website for families and the hospita
 | [docs/07-layers-and-dependencies.md](docs/07-layers-and-dependencies.md) | Build layers (L0–L5), today's basic flows, phase dependencies |
 | [docs/08-demo-datasets.md](docs/08-demo-datasets.md) | Datasets per layer, access checked, synthetic generators, honesty badges |
 | [docs/phases/](docs/phases/README.md) | One folder per phase (0–12), each with `PRD.md`, `TECH_SPEC.md`, `TASKS.md` |
+| [docs/engineering/](docs/engineering/README.md) | How we work: ownership (proposed), workflow, PR rules, Notion summary |
 
 ## Phases at a glance
 

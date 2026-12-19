@@ -1,0 +1,39 @@
+# PROPOSED split, see docs/engineering/ownership.md. Assumption to confirm: partner login is kunal-10-cloud.
+# The last matching line wins.
+# Owners get review requests. Branch protection should require 1 approval from someone other than the author, not "code owner review", or authors could not merge in their own folders.
+*                           @ANANYA542 @kunal-10-cloud
+
+# Shared: contract needs both
+/contracts/                 @ANANYA542 @kunal-10-cloud
+/docs/DECISIONS.md          @ANANYA542 @kunal-10-cloud
+/services/core/             @ANANYA542
+/web/src/App.tsx            @ANANYA542
+/web/src/shared/            @ANANYA542
+/web/src/mocks/             @ANANYA542
+/infra/                     @kunal-10-cloud
+/Makefile                   @kunal-10-cloud
+/.github/                   @kunal-10-cloud
+
+# Ananya features
+/services/accounts/         @ANANYA542
+/services/devlogin/         @ANANYA542
+/services/households/       @ANANYA542
+/services/risk/             @ANANYA542
+/services/ingest/           @ANANYA542
+/services/sos/              @ANANYA542
+/services/saathi/           @ANANYA542
+/services/notify/           @ANANYA542
+/web/src/citizen/           @ANANYA542
+/web/src/authority/         @ANANYA542
+/web/src/admin/             @ANANYA542
+
+# Kunal features
+/services/hospitals/        @kunal-10-cloud
+/services/surge/            @kunal-10-cloud
+/services/alerts/           @kunal-10-cloud
+/services/rollups/          @kunal-10-cloud
+/services/replay/           @kunal-10-cloud
+/services/safety/           @kunal-10-cloud
+/services/health/           @kunal-10-cloud
+/web/src/hospital/          @kunal-10-cloud
+/web/src/district/          @kunal-10-cloud
