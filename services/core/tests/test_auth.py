@@ -1,4 +1,6 @@
+import importlib.util
 import json
+import pathlib
 
 import pytest
 
@@ -60,10 +62,11 @@ def test_crafted_id_cannot_break_out():
     assert not is_allowed(user("citizen", sub='x" , y'), "updateCapacity", "Hospital", "UP-KNP-H01", HOSPITAL)
 
 
-def test_dev_login_handler(monkeypatch):
-    import importlib.util, pathlib
-    spec = importlib.util.spec_from_file_location("devlogin", pathlib.Path(__file__).parents[2] / "devlogin/app.py")
-    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+def test_dev_login_handler():
+    path = pathlib.Path(__file__).parents[2] / "devlogin" / "app.py"
+    spec = importlib.util.spec_from_file_location("devlogin", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
     ok = mod.handler({"queryStringParameters": {"role": "citizen", "sub": "c1"}}, None)
     assert ok["statusCode"] == 200 and auth.identity(event(json.loads(ok["body"])["token"]))["sub"] == "c1"
     assert mod.handler({"queryStringParameters": {"role": "nope"}}, None)["statusCode"] == 400
