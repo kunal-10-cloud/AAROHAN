@@ -156,6 +156,77 @@ paths:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Sos'}}}}
         '403': {$ref: '#/components/responses/Error'}
         '409': {$ref: '#/components/responses/Error'}
+  # ---- C2: accounts, approvals, notifications ----
+  /accounts/signup:
+    post:
+      operationId: signUp
+      summary: Create the caller's Users item. Citizens are approved at once; health roles start "pending" (D-12..D-15)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/SignupInput'}}}
+      responses:
+        '201': {description: Created, content: {application/json: {schema: {$ref: '#/components/schemas/Account'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /me:
+    get:
+      operationId: getMe
+      summary: The caller's account (role, scope, approval status)
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Account'}}}}
+        '404': {$ref: '#/components/responses/Error'}
+  /accounts/pending:
+    get:
+      operationId: listPendingAccounts
+      summary: Sign-ups the caller may decide (super-admin all; hospital admin staff of own hospital)
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/AccountList'}}}}
+  /accounts/{userId}/approve:
+    post:
+      operationId: approveAccount
+      summary: Approve a pending sign-up
+      parameters: [{$ref: '#/components/parameters/userId'}]
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Account'}}}}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /accounts/{userId}/reject:
+    post:
+      operationId: rejectAccount
+      summary: Reject a pending sign-up with an optional reason
+      parameters: [{$ref: '#/components/parameters/userId'}]
+      requestBody:
+        content: {application/json: {schema: {type: object, additionalProperties: false, properties: {reason: {type: string, maxLength: 500}}}}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Account'}}}}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /notifications:
+    get:
+      operationId: listNotifications
+      summary: The caller's latest 50 notifications, newest first
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/NotificationList'}}}}
+  /notifications/{notificationId}/read:
+    post:
+      operationId: markNotificationRead
+      summary: Mark one notification read
+      parameters: [{name: notificationId, in: path, required: true, schema: {type: string}}]
+      responses:
+        '204': {description: Marked}
+        '404': {$ref: '#/components/responses/Error'}
+  /me/push-subscriptions:
+    post:
+      operationId: addPushSubscription
+      summary: Register a browser Web Push subscription (PushSubscription.toJSON())
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/PushSubscription'}}}
+      responses:
+        '204': {description: Saved}
+        '400': {$ref: '#/components/responses/Error'}
 components:
   securitySchemes:
     bearer: {type: http, scheme: bearer, bearerFormat: JWT, description: 'Cognito id token on AWS, dev token locally. Claims: sub, role, scopeId, status.'}
@@ -164,6 +235,7 @@ components:
     memberId: {name: memberId, in: path, required: true, schema: {type: string}}
     hospitalId: {name: hospitalId, in: path, required: true, schema: {$ref: '#/components/schemas/HospitalId'}}
     sosId: {name: sosId, in: path, required: true, schema: {type: string}}
+    userId: {name: userId, in: path, required: true, schema: {type: string}}
   responses:
     Error: {description: Error, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   schemas:
@@ -419,3 +491,61 @@ components:
       additionalProperties: false
       properties:
         items: {type: array, items: {$ref: '#/components/schemas/Sos'}}
+    SignupInput:
+      type: object
+      required: [role, name]
+      additionalProperties: false
+      properties:
+        role: {type: string, enum: [citizen, hospital_staff, hospital_admin, district_officer, health_authority]}
+        scopeId: {type: string, description: 'hospitalId for hospital roles, districtId for officers, state code (UP) for authority, empty for citizens'}
+        name: {type: string, minLength: 1, maxLength: 80}
+    AccountStatus: {type: string, enum: [new, pending, approved, rejected]}
+    Account:
+      type: object
+      required: [userId, role, scopeId, status, name]
+      additionalProperties: false
+      properties:
+        userId: {type: string}
+        name: {type: string}
+        email: {type: string}
+        role: {$ref: '#/components/schemas/Role'}
+        scopeId: {type: string}
+        status: {$ref: '#/components/schemas/AccountStatus'}
+        createdAt: {$ref: '#/components/schemas/Timestamp'}
+        decidedBy: {type: string}
+        decidedAt: {$ref: '#/components/schemas/Timestamp'}
+        reason: {type: string}
+    AccountList:
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Account'}}
+    Notification:
+      type: object
+      required: [notificationId, type, title, body, read, createdAt]
+      additionalProperties: false
+      properties:
+        notificationId: {type: string}
+        type: {type: string, enum: [sos.created, sos.acknowledged, surge.alert]}
+        title: {type: string}
+        body: {type: string}
+        link: {type: string}
+        read: {type: boolean}
+        createdAt: {$ref: '#/components/schemas/Timestamp'}
+    NotificationList:
+      type: object
+      required: [items, unread]
+      additionalProperties: false
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Notification'}}
+        unread: {type: integer, minimum: 0}
+    PushSubscription:
+      type: object
+      required: [endpoint, keys]
+      properties:
+        endpoint: {type: string, format: uri}
+        keys:
+          type: object
+          required: [p256dh, auth]
+          properties: {p256dh: {type: string}, auth: {type: string}}

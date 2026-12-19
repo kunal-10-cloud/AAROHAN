@@ -30,3 +30,7 @@ when { principal.role == "super_admin" };
 // Nobody except citizens acts before approval.
 forbid (principal, action, resource)
 when { principal.status != "approved" && principal.role != "citizen" };
+
+// Hospital admins approve or reject staff sign-ups for their own hospital (D-13). Super-admin is covered above.
+permit (principal, action == Action::"approveAccount", resource is Account)
+when { principal.role == "hospital_admin" && resource.role == "hospital_staff" && principal.scopeId == resource.scopeId };

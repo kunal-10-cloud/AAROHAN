@@ -1,0 +1,4 @@
+{"items": [
+  {"userId": "dev-staff-2", "name": "Sunita Verma", "role": "hospital_staff", "scopeId": "UP-KNP-H01", "status": "pending", "createdAt": "2026-12-19T10:15:00+05:30"},
+  {"userId": "dev-officer-2", "name": "Amit Tiwari", "role": "district_officer", "scopeId": "UP-LKO", "status": "pending", "createdAt": "2026-12-19T10:40:00+05:30"}
+]}

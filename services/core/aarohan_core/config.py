@@ -3,9 +3,12 @@ import os
 from functools import cache
 
 PROFILE_DEFAULTS = {
-    "local": {"DYNAMODB_ENDPOINT": "http://localhost:8000", "AUTH_MODE": "dev", "LLM_BACKEND": "templates"},
-    "hybrid": {"DYNAMODB_ENDPOINT": "http://localhost:8000", "AUTH_MODE": "dev", "LLM_BACKEND": "bedrock"},
-    "aws": {"DYNAMODB_ENDPOINT": "", "AUTH_MODE": "cognito", "LLM_BACKEND": "bedrock"},
+    "local": {"DYNAMODB_ENDPOINT": "http://localhost:8000", "AUTH_MODE": "dev", "LLM_BACKEND": "templates",
+              "EVENT_BUS": "inprocess", "NOTIFY_CHANNELS": "log"},
+    "hybrid": {"DYNAMODB_ENDPOINT": "http://localhost:8000", "AUTH_MODE": "dev", "LLM_BACKEND": "bedrock",
+               "EVENT_BUS": "inprocess", "NOTIFY_CHANNELS": "log"},
+    "aws": {"DYNAMODB_ENDPOINT": "", "AUTH_MODE": "cognito", "LLM_BACKEND": "bedrock",
+            "EVENT_BUS": "eventbridge", "NOTIFY_CHANNELS": "push,email"},
 }
 
 
