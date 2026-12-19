@@ -56,11 +56,21 @@ def problem(snap: dict | None, points: list[dict], need: str, now: datetime) -> 
     return None
 
 
+def outlook(points: list[dict], today: date, days: int = 7) -> list[dict]:
+    """Daily peak capacityRatio over all categories, today..today+days-1."""
+    last = (today + timedelta(days=days - 1)).isoformat()
+    by_day: dict[str, float] = {}
+    for p in points:
+        if p.get("capacityRatio") is not None and today.isoformat() <= p["date"] <= last:
+            by_day[p["date"]] = max(by_day.get(p["date"], 0), float(p["capacityRatio"]))
+    return [{"date": d, "ratio": round(r, 3)} for d, r in sorted(by_day.items())]
+
+
 def care_access(members: list[dict], ranked: list[dict], snaps: dict[str, dict], forecasts: dict[str, list[dict]],
                 now: datetime) -> dict:
     """ranked: public hospital rows sorted by distance. Returns hospitals with status and one warning per need."""
-    hospitals = [h | {"status": status(snaps.get(h["hospitalId"]), forecasts.get(h["hospitalId"], []), now)}
-                 for h in ranked]
+    hospitals = [h | {"status": status(snaps.get(h["hospitalId"]), forecasts.get(h["hospitalId"], []), now),
+                      "outlook": outlook(forecasts.get(h["hospitalId"], []), now.date())} for h in ranked]
     by_need: dict[str, list[str]] = {}
     for m in members:
         for n in needs(m):

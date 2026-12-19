@@ -16,9 +16,40 @@
         "bedsFree": 47,
         "icuFree": 4,
         "oxygenStatus": "ok",
-        "lastShiftUpdate": "2026-12-19T14:05:00+05:30"
+        "lastShiftUpdate": "2026-12-19T14:05:00+05:30",
+        "paedsFree": 6
       },
-      "status": "nearFull"
+      "status": "nearFull",
+      "outlook": [
+        {
+          "date": "2026-12-20",
+          "ratio": 0.82
+        },
+        {
+          "date": "2026-12-21",
+          "ratio": 0.86
+        },
+        {
+          "date": "2026-12-22",
+          "ratio": 0.91
+        },
+        {
+          "date": "2026-12-23",
+          "ratio": 0.88
+        },
+        {
+          "date": "2026-12-24",
+          "ratio": 0.8
+        },
+        {
+          "date": "2026-12-25",
+          "ratio": 0.76
+        },
+        {
+          "date": "2026-12-26",
+          "ratio": 0.72
+        }
+      ]
     },
     {
       "hospitalId": "UP-KNP-H02",
@@ -38,7 +69,37 @@
         "oxygenStatus": "low",
         "lastShiftUpdate": "2026-12-19T06:20:00+05:30"
       },
-      "status": "stale"
+      "status": "stale",
+      "outlook": [
+        {
+          "date": "2026-12-20",
+          "ratio": 0.55
+        },
+        {
+          "date": "2026-12-21",
+          "ratio": 0.6
+        },
+        {
+          "date": "2026-12-22",
+          "ratio": 0.66
+        },
+        {
+          "date": "2026-12-23",
+          "ratio": 0.71
+        },
+        {
+          "date": "2026-12-24",
+          "ratio": 0.68
+        },
+        {
+          "date": "2026-12-25",
+          "ratio": 0.62
+        },
+        {
+          "date": "2026-12-26",
+          "ratio": 0.58
+        }
+      ]
     },
     {
       "hospitalId": "UP-KNP-H03",
@@ -58,7 +119,37 @@
         "oxygenStatus": "ok",
         "lastShiftUpdate": "2026-12-19T13:40:00+05:30"
       },
-      "status": "ok"
+      "status": "ok",
+      "outlook": [
+        {
+          "date": "2026-12-20",
+          "ratio": 0.4
+        },
+        {
+          "date": "2026-12-21",
+          "ratio": 0.42
+        },
+        {
+          "date": "2026-12-22",
+          "ratio": 0.45
+        },
+        {
+          "date": "2026-12-23",
+          "ratio": 0.5
+        },
+        {
+          "date": "2026-12-24",
+          "ratio": 0.47
+        },
+        {
+          "date": "2026-12-25",
+          "ratio": 0.44
+        },
+        {
+          "date": "2026-12-26",
+          "ratio": 0.41
+        }
+      ]
     }
   ],
   "warnings": [

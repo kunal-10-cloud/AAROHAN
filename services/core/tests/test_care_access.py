@@ -60,3 +60,10 @@ def test_no_alternative_is_none():
     members = [{"memberId": "m1", "ageBand": "18-59", "conditions": ["copd"]}]
     out = care_access(members, [row("A", 1)], {"A": snap(o2="critical")}, {}, NOW)
     assert out["warnings"][0]["alternative"] is None
+
+
+def test_outlook_is_daily_peak_over_categories_from_today():
+    fc = {"A": [point("2026-12-18", "cardiac", 0.99), point("2026-12-19", "cardiac", 0.5),
+                point("2026-12-19", "resp", 0.8), point("2026-12-25", "paeds", 0.6), point("2026-12-26", "paeds", 0.9)]}
+    out = care_access([], [row("A", 1)], {"A": snap()}, fc, NOW)
+    assert out["hospitals"][0]["outlook"] == [{"date": "2026-12-19", "ratio": 0.8}, {"date": "2026-12-25", "ratio": 0.6}]

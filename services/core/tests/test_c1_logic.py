@@ -46,7 +46,8 @@ def test_household_view_strips_internal_fields():
 
 def test_capacity_and_nearest():
     assert capacity(None) is None
-    assert capacity(SNAP) == {"bedsFree": 5, "icuFree": 1, "oxygenStatus": "ok", "lastShiftUpdate": SNAP["lastShiftUpdate"]}
+    assert capacity(SNAP) == {"bedsFree": 5, "icuFree": 1, "paedsFree": 2, "oxygenStatus": "ok",
+                             "lastShiftUpdate": SNAP["lastShiftUpdate"]}
     rows = nearest(H[::-1], {"UP-KNP-H02": SNAP}, 26.48, 80.31)
     assert [r["hospitalId"] for r in rows] == ["UP-KNP-H01", "UP-KNP-H02"]
     assert rows[0]["capacity"] is None and rows[1]["capacity"]["bedsFree"] == 5 and rows[0]["distanceKm"] == 0
