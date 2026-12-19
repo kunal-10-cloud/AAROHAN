@@ -183,7 +183,7 @@
       "oxygen": "{{members}} ke liye oxygen:"
     },
     "reason": {
-      "forecastFull": "{{hospital}} {{date}} tak {{pct}}% bhar sakta hai.",
+      "forecastFull": "{{hospital}} {{date}} tak {{pct}}% bhar sakta hai (model anumaan).",
       "stale": "{{hospital}} ne is shift mein beds update nahi kiye.",
       "oxygenLow": "{{hospital}} mein abhi oxygen kam hai."
     },

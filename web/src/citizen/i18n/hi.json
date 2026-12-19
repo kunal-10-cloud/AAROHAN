@@ -183,7 +183,7 @@
       "oxygen": "{{members}} के लिए ऑक्सीजन:"
     },
     "reason": {
-      "forecastFull": "{{hospital}} {{date}} तक {{pct}}% भर सकता है।",
+      "forecastFull": "{{hospital}} {{date}} तक {{pct}}% भर सकता है (मॉडल अनुमान)।",
       "stale": "{{hospital}} ने इस शिफ्ट में बिस्तरों की जानकारी नहीं दी।",
       "oxygenLow": "{{hospital}} में अभी ऑक्सीजन कम है।"
     },
