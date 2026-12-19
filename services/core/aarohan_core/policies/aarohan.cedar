@@ -30,3 +30,8 @@ when { principal.role == "super_admin" };
 // Nobody except citizens acts before approval.
 forbid (principal, action, resource)
 when { principal.status != "approved" && principal.role != "citizen" };
+
+// District overview (read-only): officers for their own district, health authority for its state.
+permit (principal, action == Action::"readDistrict", resource is District)
+when { (principal.role == "district_officer" && principal.scopeId == resource.districtId)
+       || (principal.role == "health_authority" && principal.scopeId == resource.stateId) };
