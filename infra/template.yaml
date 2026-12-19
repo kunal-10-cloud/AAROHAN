@@ -29,6 +29,25 @@ Resources:
         AllowMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
         AllowHeaders: [authorization, content-type]
 
+  CoreLayer:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      ContentUri: ../services/core/
+      CompatibleRuntimes: [python3.12]
+    Metadata:
+      BuildMethod: python3.12
+
+  DevLoginFunction:  # returns 404 unless AUTH_MODE=dev (local profile only)
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/devlogin/
+      Handler: app.handler
+      Layers: [!Ref CoreLayer]
+      Events:
+        DevLogin:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /dev/login, Method: GET }
+
   HealthFunction:
     Type: AWS::Serverless::Function
     Properties:

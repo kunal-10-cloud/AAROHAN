@@ -20,14 +20,14 @@
 
 ## Cedar
 
-`contracts/policies/aarohan.cedarschema` defines entity types `User` (attributes `role`, `scopeId`, `status`), `Household`, `Hospital` (`districtId`, `stateId`), `District` (`stateId`) and `Report`. Example policies:
+`services/core/aarohan_core/policies/aarohan.cedar` (shipped inside the core package) uses entity types `User` (attributes `role`, `scopeId`, `status`), `Household`, `Hospital` (`districtId`, `stateId`), `District` (`stateId`) and `Report`. Example policies:
 
 ```cedar
 // Hospital staff and admins update capacity only for their own approved hospital
 permit (principal, action == Action::"updateCapacity", resource is Hospital)
 when { principal.status == "approved"
        && (principal.role == "hospital_staff" || principal.role == "hospital_admin")
-       && principal.scopeId == resource.id };
+       && principal.scopeId == resource.hospitalId };
 
 // District officers read anything in their district
 permit (principal, action in [Action::"readCapacity", Action::"readTransfers", Action::"readSos"], resource is Hospital)

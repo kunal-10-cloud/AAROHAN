@@ -1,6 +1,7 @@
 VENV := .venv
 PY := $(VENV)/bin/python
 ENV ?= dev
+export DOCKER_HOST ?= $(shell docker context inspect --format "{{.Endpoints.docker.Host}}")
 
 .PHONY: setup up down tables test lint build deploy api web
 
@@ -23,7 +24,7 @@ lint:
 	$(VENV)/bin/ruff check services scripts
 
 build:
-	sam build -t infra/template.yaml
+	sam build -t infra/template.yaml --use-container
 
 deploy: build     ## make deploy ENV=dev|demo
 	sam deploy --stack-name aarohan-$(ENV) --parameter-overrides Env=$(ENV) \
