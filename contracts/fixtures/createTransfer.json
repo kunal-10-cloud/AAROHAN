@@ -1,0 +1,22 @@
+{
+  "transferId": "tr_demo000003",
+  "fromHospitalId": "UP-KNP-H01",
+  "fromName": "LLR Hospital (GSVM)",
+  "toHospitalId": "UP-KNP-H03",
+  "toName": "Kanshiram Hospital",
+  "districtFrom": "UP-KNP",
+  "districtTo": "UP-KNP",
+  "ageBand": "60-74",
+  "need": "icu",
+  "urgency": "critical",
+  "note": "COPD exacerbation, SpO2 86% on 4L",
+  "status": "requested",
+  "requestedAt": "2026-12-19T15:10:00+05:30",
+  "history": [
+    {
+      "status": "requested",
+      "ts": "2026-12-19T15:10:00+05:30",
+      "by": "staff-demo"
+    }
+  ]
+}

@@ -385,6 +385,86 @@ Resources:
         - { AttributeName: sk, KeyType: RANGE }
       TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true }
 
+  HospitalOpsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/hospitals/
+      Handler: app.handler
+      Layers: [!Ref CoreLayer]
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalSnapshotTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref AmbulancesTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref TransfersTable }
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:PutItem]
+              Resource: !GetAtt HospitalSnapshotTable.Arn
+      Events:
+        Snapshot:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/hospitals/{hospitalId}/snapshot", Method: GET }
+        ListAmbulances:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/hospitals/{hospitalId}/ambulances", Method: GET }
+        PutAmbulance:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/hospitals/{hospitalId}/ambulances/{ambulanceId}", Method: PUT }
+        Candidates:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/hospitals/{hospitalId}/transfer-candidates", Method: GET }
+        ListTransfers:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/hospitals/{hospitalId}/transfers", Method: GET }
+        CreateTransfer:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /transfers, Method: POST }
+        AcceptTransfer:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/transfers/{transferId}/accept", Method: POST }
+        RejectTransfer:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/transfers/{transferId}/reject", Method: POST }
+        TransferStatus:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/transfers/{transferId}/status", Method: POST }
+
+  AmbulancesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "aarohan-${Env}-Ambulances"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: hospitalId, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: hospitalId, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+
+  TransfersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "aarohan-${Env}-Transfers"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: transferId, AttributeType: S }
+        - { AttributeName: toHospitalId, AttributeType: S }
+        - { AttributeName: fromHospitalId, AttributeType: S }
+        - { AttributeName: requestedAt, AttributeType: S }
+      KeySchema:
+        - { AttributeName: transferId, KeyType: HASH }
+      GlobalSecondaryIndexes:
+        - IndexName: byTo
+          KeySchema:
+            - { AttributeName: toHospitalId, KeyType: HASH }
+            - { AttributeName: requestedAt, KeyType: RANGE }
+          Projection: { ProjectionType: ALL }
+        - IndexName: byFrom
+          KeySchema:
+            - { AttributeName: fromHospitalId, KeyType: HASH }
+            - { AttributeName: requestedAt, KeyType: RANGE }
+          Projection: { ProjectionType: ALL }
+
 Outputs:
   ApiUrl:
     Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com"

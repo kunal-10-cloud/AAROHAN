@@ -45,3 +45,8 @@ when { principal.role == "district_officer" && resource has districtId && princi
 
 permit (principal, action == Action::"readForecast", resource)
 when { principal.role == "health_authority" && resource has stateId && principal.scopeId == resource.stateId };
+
+// Phase 11 C3: staff/admin read their own snapshot, ambulances and transfers, and handle transfers for their hospital.
+permit (principal, action in [Action::"readCapacity", Action::"handleTransfers"], resource is Hospital)
+when { (principal.role == "hospital_staff" || principal.role == "hospital_admin")
+       && principal.scopeId == resource.hospitalId };

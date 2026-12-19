@@ -209,6 +209,122 @@ paths:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/DistrictForecast'}}}}
         '400': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
+  /hospitals/{hospitalId}/snapshot:
+    parameters: [{$ref: '#/components/parameters/hospitalId'}]
+    get:
+      operationId: getHospitalSnapshot
+      summary: Full latest snapshot incl. logistics (staff/admin of it, officer, authority); pre-fills the shift form
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/HospitalSnapshot'}}}}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /hospitals/{hospitalId}/ambulances:
+    parameters: [{$ref: '#/components/parameters/hospitalId'}]
+    get:
+      operationId: listAmbulances
+      summary: This hospital's ambulances (D-24)
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/AmbulanceList'}}}}
+        '403': {$ref: '#/components/responses/Error'}
+  /hospitals/{hospitalId}/ambulances/{ambulanceId}:
+    parameters:
+      - {$ref: '#/components/parameters/hospitalId'}
+      - {name: ambulanceId, in: path, required: true, schema: {type: string, pattern: '^[A-Za-z0-9]{1,20}$'}}
+    put:
+      operationId: putAmbulance
+      summary: Add an ambulance or change its status (staff/admin of this hospital)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/AmbulanceInput'}}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Ambulance'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /hospitals/{hospitalId}/transfer-candidates:
+    parameters:
+      - {$ref: '#/components/parameters/hospitalId'}
+      - {name: need, in: query, required: true, schema: {$ref: '#/components/schemas/TransferNeed'}}
+    get:
+      operationId: getTransferCandidates
+      summary: 'Top 5 receivers within 100 km, score = matchesNeed x free/total x freshness / (1 + km/20)'
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/TransferCandidates'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /hospitals/{hospitalId}/transfers:
+    parameters:
+      - {$ref: '#/components/parameters/hospitalId'}
+      - {name: direction, in: query, schema: {type: string, enum: [incoming, outgoing], default: incoming}}
+    get:
+      operationId: listTransfers
+      summary: Transfers inbox (incoming) or outbox (outgoing), newest first
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/TransferList'}}}}
+        '403': {$ref: '#/components/responses/Error'}
+  /transfers:
+    post:
+      operationId: createTransfer
+      summary: Request a transfer from the caller's hospital to a chosen receiver
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/TransferInput'}}}
+      responses:
+        '201': {description: Created, content: {application/json: {schema: {$ref: '#/components/schemas/Transfer'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /transfers/{transferId}/accept:
+    parameters: [{$ref: '#/components/parameters/transferId'}]
+    post:
+      operationId: acceptTransfer
+      summary: Receiver accepts; reserves one bed of that need
+      requestBody:
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: false, properties: {bedReadyAt: {type: string, maxLength: 200}}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Transfer'}}}}
+        '403': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /transfers/{transferId}/reject:
+    parameters: [{$ref: '#/components/parameters/transferId'}]
+    post:
+      operationId: rejectTransfer
+      summary: Receiver declines with a reason
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              additionalProperties: false
+              properties:
+                reason: {type: string, enum: [noBed, noSpecialist, other]}
+                note: {type: string, maxLength: 200}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Transfer'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /transfers/{transferId}/status:
+    parameters: [{$ref: '#/components/parameters/transferId'}]
+    post:
+      operationId: updateTransferStatus
+      summary: Sender marks in_transit or cancelled; receiver marks arrived
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              additionalProperties: false
+              properties: {status: {type: string, enum: [in_transit, arrived, cancelled]}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Transfer'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
 components:
   securitySchemes:
     bearer: {type: http, scheme: bearer, bearerFormat: JWT, description: 'Cognito id token on AWS, dev token locally. Claims: sub, role, scopeId, status.'}
@@ -217,6 +333,7 @@ components:
     memberId: {name: memberId, in: path, required: true, schema: {type: string}}
     hospitalId: {name: hospitalId, in: path, required: true, schema: {$ref: '#/components/schemas/HospitalId'}}
     sosId: {name: sosId, in: path, required: true, schema: {type: string}}
+    transferId: {name: transferId, in: path, required: true, schema: {type: string}}
     days: {name: days, in: query, schema: {type: integer, minimum: 1, maximum: 7, default: 7}}
   responses:
     Error: {description: Error, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
@@ -385,6 +502,9 @@ components:
         beds: {type: object, description: 'Keyed by bed category', additionalProperties: {$ref: '#/components/schemas/BedCount'}}
         icu: {$ref: '#/components/schemas/Icu'}
         oxygen: {$ref: '#/components/schemas/Oxygen'}
+        staffOnDuty: {$ref: '#/components/schemas/StaffOnDuty'}
+        blood: {$ref: '#/components/schemas/Blood'}
+        supplies: {$ref: '#/components/schemas/Supplies'}
     HospitalSnapshot:
       type: object
       required: [hospitalId, beds, icu, oxygen, lastShiftUpdate]
@@ -395,6 +515,9 @@ components:
         icu: {$ref: '#/components/schemas/Icu'}
         oxygen: {$ref: '#/components/schemas/Oxygen'}
         lastShiftUpdate: {$ref: '#/components/schemas/Timestamp'}
+        staffOnDuty: {$ref: '#/components/schemas/StaffOnDuty'}
+        blood: {$ref: '#/components/schemas/Blood'}
+        supplies: {$ref: '#/components/schemas/Supplies'}
     Hospital:
       type: object
       required: [hospitalId, districtId, name, type, lat, lon, emergencyPhone, isDemoData, capacity]
@@ -473,6 +596,118 @@ components:
       additionalProperties: false
       properties:
         items: {type: array, items: {$ref: '#/components/schemas/Sos'}}
+    StaffOnDuty:
+      type: object
+      description: Keyed by department
+      additionalProperties:
+        type: object
+        required: [doctors, nurses]
+        additionalProperties: false
+        properties: {doctors: {type: integer, minimum: 0}, nurses: {type: integer, minimum: 0}}
+    Blood:
+      type: object
+      description: Units in stock by blood group
+      additionalProperties: false
+      properties: {'A+': {type: integer, minimum: 0}, 'A-': {type: integer, minimum: 0}, 'B+': {type: integer, minimum: 0}, 'B-': {type: integer, minimum: 0}, 'AB+': {type: integer, minimum: 0}, 'AB-': {type: integer, minimum: 0}, 'O+': {type: integer, minimum: 0}, 'O-': {type: integer, minimum: 0}}
+    Supplies:
+      type: object
+      description: Counts on hand (D-19); oxygen cylinders are in Oxygen
+      additionalProperties: false
+      properties: {nebulisers: {type: integer, minimum: 0}, inhalers: {type: integer, minimum: 0}, fluVaccines: {type: integer, minimum: 0}, antivirals: {type: integer, minimum: 0}, blankets: {type: integer, minimum: 0}, warmers: {type: integer, minimum: 0}}
+    AmbulanceInput:
+      type: object
+      required: [regNo, type, status]
+      additionalProperties: false
+      properties:
+        regNo: {type: string, minLength: 1, maxLength: 20}
+        type: {type: string, enum: [BLS, ALS, PTV]}
+        status: {type: string, enum: [available, onTrip, out]}
+    Ambulance:
+      type: object
+      required: [ambulanceId, regNo, type, status, updatedAt]
+      additionalProperties: false
+      properties:
+        ambulanceId: {type: string}
+        regNo: {type: string}
+        type: {type: string, enum: [BLS, ALS, PTV]}
+        status: {type: string, enum: [available, onTrip, out]}
+        updatedAt: {$ref: '#/components/schemas/Timestamp'}
+    AmbulanceList:
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Ambulance'}}
+    TransferNeed: {type: string, enum: [icu, oxygen, general]}
+    TransferStatus: {type: string, enum: [requested, accepted, rejected, in_transit, arrived, cancelled]}
+    TransferCandidates:
+      type: object
+      required: [candidates]
+      additionalProperties: false
+      properties:
+        candidates:
+          type: array
+          maxItems: 5
+          items:
+            type: object
+            required: [hospitalId, name, distanceKm, freeOfNeed, lastShiftUpdate, score]
+            additionalProperties: false
+            properties:
+              hospitalId: {$ref: '#/components/schemas/HospitalId'}
+              name: {type: string}
+              distanceKm: {type: number}
+              freeOfNeed: {type: integer, minimum: 1}
+              lastShiftUpdate: {$ref: '#/components/schemas/Timestamp'}
+              score: {type: number}
+    TransferInput:
+      type: object
+      required: [toHospitalId, ageBand, need, urgency]
+      additionalProperties: false
+      properties:
+        toHospitalId: {$ref: '#/components/schemas/HospitalId'}
+        ageBand: {type: string, enum: ['0-4', '5-17', '18-59', '60-74', '75+']}
+        need: {$ref: '#/components/schemas/TransferNeed'}
+        urgency: {type: string, enum: [critical, urgent, routine]}
+        note: {type: string, maxLength: 200, description: Short clinical note, no patient name}
+        sosId: {type: string, maxLength: 200}
+    Transfer:
+      type: object
+      required: [transferId, fromHospitalId, fromName, toHospitalId, toName, districtFrom, districtTo, ageBand, need, urgency, status, requestedAt, history]
+      additionalProperties: false
+      properties:
+        transferId: {type: string}
+        fromHospitalId: {$ref: '#/components/schemas/HospitalId'}
+        fromName: {type: string}
+        toHospitalId: {$ref: '#/components/schemas/HospitalId'}
+        toName: {type: string}
+        districtFrom: {$ref: '#/components/schemas/DistrictId'}
+        districtTo: {$ref: '#/components/schemas/DistrictId'}
+        ageBand: {type: string, enum: ['0-4', '5-17', '18-59', '60-74', '75+']}
+        need: {$ref: '#/components/schemas/TransferNeed'}
+        urgency: {type: string, enum: [critical, urgent, routine]}
+        note: {type: string}
+        sosId: {type: string}
+        status: {$ref: '#/components/schemas/TransferStatus'}
+        reason: {type: string}
+        bedReadyAt: {type: string}
+        requestedAt: {$ref: '#/components/schemas/Timestamp'}
+        decidedAt: {$ref: '#/components/schemas/Timestamp'}
+        history:
+          type: array
+          items:
+            type: object
+            required: [status, ts]
+            additionalProperties: false
+            properties:
+              status: {$ref: '#/components/schemas/TransferStatus'}
+              ts: {$ref: '#/components/schemas/Timestamp'}
+              by: {type: string}
+    TransferList:
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Transfer'}}
     ReplayEvent:
       type: object
       required: [eventId, title, type, from, to, whatHappened, sourceUrl, verified, districtIds]
