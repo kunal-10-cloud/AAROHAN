@@ -43,3 +43,7 @@ handlers.push(
   http.get('*/sos/:sosId', json(getSos)),
   http.post('*/sos/:sosId/ack', json(ackSos)),
 )
+
+// C3: child triage (contracts/fixtures/postTriage.json)
+import postTriage from '../../../contracts/fixtures/postTriage.json'
+handlers.push(http.post('*/triage', json(postTriage)))
