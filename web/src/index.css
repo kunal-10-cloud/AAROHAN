@@ -1,1 +1,16 @@
 @import "tailwindcss";
+
+/* Design tokens: the one place for brand colours, type, radii and shadows. Use bg-brand, rounded-card, shadow-card etc. */
+@theme {
+  --color-brand: #b45309;
+  --color-brand-dark: #92400e;
+  --color-brand-soft: #fef3c7;
+  --color-ink: #1c1917;
+  --color-muted: #57534e;
+  --color-canvas: #fffbeb;
+  --color-line: #fde68a;
+  --radius-card: 1rem;
+  --shadow-card: 0 1px 2px rgb(28 25 23 / 0.06), 0 4px 12px rgb(28 25 23 / 0.06);
+  --text-display: 2.25rem;
+  --text-display--line-height: 1.15;
+}

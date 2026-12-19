@@ -1,0 +1,52 @@
+{
+ "eyebrow": "North India ke liye sardi ki health early warning",
+ "hero": "Sardi ki hawa aur thand se family ko khatra ho, toh 3 din pehle jaaniye.",
+ "heroSub": "Aarohan aapke district ki hawa, thand aur fog ka forecast dekh kar har family member ko batata hai kya karna hai. Hospitals ko bhi wahi warning milti hai taaki woh ready rahein.",
+ "ctaFamily": "Meri family jodein (free)",
+ "ctaHospital": "Main hospital mein kaam karta/karti hoon",
+ "ctaSignIn": "Sign in",
+ "todayTitle": "Aaj aapke shehar mein",
+ "todayExample": "19 Nov 2026 ka example (sirf samjhane ke liye). Sign in ke baad live numbers dikhenge.",
+ "district": "District",
+ "aqi": "AQI",
+ "minTemp": "Sabse thanda",
+ "visibility": "Visibility",
+ "howTitle": "Yeh kaise kaam karta hai",
+ "how1": "Apna district aur ghar ke log batayiye: umar aur koi purani bimari.",
+ "how2": "Hum har ghante agle 72 ghanton ki hawa, thand, fog aur dhuein ka khatra check karte hain.",
+ "how3": "Har insaan ke liye ek simple card: safe, caution, high ya danger, aur kya karna hai.",
+ "familiesTitle": "Families ke liye",
+ "families": [
+  "Har member ke liye 72 ghante ka risk card",
+  "Saaf steps: mask, ghar mein rahein, angithi ke saath hawa aane dein",
+  "Paas ke hospitals, khaali beds aur oxygen status",
+  "Ek tap SOS jo sabse paas ke hospital tak pahunche"
+ ],
+ "hospitalsTitle": "Hospitals ke liye",
+ "hospitals": [
+  "Agle 3 din mein kitne patients badh sakte hain",
+  "Beds, ICU aur oxygen ek shift update mein",
+  "Paas mein kitne risk wale log rehte hain (sirf ginti)",
+  "District officers saare hospitals ek saath dekhte hain"
+ ],
+ "honestTitle": "Numbers kahan se aate hain",
+ "honest": [
+  "Mausam aur hawa: Open-Meteo models (CAMS). Yeh modelled values hain, sarkari station reading nahi.",
+  "Hospital list aur location: OpenStreetMap.",
+  "Is demo mein hospital beds aur oxygen sample data hai, \"Demo data\" likha hota hai."
+ ],
+ "badgesTitle": "Yeh badges dikhenge",
+ "badgeModelled": "Modelled: forecast se nikala gaya, aapki gali mein naapa nahi gaya.",
+ "badgeDemo": "Demo data: testing ke liye sample, asli hospital nahi.",
+ "privacyTitle": "Aapki privacy",
+ "privacy": [
+  "Aapki location phone se nikalne se pehle lagbhag 1 km tak round ho jaati hai.",
+  "Hospitals sirf ginti dekhte hain, jaise \"paas mein 12 buzurg\". Naam kabhi nahi.",
+  "\"Papa\" ya \"Riya\" jaise nickname likhein. Hum full name kabhi nahi maangte."
+ ],
+ "tmTitle": "Kya yeh sach mein kaam karta?",
+ "tmBody": "Humne January 2024 ki cold wave replay ki. Kanpur mein Aarohan sabse thandi raat se {{hours}} ghante pehle families ko warn kar deta.",
+ "tmCta": "Time Machine dekhein",
+ "finalTitle": "2 minute mein shuru karein",
+ "finalBody": "Full name nahi chahiye. Try karne ke liye phone number bhi nahi."
+}

@@ -34,7 +34,9 @@
     "max": "A family can have up to 8 members.",
     "useLocation": "Use my location (optional)",
     "locationSet": "Location saved (about 1 km)",
-    "locationHelp": "Helps nearby hospitals prepare. Rounded to about 1 km; never shown to anyone."
+    "locationHelp": "Helps nearby hospitals prepare. Rounded to about 1 km; never shown to anyone.",
+    "districtHelp": "We use your district's air, cold and fog forecast.",
+    "heatingHelp": "Angithi and gas heaters can build up carbon monoxide in closed rooms, so we warn you on cold nights."
   },
   "heating": {
     "angithi": "Angithi / coal",
@@ -48,7 +50,9 @@
     "relation": "Relation",
     "ageBand": "Age",
     "conditions": "Health conditions",
-    "none": "None"
+    "none": "None",
+    "ageHelp": "Small children and people over 60 feel cold and smoke sooner, so their warnings come earlier.",
+    "conditionsHelp": "Optional. Asthma, heart or other long-term illness raises risk. Tick any that apply; you can change this later."
   },
   "relation": {
     "self": "Self",
@@ -287,5 +291,27 @@
       "stale": "Not updated"
     },
     "mapLabel": "Map of nearby hospitals. {{summary}}"
+  },
+  "wizard": {
+    "progress": "Step {{n}} of {{total}}",
+    "s1Title": "What Aarohan will do for you",
+    "s1": [
+      "Check air, cold and fog for the next 72 hours, every hour",
+      "Give each family member a simple risk card with what to do",
+      "Show nearby hospitals and whether they have beds and oxygen"
+    ],
+    "s1Privacy": "We do not ask for full names or phone numbers. Your location is optional and rounded to about 1 km.",
+    "start": "Let's start",
+    "s2Title": "Your home",
+    "s2Intro": "This tells us which forecast to use.",
+    "next": "Continue",
+    "s3Title": "Who lives with you?",
+    "s3Intro": "Add each person. A nickname is enough.",
+    "added": "Added so far",
+    "s3Next": "I've added everyone",
+    "s4Title": "You're all set",
+    "s4Intro": "Here is your family's first risk card. We will update it every hour.",
+    "goHome": "Go to my family's home page",
+    "back": "Back"
   }
 }

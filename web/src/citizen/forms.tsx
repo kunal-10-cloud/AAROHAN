@@ -27,6 +27,7 @@ export function HouseholdForm({ initial, submitLabel, busy, onSubmit }: {
             </optgroup>
           ))}
         </select>
+        <span className="mt-1 block text-sm font-normal text-stone-600">{t('household.districtHelp')}</span>
       </label>
       <div>
         <button type="button" className={btnGhost} onClick={locate}>{v.lat != null ? t('household.locationSet') : t('household.useLocation')}</button>
@@ -34,6 +35,7 @@ export function HouseholdForm({ initial, submitLabel, busy, onSubmit }: {
       </div>
       <fieldset>
         <legend className="font-medium">{t('household.heating')}</legend>
+        <p className="text-sm text-stone-600">{t('household.heatingHelp')}</p>
         <div className="mt-1 grid grid-cols-2 gap-2">
           {HEATING.map((h) => (
             <label key={h} className={`flex min-h-11 items-center gap-2 rounded-lg border border-stone-300 bg-white px-3 has-[:checked]:border-amber-700 has-[:checked]:bg-amber-100 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-amber-600`}>
@@ -80,8 +82,10 @@ export function MemberForm({ initial, submitLabel, busy, onSubmit, onCancel }: {
           </select>
         </label>
       </div>
+      <p className="text-sm text-stone-600">{t('member.ageHelp')}</p>
       <fieldset>
         <legend className="font-medium">{t('member.conditions')}</legend>
+        <p className="text-sm text-stone-600">{t('member.conditionsHelp')}</p>
         <div className="mt-1 grid grid-cols-2 gap-2">
           {conds.map((c) => (
             <label key={c} className="flex min-h-11 items-center gap-2 rounded-lg border border-stone-300 px-3 has-[:checked]:border-amber-700 has-[:checked]:bg-amber-100 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-amber-600">

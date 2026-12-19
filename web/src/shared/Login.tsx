@@ -1,58 +1,80 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api } from './api'
-import { AREA_OF, ROLES, saveSession, type Role } from './auth'
+import { AREA_OF, saveSession, type Role } from './auth'
 
-const field = 'mt-1 block w-full min-h-11 rounded-lg border border-stone-300 bg-white px-3 focus-visible:outline-3 focus-visible:outline-amber-600'
+const focus = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand'
+const btn = `flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 font-semibold ${focus}`
+
+type Demo = { key: string; role: Role; sub: string; scopeId?: string }
+const DEMOS: Demo[] = [
+  { key: 'sunita', role: 'citizen', sub: 'demo-sunita' },
+  { key: 'arjun', role: 'citizen', sub: 'demo-arjun' },
+  { key: 'staff', role: 'hospital_staff', sub: 'staff-UP-KNP-H01', scopeId: 'UP-KNP-H01' },
+  { key: 'hadmin', role: 'hospital_admin', sub: 'admin-UP-KNP-H01', scopeId: 'UP-KNP-H01' },
+  { key: 'district', role: 'district_officer', sub: 'officer-UP-KNP', scopeId: 'UP-KNP' },
+  { key: 'super', role: 'super_admin', sub: 'demo-super-admin' },
+]
 
 export default function Login() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const [role, setRole] = useState<Role>('citizen')
-  const [scopeId, setScopeId] = useState('')
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState('')
   const [error, setError] = useState(false)
 
-  async function submit(e: FormEvent) {
-    e.preventDefault()
-    setBusy(true)
+  async function login(d: Omit<Demo, 'key'>, key: string) {
+    setBusy(key)
     setError(false)
     try {
-      const q = new URLSearchParams({ role, scopeId, sub: `dev-${role}` })
-      const { token } = await api<{ token: string }>(`/dev/login?${q}`)
-      const s = saveSession(token)
+      const q = new URLSearchParams({ role: d.role, scopeId: d.scopeId ?? '', sub: d.sub })
+      const s = saveSession((await api<{ token: string }>(`/dev/login?${q}`)).token)
       navigate(`/${AREA_OF[s.role]}`, { replace: true })
     } catch {
       setError(true)
     } finally {
-      setBusy(false)
+      setBusy('')
     }
   }
 
   return (
-    <form onSubmit={submit} className="mx-auto max-w-sm space-y-4 rounded-2xl border border-amber-200 bg-white p-6 shadow-sm">
-      <h1 className="text-2xl font-bold text-stone-900">{t('devLogin')}</h1>
-      <div>
-        <label htmlFor="role" className="font-medium">{t('role')}</label>
-        <select id="role" value={role} onChange={(e) => setRole(e.target.value as Role)} className={field}>
-          {ROLES.map((r) => <option key={r} value={r}>{t(`roles.${r}`)}</option>)}
-        </select>
-      </div>
-      <div>
-        <label htmlFor="scope" className="font-medium">{t('scopeId')}</label>
-        <input id="scope" value={scopeId} onChange={(e) => setScopeId(e.target.value)} aria-describedby="scope-hint" className={field} />
-        <p id="scope-hint" className="mt-1 text-sm text-stone-600">{t('scopeHint')}</p>
-      </div>
-      {error && <p role="alert" className="text-red-700">{t('loginFailed')}</p>}
-      <button
-        type="submit"
-        disabled={busy}
-        className="min-h-11 w-full rounded-lg bg-amber-700 px-4 font-semibold text-white hover:bg-amber-800 disabled:opacity-60 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
-      >
-        {busy ? t('signingIn') : t('signIn')}
-      </button>
-      <Link to="/signup" className="block text-center text-amber-900 underline">{t('signUpLink')}</Link>
-    </form>
+    <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
+      <section className="rounded-card border border-line bg-white p-6 shadow-card">
+        <h1 className="text-2xl font-bold">{t('login.title')}</h1>
+        <p className="mt-1 text-muted">{t('login.sub')}</p>
+        <div className="mt-5 space-y-3">
+          <button type="button" disabled aria-describedby="aws-note" className={`${btn} border border-stone-300 bg-white text-ink disabled:opacity-60`}>
+            <span aria-hidden="true" className="font-extrabold text-blue-600">G</span>{t('login.google')}
+          </button>
+          <button type="button" disabled aria-describedby="aws-note" className={`${btn} border border-stone-300 bg-white text-ink disabled:opacity-60`}>
+            <span aria-hidden="true">✉</span>{t('login.email')}
+          </button>
+          <p id="aws-note" className="text-sm text-muted">{t('login.awsNote')}</p>
+        </div>
+        <hr className="my-5 border-line" />
+        <button type="button" onClick={() => login({ role: 'citizen', sub: `demo-new-${crypto.randomUUID().slice(0, 8)}` }, 'new')}
+          disabled={!!busy} className={`${btn} bg-brand text-white hover:bg-brand-dark disabled:opacity-60`}>
+          {busy === 'new' ? t('signingIn') : t('login.newFamily')}
+        </button>
+        <Link to="/signup" className={`mt-3 block text-center text-brand-dark underline ${focus}`}>{t('login.staffSignup')}</Link>
+      </section>
+
+      <section aria-labelledby="demo-h" className="rounded-card border-2 border-dashed border-brand bg-brand-soft p-6">
+        <h2 id="demo-h" className="text-xl font-bold">{t('login.demoTitle')}</h2>
+        <p className="mt-1 text-sm text-muted">{t('login.demoSub')}</p>
+        <ul className="mt-4 space-y-2">
+          {DEMOS.map((d) => (
+            <li key={d.key}>
+              <button type="button" onClick={() => login(d, d.key)} disabled={!!busy}
+                className={`flex min-h-14 w-full flex-col items-start rounded-xl border border-line bg-white px-4 py-2 text-left hover:border-brand disabled:opacity-60 ${focus}`}>
+                <span className="font-semibold">{busy === d.key ? t('signingIn') : t(`login.demo.${d.key}`)}</span>
+                <span className="text-sm text-muted">{t(`roles.${d.role}`)}{d.scopeId ? ` · ${d.scopeId}` : ''}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        {error && <p role="alert" className="mt-3 text-red-800">{t('loginFailed')}</p>}
+      </section>
+    </div>
   )
 }

@@ -1,0 +1,52 @@
+{
+ "eyebrow": "Winter health early warning for North India",
+ "hero": "Know 3 days early when winter air and cold will hurt your family.",
+ "heroSub": "Aarohan reads air quality, cold and fog forecasts for your district and tells each family member what to do. Hospitals see the same warning and get ready.",
+ "ctaFamily": "Set up my family (free)",
+ "ctaHospital": "I work at a hospital",
+ "ctaSignIn": "Sign in",
+ "todayTitle": "Today in your city",
+ "todayExample": "Example from 19 Nov 2026 (illustrative). Live numbers appear after you sign in.",
+ "district": "District",
+ "aqi": "AQI",
+ "minTemp": "Coldest",
+ "visibility": "Visibility",
+ "howTitle": "How it works",
+ "how1": "Tell us your district and who lives at home: age group and any long-term illness.",
+ "how2": "Every hour we check air quality, cold, fog and smoke risk for the next 72 hours.",
+ "how3": "You get a simple card for each person: safe, caution, high or danger, and what to do.",
+ "familiesTitle": "For families",
+ "families": [
+  "A 72-hour risk card for each family member",
+  "Clear steps: mask, stay in, ventilate the angithi",
+  "Nearby hospitals with open beds and oxygen status",
+  "One-tap SOS that reaches the nearest hospital"
+ ],
+ "hospitalsTitle": "For hospitals",
+ "hospitals": [
+  "Expected patient surge for the next 3 days",
+  "Beds, ICU and oxygen in one shift update",
+  "How many at-risk people live nearby (counts only)",
+  "District officers see every hospital at once"
+ ],
+ "honestTitle": "Where the numbers come from",
+ "honest": [
+  "Weather and air quality: Open-Meteo models (CAMS). These are modelled values, not a government station reading.",
+  "Hospital list and locations: OpenStreetMap.",
+  "Hospital beds and oxygen in this demo are sample data, marked \"Demo data\"."
+ ],
+ "badgesTitle": "Badges you will see",
+ "badgeModelled": "Modelled: computed from forecasts, not measured on your street.",
+ "badgeDemo": "Demo data: sample numbers for testing, not a real hospital.",
+ "privacyTitle": "Your privacy",
+ "privacy": [
+  "Your location is rounded to about 1 km before it leaves your phone.",
+  "Hospitals only see counts, such as \"12 elderly people nearby\". Never names.",
+  "Use nicknames like \"Papa\" or \"Riya\". We never ask for full names."
+ ],
+ "tmTitle": "Would it have worked?",
+ "tmBody": "We replayed the January 2024 cold wave. In Kanpur, Aarohan would have warned families {{hours}} hours before the worst night.",
+ "tmCta": "See the Time Machine",
+ "finalTitle": "Start in 2 minutes",
+ "finalBody": "No full names. No phone number needed to try."
+}

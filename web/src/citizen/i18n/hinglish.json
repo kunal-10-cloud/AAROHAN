@@ -34,7 +34,9 @@
     "max": "Ek parivaar mein 8 tak sadasya ho sakte hain.",
     "useLocation": "Meri location lo (optional)",
     "locationSet": "Location save ho gayi (lagbhag 1 km)",
-    "locationHelp": "Paas ke hospitals ko taiyari mein madad milti hai. Lagbhag 1 km tak round hoti hai; kisi ko dikhai nahi jaati."
+    "locationHelp": "Paas ke hospitals ko taiyari mein madad milti hai. Lagbhag 1 km tak round hoti hai; kisi ko dikhai nahi jaati.",
+    "districtHelp": "Hum aapke district ki hawa, thand aur fog ka forecast dekhte hain.",
+    "heatingHelp": "Band kamre mein angithi ya gas heater se carbon monoxide ban sakti hai, isliye thandi raaton mein hum warning dete hain."
   },
   "heating": {
     "angithi": "Angithi / koyla",
@@ -48,7 +50,9 @@
     "relation": "Rishta",
     "ageBand": "Umar",
     "conditions": "Bimaari",
-    "none": "Koi nahin"
+    "none": "Koi nahin",
+    "ageHelp": "Chhote bachchon aur 60 se upar ke logon par thand aur dhuein ka asar jaldi hota hai, isliye unhe warning pehle milti hai.",
+    "conditionsHelp": "Optional. Asthma, dil ya koi purani bimari risk badhati hai. Jo laagu ho tick karein; baad mein badal sakte hain."
   },
   "relation": {
     "self": "Khud",
@@ -287,5 +291,27 @@
       "stale": "Update nahi"
     },
     "mapLabel": "Paas ke hospitals ka map. {{summary}}"
+  },
+  "wizard": {
+    "progress": "Step {{n}} / {{total}}",
+    "s1Title": "Aarohan aapke liye kya karega",
+    "s1": [
+      "Har ghante agle 72 ghanton ki hawa, thand aur fog check karega",
+      "Har family member ko simple risk card dega, saath mein kya karna hai",
+      "Paas ke hospitals aur unke beds va oxygen status dikhayega"
+    ],
+    "s1Privacy": "Hum full name ya phone number nahi maangte. Location optional hai aur lagbhag 1 km tak round hoti hai.",
+    "start": "Shuru karein",
+    "s2Title": "Aapka ghar",
+    "s2Intro": "Isse pata chalta hai kaunsa forecast dekhna hai.",
+    "next": "Aage badhein",
+    "s3Title": "Aapke saath kaun rehta hai?",
+    "s3Intro": "Har insaan ko jodein. Nickname kaafi hai.",
+    "added": "Ab tak jode gaye",
+    "s3Next": "Sabko jod diya",
+    "s4Title": "Sab ready hai",
+    "s4Intro": "Yeh aapki family ka pehla risk card hai. Hum ise har ghante update karenge.",
+    "goHome": "Family ke home page par jaayein",
+    "back": "Peeche"
   }
 }
