@@ -32,6 +32,16 @@ import getHospitalForecast from '../../../contracts/fixtures/getHospitalForecast
 import updateHousehold from '../../../contracts/fixtures/updateHousehold.json'
 import updateMember from '../../../contracts/fixtures/updateMember.json'
 
+import acceptTransfer from '../../../contracts/fixtures/acceptTransfer.json'
+import createTransfer from '../../../contracts/fixtures/createTransfer.json'
+import getHospitalSnapshot from '../../../contracts/fixtures/getHospitalSnapshot.json'
+import getTransferCandidates from '../../../contracts/fixtures/getTransferCandidates.json'
+import listAmbulances from '../../../contracts/fixtures/listAmbulances.json'
+import listTransfers from '../../../contracts/fixtures/listTransfers.json'
+import putAmbulance from '../../../contracts/fixtures/putAmbulance.json'
+import rejectTransfer from '../../../contracts/fixtures/rejectTransfer.json'
+import updateTransferStatus from '../../../contracts/fixtures/updateTransferStatus.json'
+
 const json = (body: unknown, status = 200) => () => HttpResponse.json(body as object, { status })
 
 handlers.push(
@@ -76,4 +86,19 @@ handlers.push(
   http.post('*/triage', json(postTriage)),
   http.get('*/forecast/hospitals/:hospitalId', json(getHospitalForecast)),
   http.get('*/forecast/districts/:districtId', json(getDistrictForecast)),
+)
+
+handlers.push(
+  http.get('*/hospitals/:hospitalId/snapshot', json(getHospitalSnapshot)),
+  http.get('*/hospitals/:hospitalId/ambulances', json(listAmbulances)),
+  http.put('*/hospitals/:hospitalId/ambulances/:ambulanceId', json(putAmbulance)),
+  http.get('*/hospitals/:hospitalId/transfer-candidates', json(getTransferCandidates)),
+  http.get('*/hospitals/:hospitalId/transfers', ({ request, params }) => {
+    const incoming = new URL(request.url).searchParams.get('direction') !== 'outgoing'
+    return HttpResponse.json({ items: listTransfers.items.filter((x) => (incoming ? x.toHospitalId : x.fromHospitalId) === params.hospitalId) })
+  }),
+  http.post('*/transfers', json(createTransfer, 201)),
+  http.post('*/transfers/:transferId/accept', json(acceptTransfer)),
+  http.post('*/transfers/:transferId/reject', json(rejectTransfer)),
+  http.post('*/transfers/:transferId/status', json(updateTransferStatus)),
 )

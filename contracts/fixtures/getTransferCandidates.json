@@ -1,0 +1,20 @@
+{
+  "candidates": [
+    {
+      "hospitalId": "UP-KNP-H03",
+      "name": "Kanshiram Hospital",
+      "distanceKm": 6.2,
+      "freeOfNeed": 3,
+      "lastShiftUpdate": "2026-12-19T14:00:00+05:30",
+      "score": 0.1849
+    },
+    {
+      "hospitalId": "UP-KNP-H02",
+      "name": "Ursula Horsman Memorial Hospital",
+      "distanceKm": 2.1,
+      "freeOfNeed": 1,
+      "lastShiftUpdate": "2026-12-19T06:10:00+05:30",
+      "score": 0.0452
+    }
+  ]
+}
