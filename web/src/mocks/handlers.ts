@@ -11,3 +11,35 @@ export const handlers = [
     return HttpResponse.json({ token: `${b64url({ alg: 'none', typ: 'JWT' })}.${b64url(claims)}.` })
   }),
 ]
+
+// Contract fixtures (contracts/fixtures) answer every C1 endpoint when mocks are on.
+import ackSos from '../../../contracts/fixtures/ackSos.json'
+import addMember from '../../../contracts/fixtures/addMember.json'
+import createHousehold from '../../../contracts/fixtures/createHousehold.json'
+import createSos from '../../../contracts/fixtures/createSos.json'
+import getHouseholdRisk from '../../../contracts/fixtures/getHouseholdRisk.json'
+import getMyHousehold from '../../../contracts/fixtures/getMyHousehold.json'
+import getSos from '../../../contracts/fixtures/getSos.json'
+import getSosInbox from '../../../contracts/fixtures/getSosInbox.json'
+import listHospitals from '../../../contracts/fixtures/listHospitals.json'
+import postShiftUpdate from '../../../contracts/fixtures/postShiftUpdate.json'
+import updateHousehold from '../../../contracts/fixtures/updateHousehold.json'
+import updateMember from '../../../contracts/fixtures/updateMember.json'
+
+const json = (body: unknown, status = 200) => () => HttpResponse.json(body as object, { status })
+
+handlers.push(
+  http.post('*/households', json(createHousehold, 201)),
+  http.get('*/households/me', json(getMyHousehold)),
+  http.patch('*/households/:householdId', json(updateHousehold)),
+  http.post('*/households/:householdId/members', json(addMember, 201)),
+  http.patch('*/households/:householdId/members/:memberId', json(updateMember)),
+  http.delete('*/households/:householdId/members/:memberId', () => new HttpResponse(null, { status: 204 })),
+  http.get('*/households/:householdId/risk', json(getHouseholdRisk)),
+  http.get('*/hospitals', json(listHospitals)),
+  http.post('*/hospitals/:hospitalId/updates', json(postShiftUpdate)),
+  http.get('*/hospitals/:hospitalId/sos', json(getSosInbox)),
+  http.post('*/sos', json(createSos, 201)),
+  http.get('*/sos/:sosId', json(getSos)),
+  http.post('*/sos/:sosId/ack', json(ackSos)),
+)

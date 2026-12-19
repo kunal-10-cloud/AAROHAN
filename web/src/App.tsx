@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import Layout from './shared/Layout'
 import Login from './shared/Login'
 import { AREA_OF, getSession, type Area } from './shared/auth'
+import CitizenApp from './citizen'
+import HospitalApp from './hospital'
 
 const AREAS: Area[] = ['citizen', 'hospital', 'district', 'authority', 'admin']
 
@@ -11,6 +13,8 @@ function AreaPage({ area }: { area: Area }) {
   const s = getSession()
   if (!s) return <Navigate to="/login" replace />
   if (AREA_OF[s.role] !== area) return <Navigate to={`/${AREA_OF[s.role]}`} replace />
+  if (area === 'citizen') return <CitizenApp />
+  if (area === 'hospital') return <HospitalApp />
   return (
     <section>
       <h1 className="text-2xl font-bold">{t(`areas.${area}`)}</h1>
