@@ -8,6 +8,7 @@ import { HouseholdForm, MemberForm, Status } from './forms'
 import Home, { Timeline } from './Home'
 import Help from './Help'
 import HouseholdPage from './HouseholdPage'
+import Saathi from './Saathi'
 import { SosConfirm, SosStatus } from './Sos'
 import Triage from './Triage'
 
@@ -54,6 +55,7 @@ function Shell() {
     <>
       <nav aria-label={t('nav.home')} className="mb-4 flex gap-2">
         <NavLink end to="/citizen" className={tab}>{t('nav.home')}</NavLink>
+        <NavLink to="/citizen/saathi" className={tab}>{t('nav.saathi')}</NavLink>
         <NavLink to="/citizen/help" className={tab}>{t('nav.help')}</NavLink>
         <NavLink to="/citizen/household" className={tab}>{t('nav.household')}</NavLink>
       </nav>
@@ -78,6 +80,7 @@ export default function CitizenApp() {
       <Routes>
         <Route index element={<Home household={h} />} />
         <Route path="member/:memberId" element={<Timeline household={h} />} />
+        <Route path="saathi" element={<Saathi />} />
         <Route path="help" element={<Help household={h} />} />
         <Route path="household" element={<HouseholdPage household={h} />} />
         <Route path="sos" element={<SosConfirm household={h} />} />

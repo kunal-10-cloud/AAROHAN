@@ -407,6 +407,27 @@ paths:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/DistrictTrend'}}}}
         '400': {$ref: '#/components/responses/Error'}
         '503': {$ref: '#/components/responses/Error'}
+  /saathi/chat:
+    post:
+      operationId: saathiChat
+      summary: 'Saathi chat turn (Phase 4). Red flags get "Call 112 / 108" and the nearest ICU hospital without the model. Replies mirror the user language.'
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/ChatInput'}}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/ChatReply'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /households/{householdId}/advice:
+    parameters: [{$ref: '#/components/parameters/householdId'}]
+    get:
+      operationId: getHouseholdAdvice
+      summary: Plain-language explanation of each member's risk reasons (R-05). Bedrock-written, template fallback.
+      parameters:
+        - {name: lang, in: query, schema: {$ref: '#/components/schemas/ChatLang'}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/HouseholdAdvice'}}}}
+        '403': {$ref: '#/components/responses/Error'}
 components:
   securitySchemes:
     bearer: {type: http, scheme: bearer, bearerFormat: JWT, description: 'Cognito id token on AWS, dev token locally. Claims: sub, role, scopeId, status.'}
@@ -1028,3 +1049,62 @@ components:
               peakRatio: {type: [number, 'null']}
               peakDate: {type: [string, 'null'], format: date}
               peakCategory: {oneOf: [{$ref: '#/components/schemas/SurgeCategory'}, {type: 'null'}]}
+    ChatLang: {type: string, enum: [en, hi, hinglish]}
+    ChatInput:
+      type: object
+      required: [text]
+      additionalProperties: false
+      properties:
+        text: {type: string, minLength: 1, maxLength: 500}
+        lang: {$ref: '#/components/schemas/ChatLang'}
+        voice: {type: boolean, description: If true and Polly is on, audioUrl carries the spoken reply}
+        history:
+          type: array
+          maxItems: 20
+          description: Earlier turns, oldest first; the last 10 are used
+          items:
+            type: object
+            required: [role, text]
+            properties:
+              role: {type: string, enum: [user, assistant]}
+              text: {type: string}
+        lat: {type: number}
+        lon: {type: number}
+    ChatReply:
+      type: object
+      required: [reply, lang, emergency, toolsUsed, hospitals, sosDraft, audioUrl]
+      additionalProperties: false
+      properties:
+        reply: {type: string}
+        lang: {$ref: '#/components/schemas/ChatLang'}
+        emergency: {type: boolean}
+        toolsUsed: {type: array, items: {type: string, enum: [get_my_risk, find_hospitals, start_sos]}}
+        hospitals: {type: array, items: {$ref: '#/components/schemas/Hospital'}}
+        sosDraft:
+          description: start_sos never sends; the user confirms this on the SOS screen, which calls POST /sos
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [memberId, nickname, type]
+              additionalProperties: false
+              properties: {memberId: {type: string}, nickname: {type: string}, type: {type: string}}
+        audioUrl: {type: [string, 'null'], description: 'data:audio/mpeg URL from Polly; null means use browser speech'}
+    HouseholdAdvice:
+      type: object
+      required: [householdId, lang, source, members]
+      additionalProperties: false
+      properties:
+        householdId: {type: string}
+        lang: {$ref: '#/components/schemas/ChatLang'}
+        source: {type: string, enum: [bedrock, templates]}
+        members:
+          type: array
+          items:
+            type: object
+            required: [memberId, nickname, level, advice]
+            additionalProperties: false
+            properties:
+              memberId: {type: string}
+              nickname: {type: string}
+              level: {$ref: '#/components/schemas/Level'}
+              advice: {type: array, items: {type: string}, maxItems: 3}

@@ -104,3 +104,25 @@ handlers.push(
   http.post('*/transfers/:transferId/reject', json(rejectTransfer)),
   http.post('*/transfers/:transferId/status', json(updateTransferStatus)),
 )
+
+// C2 Saathi + R-05 advice (contracts/fixtures).
+import getHouseholdAdvice from '../../../contracts/fixtures/getHouseholdAdvice.json'
+import saathiChat from '../../../contracts/fixtures/saathiChat.json'
+
+handlers.push(
+  // The fixture is the red-flag reply; plain questions reuse its hospitals so the tool cards render.
+  http.post('*/saathi/chat', async ({ request }) => {
+    const { text } = (await request.json()) as { text: string }
+    const hi = /[\u0900-\u097F]/.test(text)
+    if (/seen|chest|dard|दर्द|breathe|behosh|बेहोश/i.test(text)) return HttpResponse.json(saathiChat)
+    const base = { ...saathiChat, lang: hi ? 'hi' : 'en', emergency: false }
+    if (/sos|alert|अलर्ट/i.test(text)) return HttpResponse.json({ ...base, toolsUsed: ['start_sos'], hospitals: [],
+      reply: hi ? "Papa के लिए SOS भेजें? पक्का करने के लिए 'अस्पताल को अलर्ट' दबाएँ।" : "Send an SOS for Papa? Tap 'Alert hospital' to confirm.",
+      sosDraft: { memberId: 'm_01', nickname: 'Papa', type: 'other' } })
+    if (/hospital|aspatal|अस्पताल/i.test(text)) return HttpResponse.json({ ...base, toolsUsed: ['find_hospitals'],
+      reply: hi ? 'सबसे पास के अस्पताल:' : 'Nearest hospitals:' })
+    return HttpResponse.json({ ...base, toolsUsed: ['get_my_risk'], hospitals: [],
+      reply: hi ? 'Papa: बहुत खतरा (80/100)। सुबह और रात को बहुत ठंड है।' : 'Papa: danger (80/100). It is very cold, especially early morning and night.' })
+  }),
+  http.get('*/households/:householdId/advice', json(getHouseholdAdvice)),
+)

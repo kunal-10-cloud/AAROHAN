@@ -1,0 +1,134 @@
+"""POST /saathi/chat (Phase 4 agent) and GET /households/{id}/advice (R-05 plain-language advice)."""
+import json
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
+from pathlib import Path
+
+from aarohan_core.adapters.dynamo import get, plain, query, scan
+from aarohan_core.advice import advice, template_advice
+from aarohan_core.auth import Unauthorized, identity
+from aarohan_core.authz import is_allowed
+from aarohan_core.hospitals import nearest, public
+from aarohan_core.http import body, resp
+from aarohan_core.ingest import IST
+from aarohan_core.llm import get_llm, speak
+from aarohan_core.risk import actions, household_risk
+from aarohan_core.saathi import LANGS, chat, detect_lang
+
+SOS_TYPES = ("chestPain", "unconscious", "childUnwell", "cold", "co", "other")
+TERRAIN = {d["districtId"]: d["terrain"]
+           for d in json.loads((Path(__file__).parent / "districts.json").read_text())["districts"]}
+
+
+class Forbidden(Exception):
+    pass
+
+
+def _household(user: dict, hid: str) -> tuple[dict, list[dict]]:
+    items = query("Households", "householdId", hid)
+    meta = next((i for i in items if i["sk"] == "meta"), None)
+    if meta is None or not is_allowed(user, "readHousehold", "Household", hid, {"ownerId": meta.get("ownerUserId", "")}):
+        raise Forbidden
+    members = [i | {"memberId": i["sk"].split("#", 1)[1]} for i in items if i["sk"].startswith("member#")]
+    return meta | {"householdId": hid}, members
+
+
+def _risk(meta: dict, members: list[dict]) -> dict:
+    now = datetime.now(UTC).astimezone(IST).replace(minute=0, second=0, microsecond=0)
+    readings = [{k: (float(v) if isinstance(v, Decimal) else v) for k, v in r.items()}
+                for r in query("Readings", "districtId", meta["districtId"],
+                               (now.isoformat(), (now + timedelta(hours=71)).isoformat()))]
+    if not readings:
+        raise LookupError("no readings yet for district")
+    return household_risk(meta, members, readings, TERRAIN.get(meta["districtId"], "plains"), now)
+
+
+def _pick(members: list[dict], hint: str) -> list[dict]:
+    hit = [m for m in members if m.get("nickname") and m["nickname"].lower() in (hint or "").lower()]
+    return hit or members
+
+
+def _tools(user: dict, meta: dict, members: list[dict], data: dict, lang: str) -> dict:
+    lat, lon = data.get("lat"), data.get("lon")
+
+    def get_my_risk(args):
+        risk = _risk(meta, members)
+        raw = {m["memberId"]: m for m in members}
+        wanted = {m["memberId"] for m in _pick(members, args.get("member", ""))}
+        return {"members": [
+            {"nickname": m["nickname"], "level": m["now"]["level"], "score": m["now"]["score"], "top": m["now"]["top"],
+             "advice": template_advice(m["why"], lang),
+             "actions": [a["text"] for a in actions(raw[m["memberId"]], m["timeline"], "en" if lang == "en" else "hi")]}
+            for m in risk["members"] if m["memberId"] in wanted]}
+
+    def find_hospitals(args):
+        snaps = {s["hospitalId"]: s for s in scan("HospitalSnapshot")}
+        if lat is not None and lon is not None:
+            hs = nearest(scan("Hospitals"), snaps, lat, lon)
+        else:
+            hs = [public(h, snaps.get(h["hospitalId"])) for h in plain(query("Hospitals", "districtId", meta["districtId"]))]
+        if args.get("need") == "icu":
+            hs.sort(key=lambda h: not (h["capacity"] or {}).get("icuFree"))  # stable: keeps distance order within
+        return {"hospitals": hs[:3]}
+
+    def start_sos(args):
+        if not is_allowed(user, "createSos", "Sos", "new", {}):
+            raise PermissionError("not allowed to send an SOS")
+        member = _pick(members, args.get("member", ""))[0]
+        kind = args.get("type") if args.get("type") in SOS_TYPES else "other"
+        return {"memberId": member["memberId"], "nickname": member["nickname"], "type": kind}
+
+    return {"get_my_risk": get_my_risk, "find_hospitals": find_hospitals, "start_sos": start_sos}
+
+
+def _check_chat(data: dict) -> dict:
+    if set(data) - {"text", "lang", "voice", "history", "lat", "lon"}:
+        raise ValueError("unknown field")
+    if not isinstance(data.get("text"), str) or not 1 <= len(data["text"].strip()) <= 500:
+        raise ValueError("text must be 1-500 characters")
+    if data.get("lang", "en") not in LANGS:
+        raise ValueError("lang must be en, hi or hinglish")
+    hist = data.get("history", [])
+    if not isinstance(hist, list) or len(hist) > 20 or not all(isinstance(h, dict) for h in hist):
+        raise ValueError("history is a list of at most 20 {role, text}")
+    for k in ("lat", "lon"):
+        if k in data and (isinstance(data[k], bool) or not isinstance(data[k], int | float)):
+            raise ValueError(f"{k} must be a number")
+    return data
+
+
+def handler(event, context):
+    try:
+        user = identity(event)
+    except Unauthorized:
+        return resp(401, {"error": "unauthorized"})
+    try:
+        if event.get("routeKey") == "GET /households/{householdId}/advice":
+            lang = (event.get("queryStringParameters") or {}).get("lang", "en")
+            if lang not in LANGS:
+                return resp(400, {"error": "lang must be en, hi or hinglish"})
+            hid = event["pathParameters"]["householdId"]
+            meta, members = _household(user, hid)
+            llm = get_llm()
+            out = [(m, *advice(m, lang, llm)) for m in _risk(meta, members)["members"]]
+            return resp(200, {"householdId": hid, "lang": lang,
+                              "source": "bedrock" if out and all(s == "bedrock" for *_, s in out) else "templates",
+                              "members": [{"memberId": m["memberId"], "nickname": m["nickname"],
+                                           "level": m["now"]["level"], "advice": a} for m, a, _ in out]})
+
+        # POST /saathi/chat
+        data = _check_chat(body(event))
+        hid = (get("Users", {"userId": user["sub"]}) or {}).get("householdId")
+        if not hid:
+            return resp(404, {"error": "create a household first"})
+        meta, members = _household(user, hid)
+        lang = detect_lang(data["text"], data.get("lang", "en"))
+        out = chat(data["text"], lang, data.get("history", []), _tools(user, meta, members, data, lang), get_llm())
+        out["audioUrl"] = speak(out["reply"], out["lang"]) if data.get("voice") else None
+        return resp(200, out)
+    except Forbidden:
+        return resp(403, {"error": "forbidden"})
+    except LookupError as e:
+        return resp(503, {"error": str(e)})
+    except ValueError as e:
+        return resp(400, {"error": str(e)})
