@@ -77,7 +77,7 @@ class Handler(BaseHTTPRequestHandler):
                  "requestContext": {"http": {"method": self.command, "path": url.path}}}
         try:
             r = fn(event, None)
-        except Exception as e:  # surface handler crashes as 500 like Lambda would
+        except Exception as e:  # noqa: BLE001 - surface handler crashes as 500 like Lambda would
             return self._send(500, {"error": repr(e)})
         self.send_response(r.get("statusCode", 200))
         self._cors()
