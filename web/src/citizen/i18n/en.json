@@ -171,7 +171,9 @@
     },
     "note": "Message from hospital",
     "checking": "Checking every 5 seconds",
-    "history": "Timeline"
+    "history": "Timeline",
+    "fromHospital": "You came from {{name}}.",
+    "callHospital": "Call {{name}}"
   },
   "triage": {
     "entry": "Child unwell? Check symptoms",
@@ -287,5 +289,127 @@
       "stale": "Not updated"
     },
     "mapLabel": "Map of nearby hospitals. {{summary}}"
+  },
+  "find": {
+    "title": "Find a hospital",
+    "byHome": "Showing hospitals near your home",
+    "inDistrict": "Hospitals in {{name}}",
+    "search": "Area or district",
+    "searchHint": "Type a district (e.g. Kanpur) or hospital name",
+    "filters": "Filters",
+    "filter": {
+      "icu": "ICU free",
+      "kids": "Children's care",
+      "oxygen": "Oxygen OK",
+      "emergency": "Emergency",
+      "fresh": "SOS-ready (updated)"
+    },
+    "sortBy": "Sort",
+    "sort": {
+      "nearest": "Nearest",
+      "beds": "Most free beds",
+      "status": "Best status"
+    },
+    "count_one": "{{count}} hospital",
+    "count_other": "{{count}} hospitals",
+    "showMap": "Show map",
+    "showList": "Show list",
+    "you": "You are here",
+    "legendBeds": "Number on pin = free beds",
+    "error": "Could not load hospitals. Check your connection.",
+    "retry": "Try again",
+    "loading": "Loading hospitals",
+    "empty": "No hospital matches these filters",
+    "emptyHint": "Remove a filter or search another district. In an emergency call 108.",
+    "clear": "Clear filters",
+    "more": "Show {{count}} more",
+    "updated": "Updated {{ago}}",
+    "outlook": "7-day",
+    "outlookLabel": "7-day modelled outlook, busiest {{pct}}% full on {{date}}",
+    "peak": "peak {{pct}}%",
+    "view": "View",
+    "type": {
+      "government": "Government",
+      "private": "Private",
+      "district_hospital": "District hospital",
+      "medical_college": "Medical college",
+      "chc": "Community health centre",
+      "phc": "Primary health centre"
+    },
+    "back": "All hospitals",
+    "notFound": "This hospital is not in your area list.",
+    "capacityNow": "Free right now",
+    "kidsBeds": "Children's beds",
+    "statusHelp": {
+      "ok": "Has room for the next 3 days (modelled).",
+      "filling": "Getting busy over the next 3 days.",
+      "nearFull": "May be nearly full in the next 3 days. Call before going.",
+      "stale": "Has not updated its beds this shift. Call to check."
+    },
+    "outlookTitle": "Next 7 days: how full",
+    "modelled": "Modelled / Estimated",
+    "outlookHelp": "Share of beds expected to be in use. Red bars (85%+) mean it may be full. This is an estimate, not a booking.",
+    "noOutlook": "No forecast for this hospital yet.",
+    "fitTitle": "Does it suit your family?",
+    "need": {
+      "icu": "Needs ICU",
+      "oxygen": "Needs oxygen",
+      "paeds": "Needs children's care",
+      "general": "General bed"
+    },
+    "fitYes": "Suits now",
+    "fitNo": "May not suit",
+    "fitUnknown": "Unknown",
+    "sosTitle": "Emergency at this hospital?",
+    "sosHelp": "SOS alerts the nearest hospital that can take you. You will confirm before anything is sent.",
+    "sosCta": "Start SOS"
+  },
+  "rise": {
+    "kicker": "Rising around you",
+    "title": {
+      "air": "Air quality worsening",
+      "cold": "Cold getting worse",
+      "fog": "Thick fog coming"
+    },
+    "change": {
+      "air": "AQI {{from}} today → {{to}} on {{day}}",
+      "cold": "Night low {{from}} today → {{to}} on {{day}}",
+      "fog": "Visibility {{from}} today → {{to}} on {{day}}"
+    },
+    "illness": {
+      "air": "Breathing problems and asthma attacks likely to rise.",
+      "cold": "Heart attacks, BP spikes and chills likely to rise.",
+      "fog": "Road accidents and breathing trouble likely to rise."
+    },
+    "who": "Most at risk: {{names}}.",
+    "do": "What to do",
+    "actions": {
+      "air": [
+        "Keep windows shut in the morning and evening.",
+        "Keep inhalers and medicines close.",
+        "Wear a mask (N95) outdoors."
+      ],
+      "cold": [
+        "Keep elderly and babies warm at night.",
+        "Never sleep with an angithi burning in a closed room.",
+        "Take BP medicines on time."
+      ],
+      "fog": [
+        "Avoid travel early morning.",
+        "Keep inhalers close.",
+        "Use lights and drive slowly if you must go."
+      ]
+    },
+    "hospitals": "See hospitals",
+    "ask": "Ask Saathi",
+    "source": "From modelled weather and air-quality data for your district.",
+    "calmTitle": "Nothing rising sharply",
+    "calm": "Air and cold look steady for the next 3 days. AQI today: {{aqi}}."
+  },
+  "tm": {
+    "kicker": "Time Machine",
+    "title": "See how this winter played out before",
+    "body": "Replay past weeks: how pollution and cold filled hospitals, and how early warnings help.",
+    "cta": "Open Time Machine"
   }
 }

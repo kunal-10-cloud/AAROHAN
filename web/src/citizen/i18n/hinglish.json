@@ -171,7 +171,9 @@
     },
     "note": "Aspatal ka sandesh",
     "checking": "Har 5 second mein check ho raha hai",
-    "history": "Timeline"
+    "history": "Timeline",
+    "fromHospital": "Aap {{name}} se aaye hain.",
+    "callHospital": "{{name}} ko call karein"
   },
   "triage": {
     "entry": "Baccha bimaar hai? Lakshan check karein",
@@ -287,5 +289,127 @@
       "stale": "Update nahi"
     },
     "mapLabel": "Paas ke hospitals ka map. {{summary}}"
+  },
+  "find": {
+    "title": "Aspatal dhoondhein",
+    "byHome": "Aapke ghar ke paas ke aspatal",
+    "inDistrict": "{{name}} ke aspatal",
+    "search": "Ilaaka ya zila",
+    "searchHint": "Zila (jaise Kanpur) ya aspatal ka naam likhein",
+    "filters": "Filters",
+    "filter": {
+      "icu": "ICU khaali",
+      "kids": "Bachchon ka ilaaj",
+      "oxygen": "Oxygen theek",
+      "emergency": "Emergency",
+      "fresh": "SOS ready (update hua)"
+    },
+    "sortBy": "Kram",
+    "sort": {
+      "nearest": "Sabse paas",
+      "beds": "Sabse zyada khaali bed",
+      "status": "Sabse achhi sthiti"
+    },
+    "count_one": "{{count}} aspatal",
+    "count_other": "{{count}} aspatal",
+    "showMap": "Map dikhayein",
+    "showList": "List dikhayein",
+    "you": "Aap yahan hain",
+    "legendBeds": "Pin par number = khaali bed",
+    "error": "Aspatal load nahin hue. Internet check karein.",
+    "retry": "Phir try karein",
+    "loading": "Aspatal load ho rahe hain",
+    "empty": "In filters se koi aspatal nahin mila",
+    "emptyHint": "Koi filter hatayein ya doosra zila dhoondhein. Emergency mein 108 call karein.",
+    "clear": "Filters hatayein",
+    "more": "{{count}} aur dikhayein",
+    "updated": "{{ago}} update",
+    "outlook": "7 din",
+    "outlookLabel": "7 din ka anumaan, sabse zyada {{pct}}% bhara {{date}} ko",
+    "peak": "max {{pct}}%",
+    "view": "Dekhein",
+    "type": {
+      "government": "Sarkari",
+      "private": "Private",
+      "district_hospital": "Zila aspatal",
+      "medical_college": "Medical college",
+      "chc": "CHC",
+      "phc": "PHC"
+    },
+    "back": "Saare aspatal",
+    "notFound": "Yeh aspatal aapke ilaake ki list mein nahin hai.",
+    "capacityNow": "Abhi khaali",
+    "kidsBeds": "Bachchon ke bed",
+    "statusHelp": {
+      "ok": "Agle 3 din jagah rahegi (anumaan).",
+      "filling": "Agle 3 din bheed badh rahi hai.",
+      "nearFull": "Agle 3 din mein lagbhag bhar sakta hai. Jaane se pehle call karein.",
+      "stale": "Is shift mein bed update nahin kiye. Call karke poochhein."
+    },
+    "outlookTitle": "Agle 7 din: kitna bhara",
+    "modelled": "Anumaanit",
+    "outlookHelp": "Kitne bed bhare rehne ka anumaan. Laal (85%+) matlab bhar sakta hai. Yeh anumaan hai, booking nahin.",
+    "noOutlook": "Is aspatal ka anumaan abhi nahin hai.",
+    "fitTitle": "Kya yeh aapke parivaar ke liye theek hai?",
+    "need": {
+      "icu": "ICU chahiye",
+      "oxygen": "Oxygen chahiye",
+      "paeds": "Bachchon ka ilaaj chahiye",
+      "general": "Normal bed"
+    },
+    "fitYes": "Abhi theek",
+    "fitNo": "Shayad theek nahin",
+    "fitUnknown": "Pata nahin",
+    "sosTitle": "Is aspatal ke liye emergency?",
+    "sosHelp": "SOS sabse paas ke sahi aspatal ko jaata hai. Bhejne se pehle aap confirm karenge.",
+    "sosCta": "SOS shuru karein"
+  },
+  "rise": {
+    "kicker": "Aapke aas-paas badh raha hai",
+    "title": {
+      "air": "Hawa kharab ho rahi hai",
+      "cold": "Thand badh rahi hai",
+      "fog": "Ghana kohra aa raha hai"
+    },
+    "change": {
+      "air": "AQI aaj {{from}} → {{day}} ko {{to}}",
+      "cold": "Raat ka taapmaan aaj {{from}} → {{day}} ko {{to}}",
+      "fog": "Visibility aaj {{from}} → {{day}} ko {{to}}"
+    },
+    "illness": {
+      "air": "Saans ki takleef aur asthma attack badh sakte hain.",
+      "cold": "Heart attack, BP aur thand lagna badh sakta hai.",
+      "fog": "Road accident aur saans ki takleef badh sakti hai."
+    },
+    "who": "Sabse zyada khatra: {{names}}.",
+    "do": "Kya karein",
+    "actions": {
+      "air": [
+        "Subah-shaam khidkiyan band rakhein.",
+        "Inhaler aur dawaiyan paas rakhein.",
+        "Bahar N95 mask pehnein."
+      ],
+      "cold": [
+        "Buzurgon aur bachchon ko raat mein garam rakhein.",
+        "Band kamre mein angithi jalakar kabhi na soyein.",
+        "BP ki dawa time par lein."
+      ],
+      "fog": [
+        "Subah jaldi safar na karein.",
+        "Inhaler paas rakhein.",
+        "Jaana zaroori ho to light jalakar dheere chalein."
+      ]
+    },
+    "hospitals": "Aspatal dekhein",
+    "ask": "Saathi se poochhein",
+    "source": "Aapke zile ke mausam aur hawa ke anumaanit data se.",
+    "calmTitle": "Kuch tezi se nahin badh raha",
+    "calm": "Agle 3 din hawa aur thand stable hai. Aaj AQI: {{aqi}}."
+  },
+  "tm": {
+    "kicker": "Time Machine",
+    "title": "Dekhein pehle yeh sardi kaisi rahi",
+    "body": "Pichhle hafte dobara dekhein: pollution aur thand se aspatal kaise bhare, aur jaldi warning kaise madad karti hai.",
+    "cta": "Time Machine kholein"
   }
 }

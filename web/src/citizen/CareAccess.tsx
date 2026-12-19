@@ -10,7 +10,8 @@ export type CareWarning = {
   reason: 'forecastFull' | 'stale' | 'oxygenLow'; peakRatio?: number; peakDate?: string
   alternative: { hospitalId: string; name: string; distanceKm: number } | null
 }
-export type CareAccess = { hospitals: (Hospital & { status: CareStatus })[]; warnings: CareWarning[] }
+export type CareHospital = Hospital & { status: CareStatus; outlook?: { date: string; ratio: number }[] }
+export type CareAccess = { hospitals: CareHospital[]; warnings: CareWarning[] }
 
 export function useCareAccess(householdId: string, pos?: { lat: number; lon: number } | null) {
   const qs = pos ? `?lat=${pos.lat}&lon=${pos.lon}` : ''
