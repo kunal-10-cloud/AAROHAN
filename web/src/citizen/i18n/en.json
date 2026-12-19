@@ -103,7 +103,7 @@
   },
   "home": {
     "title": "Today's risk",
-    "summary": "{{count}} of {{total}} at high risk today",
+    "summary": "{{count}} of {{total}} need extra care today",
     "updated": "Updated {{time}}",
     "refresh": "Refresh",
     "score": "Score {{score}}/100",

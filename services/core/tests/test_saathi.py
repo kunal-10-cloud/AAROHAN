@@ -299,3 +299,12 @@ def test_advice_matches_contract(app):
     r = app.handler(ev, None)
     assert r["statusCode"] == 200
     check("getHouseholdAdvice", r)
+
+
+def test_red_flag_catches_natural_phrasing():
+    from aarohan_core.saathi import red_flag
+    for text in ["Dadi is breathing fast and her lips look blue", "her lips are turning blue",
+                 "he is breathing very hard", "बच्चे के होंठ नीले हो गए", "papa ki tez saans chal rahi hai"]:
+        assert red_flag(text), text
+    for text in ["Is it safe to go out today?", "blue sweater for the cold?"]:
+        assert not red_flag(text), text

@@ -1,3 +1,4 @@
+import { DISTRICTS } from '../citizen/data'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -36,7 +37,7 @@ export default function DistrictApp() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">{t('title')} · {did}</h1>
+      <h1 className="text-2xl font-bold">{t('title')} · {DISTRICTS.find((d) => d.districtId === did)?.name ?? did}</h1>
       {(hq.isLoading || oq.isLoading) && <p role="status">{t('loading')}</p>}
       {failed && <p role="alert" className="text-red-800">{t('error')} <button className="underline" onClick={() => { hq.refetch(); oq.refetch() }}>{t('retry')}</button></p>}
       {oq.data && (

@@ -63,7 +63,7 @@ function Onboarding({ household, onDone }: { household: Household | null; onDone
       {step === 3 && (
         <>
           <h1 id="wiz-h" className="text-2xl font-bold">{t('wizard.s3Title')}</h1>
-          <p className="text-stone-700">{t('wizard.s3Intro')} {t('household.locationHelp')}</p>
+          <p className="text-stone-700">{t('wizard.s3Intro')}</p>
           {members.length > 0 && (
             <div className="rounded-xl bg-white p-3">
               <h2 className="font-semibold">{t('wizard.added')}</h2>

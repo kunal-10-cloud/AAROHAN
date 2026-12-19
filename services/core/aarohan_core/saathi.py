@@ -29,8 +29,14 @@ RED_FLAGS = {
         r"short(ness)? of breath",
         r"saa?ns (nahi|nahin|lene mein|phool|ruk)",
         r"(सांस|साँस) (नहीं|लेने में|फूल|रुक)",
-        r"blue lips",
-        r"lips (are )?(turning )?blue",
+        r"\blips?\b.{0,20}\bblue\b",  # "lips look blue", "her lips are turning blue"
+        r"\bblue\b.{0,10}\blips?\b",
+        r"breath(ing|es)?\b.{0,15}\b(fast|rapid|hard)",
+        r"(fast|rapid|hard) breathing",
+        r"gasping|struggling to breathe",
+        r"tez saa?ns",
+        r"होंठ.{0,10}नीले",
+        r"तेज़? (सांस|साँस)",
         r"neel[ee] ho(n|th)",
         r"नीले होंठ",
     ],
@@ -213,6 +219,8 @@ T = {  # (en, hi, hinglish)
 
 def t(key: str, lang: str, **kw):
     v = T[key][LANGS.index(lang)]
+    if isinstance(v, str) and kw.get("km") == "?":  # no location: drop the distance instead of showing "? km"
+        v = re.sub(r" \{km\} \S+?,", "", v)
     return v.format(**kw) if isinstance(v, str) else v
 
 
