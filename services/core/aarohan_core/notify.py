@@ -14,8 +14,8 @@ TEXT = {
                     "hi": ("SOS भेजा गया", "एक SOS ({type}) पर जवाब चाहिए।")},
     "sos.acknowledged": {"en": ("SOS acknowledged", "The hospital has seen your SOS. {note}"),
                          "hi": ("SOS देख लिया गया", "अस्पताल ने आपका SOS देख लिया है। {note}")},
-    "surge.alert": {"en": ("Surge alert", "Expected demand at {hospitalId} is near capacity."),
-                    "hi": ("सर्ज चेतावनी", "{hospitalId} पर मांग क्षमता के पास है।")},
+    "surge.alert": {"en": ("Surge alert", "{need_en} beds expected {pct}% full on {date}."),
+                    "hi": ("सर्ज चेतावनी", "{date} को {need_hi} बेड {pct}% भरे रहने का अनुमान।")},
 }
 LINK = {"sos.created": "/hospital/sos", "sos.acknowledged": "/citizen/sos/{sosId}", "surge.alert": "/hospital"}
 
@@ -46,7 +46,10 @@ def recipients(event: dict, users: list[dict], household_items: list[dict]) -> s
 
 def message(event: dict, lang: str) -> dict:
     title, body = TEXT[event["type"]]["hi" if lang == "hi" else "en"]
-    fields = {"type": "", "note": "", "hospitalId": "", "sosId": ""} | event["payload"]
+    fields = {"type": "", "note": "", "hospitalId": "", "sosId": "", "date": "", "category": ""} | event["payload"]
+    need = {"resp": ("Breathing", "साँस"), "cardiac": ("Heart", "दिल"), "paeds": ("Children's", "बच्चों के")}
+    need = need.get(fields["category"], ("All", "सभी"))
+    fields |= {"need_en": need[0], "need_hi": need[1], "pct": round(float(fields.get("capacityRatio") or 0) * 100)}
     nid = hashlib.sha256(event["idempotencyKey"].encode()).hexdigest()[:12]
     return {"notificationId": nid, "type": event["type"], "title": title, "body": body.format(**fields).strip(),
             "link": LINK[event["type"]].format(**fields), "read": False, "createdAt": event["ts"]}

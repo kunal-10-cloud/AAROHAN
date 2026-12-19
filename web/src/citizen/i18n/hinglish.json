@@ -103,7 +103,7 @@
   },
   "home": {
     "title": "Aaj ka khatra",
-    "summary": "Aaj {{total}} mein se {{count}} ko zyada khatra",
+    "summary": "Aaj {{total}} mein se {{count}} ko zyada dhyaan chahiye",
     "updated": "{{time}} par update hua",
     "refresh": "Refresh",
     "score": "Score {{score}}/100",

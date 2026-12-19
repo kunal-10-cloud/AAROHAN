@@ -19,7 +19,7 @@ export default function TimeMachine() {
   const { t, i18n } = useTranslation('timemachine')
   const evq = useQuery({ queryKey: ['replayEvents'], queryFn: () => api<{ events: ReplayEvent[] }>('/replay/events') })
   const [eventId, setEventId] = useState('')
-  const id = eventId || evq.data?.events[0]?.eventId || ''
+  const id = eventId || (evq.data?.events.find((e) => e.eventId.includes('coldwave')) ?? evq.data?.events[0])?.eventId || ''
   const rq = useQuery({ queryKey: ['replay', id], queryFn: () => api<Replay>(`/replay?eventId=${id}`), enabled: !!id })
   const [di, setDi] = useState(0)
   const [i, setI] = useState(0)

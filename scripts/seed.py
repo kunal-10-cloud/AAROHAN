@@ -57,6 +57,9 @@ def main():
                                     | {"adminUserId": admin, "isDemoData": True, "isSynthetic": True}))
         snap.put_item(Item=ddb({"hospitalId": hid, "sk": "latest", "beds": h["beds"], "icu": h["icu"], "oxygen": h["oxygen"],
                                 "isSynthetic": True, "lastShiftUpdate": NOW}))
+        # the first shift update behind that snapshot, so dashboards have something to compare with
+        table("HospitalUpdates").put_item(Item=ddb({"hospitalId": hid, "ts": f"ts#{NOW}#full", "shift": "evening", "userId": staff,
+                                                    "isSynthetic": True, "values": {"beds": h["beds"], "icu": h["icu"], "oxygen": h["oxygen"]}}))
         for uid, role in ((staff, "hospital_staff"), (admin, "hospital_admin")):
             users.put_item(Item={"userId": uid, "name": f"{role} {hid}", "role": role, "scopeId": hid,
                                  "status": "approved", "lang": "en", "createdAt": NOW, "isSynthetic": True})

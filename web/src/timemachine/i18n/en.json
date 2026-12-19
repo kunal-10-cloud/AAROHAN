@@ -1,6 +1,6 @@
 {
   "title": "Time Machine", "event": "Event", "district": "District", "loading": "Loading…", "error": "Could not load.", "retry": "Retry",
-  "warned": "Would have warned at {{time}}, {{hours}} hours before the peak", "notWarned": "No danger-level warning within 72 hours before the peak",
+  "warned": "Would have warned at {{time}}, {{hours}} h before the peak", "notWarned": "No danger-level warning within 72 hours before the peak",
   "peak": "Peak score {{score}} at {{time}}", "timeline": "Hour", "play": "Play", "pause": "Pause",
   "score": "Score", "level": "Level", "top": "Main hazard", "aqi": "AQI", "chill": "Wind chill °C", "vis": "Visibility m",
   "safe": "Safe", "caution": "Caution", "high": "High", "danger": "Danger",

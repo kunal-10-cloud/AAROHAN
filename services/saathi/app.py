@@ -63,9 +63,8 @@ def _tools(user: dict, meta: dict, members: list[dict], data: dict, lang: str) -
 
     def find_hospitals(args):
         snaps = {s["hospitalId"]: s for s in scan("HospitalSnapshot")}
-        if lat is not None and lon is not None:
-            hs = nearest(scan("Hospitals"), snaps, lat, lon)
-        else:
+        hs = nearest(scan("Hospitals"), snaps, lat, lon) if lat is not None and lon is not None else []
+        if not hs or hs[0]["distanceKm"] > 100:  # phone far from home (travelling, VPN): use the home district
             hs = [public(h, snaps.get(h["hospitalId"])) for h in plain(query("Hospitals", "districtId", meta["districtId"]))]
         if args.get("need") == "icu":
             hs.sort(key=lambda h: not (h["capacity"] or {}).get("icuFree"))  # stable: keeps distance order within
