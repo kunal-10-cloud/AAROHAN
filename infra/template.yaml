@@ -1,0 +1,133 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Aarohan backend (us-east-1). Tables here are also created locally by scripts/local_tables.py.
+
+Parameters:
+  Env:
+    Type: String
+    Default: dev
+    AllowedValues: [dev, demo]
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [arm64]
+    Timeout: 15
+    MemorySize: 512
+    Environment:
+      Variables:
+        SARDI_PROFILE: aws
+        SARDI_TABLE_PREFIX: !Sub "aarohan-${Env}-"
+        POWERTOOLS_SERVICE_NAME: aarohan
+
+Resources:
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: ["*"]  # shortcut: open CORS, restrict to the Amplify domain in Phase 9
+        AllowMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+        AllowHeaders: [authorization, content-type]
+
+  HealthFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/health/
+      Handler: app.handler
+      Events:
+        Health:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /health, Method: GET }
+
+  # ---- C1 tables (keys from docs/02-data-model.md) ----
+  ReadingsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "aarohan-${Env}-Readings"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: districtId, AttributeType: S }
+        - { AttributeName: ts, AttributeType: S }
+      KeySchema:
+        - { AttributeName: districtId, KeyType: HASH }
+        - { AttributeName: ts, KeyType: RANGE }
+      TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true }
+
+  HouseholdsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "aarohan-${Env}-Households"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: householdId, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: householdId, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+
+  UsersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "aarohan-${Env}-Users"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: userId, AttributeType: S }
+      KeySchema:
+        - { AttributeName: userId, KeyType: HASH }
+
+  HospitalsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "aarohan-${Env}-Hospitals"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: districtId, AttributeType: S }
+        - { AttributeName: hospitalId, AttributeType: S }
+      KeySchema:
+        - { AttributeName: districtId, KeyType: HASH }
+        - { AttributeName: hospitalId, KeyType: RANGE }
+
+  HospitalSnapshotTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "aarohan-${Env}-HospitalSnapshot"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: hospitalId, AttributeType: S }
+      KeySchema:
+        - { AttributeName: hospitalId, KeyType: HASH }
+
+  HospitalUpdatesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "aarohan-${Env}-HospitalUpdates"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: hospitalId, AttributeType: S }
+        - { AttributeName: ts, AttributeType: S }
+      KeySchema:
+        - { AttributeName: hospitalId, KeyType: HASH }
+        - { AttributeName: ts, KeyType: RANGE }
+
+  SosTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "aarohan-${Env}-Sos"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: sosId, AttributeType: S }
+        - { AttributeName: routedHospitalId, AttributeType: S }
+        - { AttributeName: createdAt, AttributeType: S }
+      KeySchema:
+        - { AttributeName: sosId, KeyType: HASH }
+      GlobalSecondaryIndexes:
+        - IndexName: byHospital
+          KeySchema:
+            - { AttributeName: routedHospitalId, KeyType: HASH }
+            - { AttributeName: createdAt, KeyType: RANGE }
+          Projection: { ProjectionType: ALL }
+      TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true }
+
+Outputs:
+  ApiUrl:
+    Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com"

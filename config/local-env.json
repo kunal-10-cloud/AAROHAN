@@ -1,0 +1,7 @@
+{
+  "Parameters": {
+    "SARDI_PROFILE": "local",
+    "SARDI_DYNAMODB_ENDPOINT": "http://host.docker.internal:8000",
+    "SARDI_TABLE_PREFIX": "aarohan-dev-"
+  }
+}

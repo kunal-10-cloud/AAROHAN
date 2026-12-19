@@ -1,0 +1,36 @@
+VENV := .venv
+PY := $(VENV)/bin/python
+ENV ?= dev
+
+.PHONY: setup up down tables test lint build deploy api web
+
+setup:            ## Python venv with core + dev deps
+	/opt/homebrew/bin/python3.13 -m venv $(VENV)
+	$(PY) -m pip install -q --upgrade pip
+	$(PY) -m pip install -q -e "services/core[dev]"
+
+up:               ## Start DynamoDB Local and create tables
+	docker compose -f infra/local/compose.yaml up -d
+	$(PY) scripts/local_tables.py
+
+down:
+	docker compose -f infra/local/compose.yaml down
+
+test:
+	cd services/core && ../../$(PY) -m pytest -q
+
+lint:
+	$(VENV)/bin/ruff check services scripts
+
+build:
+	sam build -t infra/template.yaml
+
+deploy: build     ## make deploy ENV=dev|demo
+	sam deploy --stack-name aarohan-$(ENV) --parameter-overrides Env=$(ENV) \
+	  --capabilities CAPABILITY_IAM --resolve-s3 --region us-east-1 --no-fail-on-empty-changeset
+
+api: build        ## Run the API locally against DynamoDB Local
+	sam local start-api --env-vars config/local-env.json
+
+web:
+	cd web && npm run dev

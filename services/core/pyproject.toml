@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aarohan-core"
+version = "0.1.0"
+description = "Shared models, ports, adapters and pure logic for Aarohan"
+requires-python = ">=3.12"
+dependencies = [
+  "pydantic>=2.7",
+  "aws-lambda-powertools[validation]>=3.0",
+  "pyjwt[crypto]>=2.8",
+  "cedarpy>=4.1",
+  "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+aws = ["boto3>=1.34"]
+ollama = ["ollama>=0.3"]
+dev = [
+  "pytest>=8",
+  "hypothesis>=6",
+  "ruff>=0.5",
+  "boto3>=1.34",
+  "jsonschema>=4.22",
+  "pyyaml>=6",
+]
+
+[tool.setuptools.packages.find]
+include = ["aarohan_core*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "TID"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"boto3".msg = "Use a port from aarohan_core.ports; boto3 is allowed only in aarohan_core/adapters."
+"botocore".msg = "Use a port from aarohan_core.ports; botocore is allowed only in aarohan_core/adapters."
+"ollama".msg = "Use LLMPort; ollama is allowed only in aarohan_core/adapters."
+
+[tool.ruff.lint.per-file-ignores]
+"aarohan_core/adapters/**" = ["TID251"]
+"tests/**" = ["TID251"]
