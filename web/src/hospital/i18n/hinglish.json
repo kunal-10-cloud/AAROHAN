@@ -12,5 +12,6 @@
   "noSos": "Is hospital ke liye koi SOS nahi", "newSos": "Naya SOS aaya: {{type}}", "age": "Umar {{band}}", "open": "Khula",
   "st_sent": "Bheja gaya", "st_routed": "Hospital ko bheja", "st_acknowledged": "Acknowledge kiya", "st_escalated": "Escalate hua", "st_closed": "Band",
   "ack": "Acknowledge karein", "acking": "Acknowledge ho raha hai…", "note": "Family ke liye note (optional)", "notePh": "jaise ambulance bhej di", "ackFailed": "Acknowledge nahi hua. Phir try karein.",
-  "type_breathing": "Saans ki takleef", "type_chestPain": "Seene mein dard", "type_cold": "Tez thand", "type_other": "Anya"
+  "type_breathing": "Saans ki takleef", "type_chestPain": "Seene mein dard", "type_cold": "Tez thand", "type_other": "Anya",
+  "forecast": "Surge ka anumaan, agle 7 din", "forecastHelp": "Har din beds ka sabse zyada anumaanit use. Line = 85% alert level.", "estimated": "Anumaanit", "lowConf": "Kam bharosa: is shift mein capacity update nahi hui", "noForecast": "Abhi koi anumaan nahi", "peak": "{{day}}: {{pct}}% ({{cat}})", "alerts": "Surge alerts", "noAlerts": "Koi surge alert nahi", "alertLine": "{{day}} · {{cat}} · beds ka {{pct}}%", "sc_resp": "Saans", "sc_cardiac": "Dil", "sc_paeds": "Bachche"
 }
