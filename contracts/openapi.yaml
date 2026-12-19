@@ -502,6 +502,9 @@ components:
         beds: {type: object, description: 'Keyed by bed category', additionalProperties: {$ref: '#/components/schemas/BedCount'}}
         icu: {$ref: '#/components/schemas/Icu'}
         oxygen: {$ref: '#/components/schemas/Oxygen'}
+        staffOnDuty: {$ref: '#/components/schemas/StaffOnDuty'}
+        blood: {$ref: '#/components/schemas/Blood'}
+        supplies: {$ref: '#/components/schemas/Supplies'}
     HospitalSnapshot:
       type: object
       required: [hospitalId, beds, icu, oxygen, lastShiftUpdate]
@@ -512,6 +515,9 @@ components:
         icu: {$ref: '#/components/schemas/Icu'}
         oxygen: {$ref: '#/components/schemas/Oxygen'}
         lastShiftUpdate: {$ref: '#/components/schemas/Timestamp'}
+        staffOnDuty: {$ref: '#/components/schemas/StaffOnDuty'}
+        blood: {$ref: '#/components/schemas/Blood'}
+        supplies: {$ref: '#/components/schemas/Supplies'}
     Hospital:
       type: object
       required: [hospitalId, districtId, name, type, lat, lon, emergencyPhone, isDemoData, capacity]
