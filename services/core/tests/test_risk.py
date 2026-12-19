@@ -139,3 +139,11 @@ def test_household_risk_matches_contract_schema():
                {"memberId": "m_2", "nickname": "Riya", "relation": "child", "ageBand": "5-17", "conditions": ["asthma"]}]
     out = household_risk({"householdId": "h_1", "districtId": "UP-KNP", "heating": "angithi"}, members, rs, "plains", now)
     jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker()).validate(out)
+
+
+def test_season_alone_does_not_make_danger():
+    from aarohan_core.risk import member_timeline
+    dadi = {"memberId": "m", "nickname": "Dadi", "ageBand": "75+", "conditions": ["copd", "cardiac"]}
+    calm = {"ts": "2026-12-20T14:00:00+05:30", "aqiIn": 80, "windChillC": 18, "visibilityM": 5000, "tempC": 18, "windKmh": 8}
+    assert member_timeline(dadi, [calm], "plains", "none")[0]["level"] == "high"
+    assert member_timeline(dadi, [calm], "plains", "none", flu_alert=True)[0]["level"] == "danger"

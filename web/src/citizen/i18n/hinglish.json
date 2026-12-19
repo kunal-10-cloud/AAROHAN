@@ -176,7 +176,7 @@
     "note": "Aspatal ka sandesh",
     "checking": "Har 5 second mein check ho raha hai",
     "history": "Timeline",
-    "fromHospital": "Aap {{name}} se aaye hain.",
+    "fromHospital": "Yeh alert {{name}} ko jaayega agar wahan bed khaali hain; nahi to paas ke sabse sahi hospital ko.",
     "callHospital": "{{name}} ko call karein"
   },
   "triage": {
@@ -365,7 +365,7 @@
     "fitNo": "Shayad theek nahin",
     "fitUnknown": "Pata nahin",
     "sosTitle": "Is aspatal ke liye emergency?",
-    "sosHelp": "SOS sabse paas ke sahi aspatal ko jaata hai. Bhejne se pehle aap confirm karenge.",
+    "sosHelp": "SOS is hospital ko jaayega agar yahan bed khaali hain; nahi to paas ke sabse sahi hospital ko. Bhejne se pehle aapse poocha jaayega.",
     "sosCta": "SOS shuru karein"
   },
   "rise": {
@@ -437,5 +437,16 @@
     "s4Intro": "Yeh aapki family ka pehla risk card hai. Hum ise har ghante update karenge.",
     "goHome": "Family ke home page par jaayein",
     "back": "Peeche"
+  },
+  "tonight": {
+    "kicker": "Aaj raat",
+    "title": "Angithi / heater: aaj raat carbon monoxide ka khatra",
+    "titleDanger": "Aaj raat carbon monoxide ka bada khatra: thand, ruki hawa aur angithi",
+    "body": "Carbon monoxide ki koi smell nahi hoti. Band kamre mein jama hokar sote hue logon ki jaan le sakti hai.",
+    "steps": [
+      "Sone se pehle angithi bujhakar bahar rakh dein.",
+      "Aag ya gas heater jal raha ho to khidki ya darwaza thoda khula rakhein.",
+      "Raat mein sir dard, chakkar ya ulti ho to sabko khuli hawa mein le jaayein aur 108 par call karein."
+    ]
   }
 }

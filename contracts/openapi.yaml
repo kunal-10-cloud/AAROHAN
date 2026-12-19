@@ -786,6 +786,7 @@ components:
         lat: {type: number}
         lon: {type: number}
         preciseLocation: {type: boolean, description: 'If false only geohash6 is stored'}
+        hospitalId: {$ref: '#/components/schemas/HospitalId', description: "Family's chosen hospital. Used while its data is fresh and it has free beds; otherwise the best nearby hospital."}
     SosStatus: {type: string, enum: [sent, routed, acknowledged, escalated, closed]}
     Sos:
       type: object
@@ -1064,6 +1065,20 @@ components:
               hospitalId: {$ref: '#/components/schemas/HospitalId'}
               hospitalName: {type: string}
               kind: {type: string, enum: [staleUpdate, oxygenLow, oxygenCritical, icuFull]}
+        recent:
+          type: array
+          description: SOS and transfers in the last 24 hours, newest first (max 20). Counts only, no names or locations.
+          items:
+            type: object
+            required: [kind, id, status, at, need, hospitalName]
+            additionalProperties: false
+            properties:
+              kind: {type: string, enum: [sos, transfer]}
+              id: {type: string}
+              status: {type: string}
+              at: {type: string, format: date-time}
+              need: {type: string}
+              hospitalName: {type: string}
     TriageInput:
       type: object
       required: [ageMonths, feverDays, chestIndrawing, drinking, alertness, rash]

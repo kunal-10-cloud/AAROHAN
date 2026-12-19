@@ -2,7 +2,7 @@
 from datetime import datetime, timedelta
 
 from aarohan_core.hospitals import capacity, haversine_km
-from aarohan_core.validate import number, only, string
+from aarohan_core.validate import HOSPITAL, number, only, string
 
 FIELDS = ("sosId", "householdId", "memberId", "ageBand", "type", "geohash6", "lat", "lon",
           "routedHospitalId", "routedHospitalName", "status", "note", "createdAt", "history")
@@ -18,7 +18,9 @@ class Conflict(Exception):
 
 def check_input(data: dict) -> dict:
     keys = {"memberId", "type", "lat", "lon", "preciseLocation"}
-    only(data, keys, keys)
+    only(data, keys | {"hospitalId"}, keys)
+    if "hospitalId" in data and not (isinstance(data["hospitalId"], str) and HOSPITAL.match(data["hospitalId"])):
+        raise ValueError("bad hospitalId")
     string(data["memberId"], "memberId", 64, 1)
     string(data["type"], "type", 30, 1)
     number(data["lat"], "lat")
@@ -64,7 +66,7 @@ def _has_ed(hospital: dict) -> bool:
 
 
 def route(hospitals: list[dict], snapshots: dict[str, dict], lat: float, lon: float,
-          now: datetime | None = None, exclude: frozenset | set = frozenset()) -> dict | None:
+          now: datetime | None = None, exclude: frozenset | set = frozenset(), preferred: str | None = None) -> dict | None:
     """Best hospital not in `exclude`: fresh data first, then emergency department, then free beds, then nearest.
     Stale hospitals are ranked last rather than dropped, so an SOS is never left unrouted when all data is old."""
     now = now or datetime.now().astimezone()
@@ -74,6 +76,10 @@ def route(hospitals: list[dict], snapshots: dict[str, dict], lat: float, lon: fl
         return (not _fresh(snap, now), not _has_ed(h), (capacity(snap) or {}).get("bedsFree", 0) <= 0,
                 haversine_km(lat, lon, h["lat"], h["lon"]))
     ranked = sorted((h for h in hospitals if h["hospitalId"] not in exclude), key=rank)
+    # the family's chosen hospital, only while its data is fresh and it has beds; otherwise the best one
+    pick = next((h for h in ranked if h["hospitalId"] == preferred), None)
+    if pick and _fresh(snapshots.get(preferred), now) and (capacity(snapshots.get(preferred)) or {}).get("bedsFree", 0) > 0:
+        return pick
     return ranked[0] if ranked else None
 
 

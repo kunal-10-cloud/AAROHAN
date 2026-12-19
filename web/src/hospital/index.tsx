@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, Route, Routes } from 'react-router-dom'
+import { Link, Route, Routes, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import './i18n'
@@ -405,6 +405,9 @@ function SosCard({ s }: { s: Sos }) {
         </div>
       )}
       {m.isError && <p role="alert" className="mt-2 font-semibold text-red-800">⚠ {t('ackFailed')}</p>}
+      <Link to={`/hospital/transfers/new?sos=${s.sosId}&age=${encodeURIComponent(s.ageBand)}`} className={`${btn} mt-2 w-full border-2 border-amber-700 text-amber-900`}>
+        {t('transferFromSos')}
+      </Link>
     </li>
   )
 }
@@ -466,11 +469,12 @@ function NewTransfer() {
   const { t } = useTranslation('hospital')
   const fmt = useFmt()
   const qc = useQueryClient()
-  const [ageBand, setAgeBand] = useState('60-74')
+  const [params] = useSearchParams()  // opened from an SOS card: linked and age pre-filled
+  const [ageBand, setAgeBand] = useState(params.get('age') ?? '60-74')
   const [need, setNeed] = useState<Need>('icu')
-  const [urgency, setUrgency] = useState('urgent')
+  const [urgency, setUrgency] = useState(params.get('sos') ? 'critical' : 'urgent')
   const [note, setNote] = useState('')
-  const [sosId, setSosId] = useState('')
+  const [sosId, setSosId] = useState(params.get('sos') ?? '')
   const cq = useQuery({
     queryKey: ['candidates', hospitalId(), need],
     queryFn: () => api<{ candidates: Candidate[] }>(`/hospitals/${hospitalId()}/transfer-candidates?need=${need}`),
