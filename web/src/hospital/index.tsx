@@ -233,7 +233,7 @@ const OX_KEYS = ['cylindersFull', 'cylindersEmpty', 'concentrators'] as const
 function formFrom(s: Snapshot): Record<string, string> {
   const f: Record<string, string> = { 'icu.free': String(s.icu.free), 'icu.ventilatorsFree': String(s.icu.ventilatorsFree) }
   for (const [c, b] of Object.entries(s.beds)) for (const [k, n] of Object.entries(b)) f[`${c}.${k}`] = String(n)
-  for (const k of OX_KEYS) f[`ox.${k}`] = String(s.oxygen[k])
+  for (const k of OX_KEYS) f[`ox.${k}`] = String(s.oxygen[k] ?? 0)
   for (const [d, x] of Object.entries(s.staffOnDuty ?? {})) { f[`staff.${d}.doctors`] = String(x.doctors); f[`staff.${d}.nurses`] = String(x.nurses) }
   for (const [g, n] of Object.entries(s.blood ?? {})) f[`blood.${g}`] = String(n)
   for (const [k, n] of Object.entries(s.supplies ?? {})) f[`sup.${k}`] = String(n)

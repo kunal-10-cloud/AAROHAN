@@ -37,7 +37,7 @@ def build() -> list[dict]:
             "bedTotals": {"general": general, "icu": icu},
             "beds": {"general": {"occupied": general - gen_free, "free": gen_free, "reserved": 0}},
             "icu": {"free": icu_free, "ventilatorsFree": icu_free // 2},
-            "oxygen": {"status": "ok" if htype != "chc" else "low"},
+            "oxygen": {"status": "ok" if htype != "chc" else "low", "cylindersFull": general // 4, "cylindersEmpty": general // 12, "concentrators": icu // 2},
             "isSynthetic": True,  # applies to all capacity fields; name/lat/lon are real OSM data
         })
     return out

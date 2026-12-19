@@ -10,7 +10,7 @@ type DistrictReplay = { districtId: string; peakAt: string; peakScore: number; w
 type ReplayEvent = { eventId: string; title: string; from: string; to: string; whatHappened: string; sourceUrl: string; verified: boolean; districtIds: string[] }
 type Replay = { event: ReplayEvent; coreVersion: string; districts: DistrictReplay[] }
 
-const focus = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-amber-600'
+const focus = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand'
 const btn = `inline-flex min-h-11 items-center justify-center rounded-xl px-4 font-semibold ${focus}`
 const BAR: Record<Level, string> = { safe: 'bg-emerald-600', caution: 'bg-amber-400', high: 'bg-orange-600', danger: 'bg-red-700' }
 const fmt = (iso: string, lng: string) => new Date(iso).toLocaleString(lng === 'hi' ? 'hi-IN' : 'en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })
@@ -64,7 +64,7 @@ export default function TimeMachine() {
       </div>
 
       {ev && (
-        <section className="rounded-2xl border border-stone-200 bg-white p-4">
+        <section className="rounded-card border border-line bg-white shadow-card p-4">
           <p>{ev.whatHappened}</p>
           <p className="mt-1 text-sm"><a href={ev.sourceUrl} target="_blank" rel="noreferrer" className="text-amber-900 underline">{t('source')}</a> · {ev.verified ? t('verified') : t('unverified')}</p>
         </section>
@@ -77,7 +77,7 @@ export default function TimeMachine() {
             <span className="block text-sm font-normal">{t('peak', { score: d.peakScore, time: fmt(d.peakAt, i18n.language) })}</span>
           </p>
 
-          <div className="relative flex h-28 items-end gap-px rounded-xl border border-stone-200 bg-white p-1" aria-hidden="true">
+          <div className="relative flex h-28 items-end gap-px rounded-card border border-line bg-white p-1" aria-hidden="true">
             {d.hours.map((x, k) => (
               <div key={x.ts} onClick={() => setI(k)} title={x.ts}
                 className={`flex-1 cursor-pointer ${BAR[x.level]} ${k === i ? 'outline-2 outline-stone-900' : ''} ${k === warnI || k === peakI ? 'ring-2 ring-sky-500' : ''}`}
@@ -97,7 +97,7 @@ export default function TimeMachine() {
             {peakI >= 0 && <button type="button" className="underline" onClick={() => setI(peakI)}>{t('peakMark')}</button>}
           </p>
 
-          <dl className="grid grid-cols-2 gap-2 rounded-2xl border border-stone-200 bg-white p-4 sm:grid-cols-3">
+          <dl className="grid grid-cols-2 gap-2 rounded-card border border-line bg-white shadow-card p-4 sm:grid-cols-3">
             <div className="col-span-2 sm:col-span-3 font-semibold">{fmt(h.ts, i18n.language)}</div>
             <div><dt className="text-sm">{t('score')}</dt><dd className="text-2xl font-bold">{h.score}</dd></div>
             <div><dt className="text-sm">{t('level')}</dt><dd className="text-xl font-bold">{t(h.level)}</dd></div>

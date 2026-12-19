@@ -39,5 +39,31 @@
   "openNote": "Open",
   "markRead": "Mark as read",
   "approvals": "Approvals",
-  "signUpLink": "New here? Sign up"
+  "signUpLink": "New here? Sign up",
+  "timeMachine": "Time Machine",
+  "account": "Account menu",
+  "footer": {
+    "sources": "Data: Open-Meteo (modelled air quality and weather), OpenStreetMap (hospitals). Hospital capacity in this demo is sample data.",
+    "privacy": "Privacy",
+    "data": "About the data"
+  },
+  "login": {
+    "title": "Sign in or create an account",
+    "sub": "One account for your family's winter warnings.",
+    "google": "Continue with Google",
+    "email": "Continue with email",
+    "awsNote": "Google and email sign-in are coming on AWS. On this local demo, use the buttons below.",
+    "newFamily": "Try as a new family",
+    "staffSignup": "Hospital or district staff? Request access",
+    "demoTitle": "Demo accounts",
+    "demoSub": "One-click sign-in with sample data. For testing only.",
+    "demo": {
+      "sunita": "Sunita, family in Kanpur",
+      "arjun": "Arjun, family in Delhi",
+      "staff": "Kanpur hospital staff",
+      "hadmin": "Kanpur hospital admin",
+      "district": "Kanpur district officer",
+      "super": "Super admin"
+    }
+  }
 }
