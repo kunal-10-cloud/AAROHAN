@@ -156,6 +156,16 @@ paths:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Sos'}}}}
         '403': {$ref: '#/components/responses/Error'}
         '409': {$ref: '#/components/responses/Error'}
+  /triage:
+    post:
+      operationId: postTriage
+      summary: Child (0-12 y) symptom triage by fixed WHO IMCI-based rules; not a diagnosis; nothing stored
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/TriageInput'}}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/TriageResult'}}}}
+        '400': {$ref: '#/components/responses/Error'}
   /forecast/hospitals/{hospitalId}:
     parameters: [{$ref: '#/components/parameters/hospitalId'}, {$ref: '#/components/parameters/days'}]
     get:
@@ -440,6 +450,33 @@ components:
       additionalProperties: false
       properties:
         items: {type: array, items: {$ref: '#/components/schemas/Sos'}}
+    TriageInput:
+      type: object
+      required: [ageMonths, feverDays, chestIndrawing, drinking, alertness, rash]
+      additionalProperties: false
+      properties:
+        ageMonths: {type: integer, minimum: 0, maximum: 155}
+        feverDays: {type: integer, minimum: 0, maximum: 30, description: 0 if no fever}
+        breathsPerMinute: {type: integer, minimum: 5, maximum: 150, description: Counted over one full minute, if known}
+        chestIndrawing: {type: boolean}
+        drinking: {type: string, enum: [normal, less, unable], description: unable = cannot drink/breastfeed or vomits everything}
+        alertness: {type: string, enum: [alert, sleepy, unresponsive], description: unresponsive = very hard to wake, floppy or had a fit}
+        rash: {type: string, enum: [none, blanching, nonBlanching]}
+        spo2: {type: integer, minimum: 50, maximum: 100, description: Pulse oximeter reading, if known}
+    TriageResult:
+      type: object
+      required: [urgency, reasons, source]
+      additionalProperties: false
+      properties:
+        urgency: {type: string, enum: [go_now, see_doctor_24h, home_care]}
+        reasons:
+          type: array
+          items:
+            type: string
+            enum: [cannotDrink, unresponsive, chestIndrawing, lowOxygen, nonBlanchingRash, youngInfantFever,
+                   youngInfantFastBreathing, fastBreathing, longFever, fever3Days, drinkingLess, sleepy, feverRash,
+                   borderlineOxygen]
+        source: {type: string}
     SurgeCategory: {type: string, enum: [resp, cardiac, paeds]}
     ForecastPoint:
       type: object

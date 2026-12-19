@@ -44,6 +44,9 @@ handlers.push(
   http.post('*/sos/:sosId/ack', json(ackSos)),
 )
 
+// C3: child triage (contracts/fixtures/postTriage.json)
+import postTriage from '../../../contracts/fixtures/postTriage.json'
+handlers.push(http.post('*/triage', json(postTriage)))
 // C2 surge forecast (Phase 5)
 import getDistrictForecast from '../../../contracts/fixtures/getDistrictForecast.json'
 import getHospitalForecast from '../../../contracts/fixtures/getHospitalForecast.json'
