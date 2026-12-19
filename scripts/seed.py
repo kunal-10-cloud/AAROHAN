@@ -2,6 +2,7 @@
 import json
 import random
 import sys
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 
@@ -11,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "data/seed"))
 from hospitals import build
 
-NOW = "2026-12-19T00:00:00Z"
+NOW = datetime.now(timezone(timedelta(hours=5, minutes=30))).isoformat(timespec="seconds")  # fresh shift, so demo hospitals are not "stale"
 HQ = {d["districtId"]: d for d in json.loads((ROOT / "contracts/districts.json").read_text())["districts"]}
 # shortcut: flat demo rates, not NFHS-5 district rates (docs/08 section 3); upgrade with the NFHS generator
 AGE_MIX = [("0-4", .08), ("5-17", .22), ("18-59", .52), ("60-74", .13), ("75+", .05)]

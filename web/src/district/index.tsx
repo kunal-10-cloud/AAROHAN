@@ -13,7 +13,7 @@ type Hospital = {
 type Overview = { openSos: number; escalatedSos: number; alerts: { hospitalId: string; hospitalName: string; kind: string }[] }
 // STUB: phase-5 surge forecast is built on another branch. Shape assumed from its TECH_SPEC
 // (GET /forecast/districts/{id}?days=7: "district series and hospital ranking"); replace with the contract type once merged.
-type ForecastStub = { hospitals?: { hospitalId: string; capacityRatio: number }[] }
+type ForecastStub = { hospitals?: { hospitalId: string; peakRatio: number }[] }
 
 const card = 'rounded-2xl border border-stone-200 bg-white p-4'
 const OX = { ok: 0, low: 1, critical: 2 }
@@ -24,7 +24,7 @@ export default function DistrictApp() {
   const hq = useQuery({ queryKey: ['hospitals', did], queryFn: () => api<{ hospitals: Hospital[] }>(`/hospitals?districtId=${did}`) })
   const oq = useQuery({ queryKey: ['districtOverview', did], queryFn: () => api<Overview>(`/district/${did}/overview`), refetchInterval: 30_000 })
   const fq = useQuery({ queryKey: ['forecastStub', did], queryFn: () => api<ForecastStub>(`/forecast/districts/${did}?days=7`), retry: false })
-  const ratio = new Map(fq.data?.hospitals?.map((x) => [x.hospitalId, x.capacityRatio]))
+  const ratio = new Map(fq.data?.hospitals?.map((x) => [x.hospitalId, x.peakRatio]))
   // Most strained first: no capacity data, worst oxygen, fewest ICU then beds free.
   const rows = [...(hq.data?.hospitals ?? [])].sort((a, b) => {
     const k = (h: Hospital) => (h.capacity ? [0, -OX[h.capacity.oxygenStatus], h.capacity.icuFree, h.capacity.bedsFree] : [-1, 0, 0, 0])
