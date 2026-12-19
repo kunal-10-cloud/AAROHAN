@@ -30,3 +30,8 @@ when { principal.role == "super_admin" };
 // Nobody except citizens acts before approval.
 forbid (principal, action, resource)
 when { principal.status != "approved" && principal.role != "citizen" };
+
+// Phase 11 C3: staff/admin read their own snapshot, ambulances and transfers, and handle transfers for their hospital.
+permit (principal, action in [Action::"readCapacity", Action::"handleTransfers"], resource is Hospital)
+when { (principal.role == "hospital_staff" || principal.role == "hospital_admin")
+       && principal.scopeId == resource.hospitalId };

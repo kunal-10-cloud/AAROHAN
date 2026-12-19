@@ -1,0 +1,54 @@
+{
+  "hospitalId": "UP-KNP-H01",
+  "beds": {
+    "general": {
+      "occupied": 412,
+      "free": 38,
+      "reserved": 2
+    },
+    "paeds": {
+      "occupied": 71,
+      "free": 9,
+      "reserved": 0
+    }
+  },
+  "icu": {
+    "free": 4,
+    "ventilatorsFree": 2
+  },
+  "oxygen": {
+    "status": "ok",
+    "cylindersFull": 86,
+    "cylindersEmpty": 31,
+    "concentrators": 12
+  },
+  "lastShiftUpdate": "2026-12-19T14:05:00+05:30",
+  "staffOnDuty": {
+    "emergency": {
+      "doctors": 4,
+      "nurses": 11
+    },
+    "paediatrics": {
+      "doctors": 2,
+      "nurses": 6
+    }
+  },
+  "blood": {
+    "A+": 12,
+    "A-": 2,
+    "B+": 18,
+    "B-": 1,
+    "AB+": 4,
+    "AB-": 0,
+    "O+": 21,
+    "O-": 3
+  },
+  "supplies": {
+    "nebulisers": 14,
+    "inhalers": 60,
+    "fluVaccines": 220,
+    "antivirals": 95,
+    "blankets": 140,
+    "warmers": 8
+  }
+}
