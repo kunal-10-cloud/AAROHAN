@@ -50,4 +50,4 @@ select = ["E", "F", "I", "B", "UP", "TID"]
 "tests/**" = ["TID251"]
 
 [tool.setuptools.package-data]
-aarohan_core = ["policies/*.cedar", "surge_params.json"]
+aarohan_core = ["policies/*.cedar", "surge_params.json", "models/*.json"]
