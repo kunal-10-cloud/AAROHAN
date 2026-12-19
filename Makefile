@@ -3,7 +3,7 @@ PY := $(VENV)/bin/python
 ENV ?= dev
 export DOCKER_HOST ?= $(shell docker context inspect --format "{{.Endpoints.docker.Host}}")
 
-.PHONY: setup up down tables test lint build deploy api web
+.PHONY: setup up down tables seed test lint build deploy api web
 
 setup:            ## Python venv with core + dev deps
 	/opt/homebrew/bin/python3.13 -m venv $(VENV)
@@ -13,6 +13,9 @@ setup:            ## Python venv with core + dev deps
 up:               ## Start DynamoDB Local and create tables
 	docker compose -f infra/local/compose.yaml up -d
 	$(PY) scripts/local_tables.py
+
+seed:            ## Load hospitals and demo personas into DynamoDB
+	$(PY) scripts/seed.py
 
 down:
 	docker compose -f infra/local/compose.yaml down
