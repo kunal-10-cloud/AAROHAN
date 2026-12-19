@@ -52,7 +52,12 @@
       "emergencyPhone": "108",
       "distanceKm": 6.8,
       "isDemoData": true,
-      "capacity": null,
+      "capacity": {
+        "bedsFree": 20,
+        "icuFree": 2,
+        "oxygenStatus": "ok",
+        "lastShiftUpdate": "2026-12-19T13:40:00+05:30"
+      },
       "status": "ok"
     }
   ],

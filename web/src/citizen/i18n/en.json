@@ -174,5 +174,28 @@
       "feverRash": "Fever with a rash",
       "borderlineOxygen": "Oxygen level below 95%"
     }
+  },
+  "care": {
+    "title": "Hospital warning",
+    "need": {
+      "icu": "ICU care for {{members}}:",
+      "paeds": "Child care for {{members}}:",
+      "oxygen": "Oxygen care for {{members}}:"
+    },
+    "reason": {
+      "forecastFull": "{{hospital}} may be {{pct}}% full by {{date}}.",
+      "stale": "{{hospital}} has not updated its beds this shift.",
+      "oxygenLow": "{{hospital}} is low on oxygen now."
+    },
+    "alt": "Next best: {{name}} ({{km}} km).",
+    "noAlt": "No other suitable hospital nearby; call 108 in an emergency.",
+    "seeMap": "See hospitals on the map",
+    "status": {
+      "ok": "OK",
+      "filling": "Filling",
+      "nearFull": "Near full",
+      "stale": "Not updated"
+    },
+    "mapLabel": "Map of nearby hospitals. {{summary}}"
   }
 }

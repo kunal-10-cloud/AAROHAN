@@ -174,5 +174,28 @@
       "feverRash": "Bukhaar ke saath daane",
       "borderlineOxygen": "Oxygen 95% se kam"
     }
+  },
+  "care": {
+    "title": "Hospital warning",
+    "need": {
+      "icu": "{{members}} ke liye ICU:",
+      "paeds": "{{members}} ke liye bachchon ka ilaaj:",
+      "oxygen": "{{members}} ke liye oxygen:"
+    },
+    "reason": {
+      "forecastFull": "{{hospital}} {{date}} tak {{pct}}% bhar sakta hai.",
+      "stale": "{{hospital}} ne is shift mein beds update nahi kiye.",
+      "oxygenLow": "{{hospital}} mein abhi oxygen kam hai."
+    },
+    "alt": "Agla best option: {{name}} ({{km}} km).",
+    "noAlt": "Paas mein koi aur sahi hospital nahi; emergency mein 108 call karein.",
+    "seeMap": "Map par hospitals dekhein",
+    "status": {
+      "ok": "Theek",
+      "filling": "Bhar raha hai",
+      "nearFull": "Lagbhag bhara",
+      "stale": "Update nahi"
+    },
+    "mapLabel": "Paas ke hospitals ka map. {{summary}}"
   }
 }
