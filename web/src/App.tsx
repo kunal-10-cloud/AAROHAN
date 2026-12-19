@@ -5,6 +5,8 @@ import Login from './shared/Login'
 import { AREA_OF, getSession, type Area } from './shared/auth'
 import CitizenApp from './citizen'
 import HospitalApp from './hospital'
+import DistrictApp from './district'
+import TimeMachine from './timemachine'
 
 const AREAS: Area[] = ['citizen', 'hospital', 'district', 'authority', 'admin']
 
@@ -15,6 +17,7 @@ function AreaPage({ area }: { area: Area }) {
   if (AREA_OF[s.role] !== area) return <Navigate to={`/${AREA_OF[s.role]}`} replace />
   if (area === 'citizen') return <CitizenApp />
   if (area === 'hospital') return <HospitalApp />
+  if (area === 'district') return <DistrictApp />
   return (
     <section>
       <h1 className="text-2xl font-bold">{t(`areas.${area}`)}</h1>
@@ -22,6 +25,10 @@ function AreaPage({ area }: { area: Area }) {
       <p className="mt-4 text-stone-700">{t('comingSoon')}</p>
     </section>
   )
+}
+
+function SignedIn({ children }: { children: React.ReactNode }) {
+  return getSession() ? children : <Navigate to="/login" replace />
 }
 
 function Home() {
@@ -36,6 +43,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route path="/login" element={<Login />} />
           {AREAS.map((a) => <Route key={a} path={`/${a}/*`} element={<AreaPage area={a} />} />)}
+          <Route path="/timemachine" element={<SignedIn><TimeMachine /></SignedIn>} />
           <Route path="*" element={<Home />} />
         </Route>
       </Routes>

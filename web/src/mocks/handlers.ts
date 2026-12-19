@@ -43,3 +43,14 @@ handlers.push(
   http.get('*/sos/:sosId', json(getSos)),
   http.post('*/sos/:sosId/ack', json(ackSos)),
 )
+
+// C3: Time Machine and district overview.
+import listReplayEvents from '../../../contracts/fixtures/listReplayEvents.json'
+import getReplay from '../../../contracts/fixtures/getReplay.json'
+import getDistrictOverview from '../../../contracts/fixtures/getDistrictOverview.json'
+
+handlers.push(
+  http.get('*/replay/events', json(listReplayEvents)),
+  http.get('*/replay', json(getReplay)),
+  http.get('*/district/:districtId/overview', json(getDistrictOverview)),
+)

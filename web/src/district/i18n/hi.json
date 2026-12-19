@@ -1,0 +1,8 @@
+{
+  "title": "ज़िला डैशबोर्ड", "openSos": "खुले SOS", "escalated": "एस्केलेटेड", "alerts": "अलर्ट", "noAlerts": "कोई अलर्ट नहीं",
+  "hospitals": "अस्पतालों पर भार", "hospital": "अस्पताल", "bedsFree": "खाली बेड", "icuFree": "खाली ICU", "oxygen": "ऑक्सीजन", "lastUpdate": "आख़िरी अपडेट",
+  "forecast": "अनुमानित भार (7 दिन)", "noForecast": "पूर्वानुमान अभी उपलब्ध नहीं", "never": "कभी नहीं", "demo": "डेमो डेटा",
+  "ok": "ठीक", "low": "कम", "critical": "गंभीर", "loading": "लोड हो रहा है…", "error": "लोड नहीं हो सका।", "retry": "फिर से कोशिश करें",
+  "k_staleUpdate": "8 घंटे से शिफ्ट अपडेट नहीं", "k_oxygenLow": "ऑक्सीजन कम", "k_oxygenCritical": "ऑक्सीजन गंभीर", "k_icuFull": "ICU भरा",
+  "timeMachine": "टाइम मशीन खोलें"
+}
