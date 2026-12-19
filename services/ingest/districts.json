@@ -1,0 +1,56 @@
+{
+  "version": "1.0.0",
+  "note": "29 districts (D-47). lat/lon are the district headquarters town. terrain selects IMD plains vs hills cold-wave thresholds; verify against IMD before tuning. population is null until filled from Census 2011 tables.",
+  "states": [
+    { "stateId": "PB", "name": "Punjab" },
+    { "stateId": "HR", "name": "Haryana" },
+    { "stateId": "DL", "name": "Delhi" },
+    { "stateId": "UP", "name": "Uttar Pradesh" },
+    { "stateId": "BR", "name": "Bihar" },
+    { "stateId": "RJ", "name": "Rajasthan" },
+    { "stateId": "UK", "name": "Uttarakhand" },
+    { "stateId": "HP", "name": "Himachal Pradesh" },
+    { "stateId": "JK", "name": "Jammu and Kashmir" },
+    { "stateId": "LA", "name": "Ladakh" }
+  ],
+  "districts": [
+    { "districtId": "PB-ASR", "name": "Amritsar", "stateId": "PB", "lat": 31.6340, "lon": 74.8723, "terrain": "plains", "population": null },
+    { "districtId": "PB-LDH", "name": "Ludhiana", "stateId": "PB", "lat": 30.9010, "lon": 75.8573, "terrain": "plains", "population": null },
+    { "districtId": "PB-BTI", "name": "Bathinda", "stateId": "PB", "lat": 30.2110, "lon": 74.9455, "terrain": "plains", "population": null },
+
+    { "districtId": "HR-GGN", "name": "Gurugram", "stateId": "HR", "lat": 28.4595, "lon": 77.0266, "terrain": "plains", "population": null },
+    { "districtId": "HR-HSR", "name": "Hisar", "stateId": "HR", "lat": 29.1492, "lon": 75.7217, "terrain": "plains", "population": null },
+    { "districtId": "HR-AMB", "name": "Ambala", "stateId": "HR", "lat": 30.3782, "lon": 76.7767, "terrain": "plains", "population": null },
+
+    { "districtId": "DL-NDL", "name": "New Delhi", "stateId": "DL", "lat": 28.6139, "lon": 77.2090, "terrain": "plains", "population": null },
+    { "districtId": "DL-NWD", "name": "North West Delhi", "stateId": "DL", "lat": 28.7041, "lon": 77.1025, "terrain": "plains", "population": null },
+    { "districtId": "DL-EDL", "name": "East Delhi", "stateId": "DL", "lat": 28.6600, "lon": 77.3000, "terrain": "plains", "population": null },
+
+    { "districtId": "UP-KNP", "name": "Kanpur Nagar", "stateId": "UP", "lat": 26.4499, "lon": 80.3319, "terrain": "plains", "population": null },
+    { "districtId": "UP-LKO", "name": "Lucknow", "stateId": "UP", "lat": 26.8467, "lon": 80.9462, "terrain": "plains", "population": null },
+    { "districtId": "UP-GZB", "name": "Ghaziabad", "stateId": "UP", "lat": 28.6692, "lon": 77.4538, "terrain": "plains", "population": null },
+
+    { "districtId": "BR-PAT", "name": "Patna", "stateId": "BR", "lat": 25.5941, "lon": 85.1376, "terrain": "plains", "population": null },
+    { "districtId": "BR-GAY", "name": "Gaya", "stateId": "BR", "lat": 24.7955, "lon": 85.0002, "terrain": "plains", "population": null },
+    { "districtId": "BR-MZP", "name": "Muzaffarpur", "stateId": "BR", "lat": 26.1209, "lon": 85.3647, "terrain": "plains", "population": null },
+
+    { "districtId": "RJ-JPR", "name": "Jaipur", "stateId": "RJ", "lat": 26.9124, "lon": 75.7873, "terrain": "plains", "population": null },
+    { "districtId": "RJ-BKN", "name": "Bikaner", "stateId": "RJ", "lat": 28.0229, "lon": 73.3119, "terrain": "plains", "population": null },
+    { "districtId": "RJ-SGN", "name": "Sri Ganganagar", "stateId": "RJ", "lat": 29.9038, "lon": 73.8772, "terrain": "plains", "population": null },
+
+    { "districtId": "UK-DDN", "name": "Dehradun", "stateId": "UK", "lat": 30.3165, "lon": 78.0322, "terrain": "hills", "population": null },
+    { "districtId": "UK-NTL", "name": "Nainital", "stateId": "UK", "lat": 29.3803, "lon": 79.4636, "terrain": "hills", "population": null },
+    { "districtId": "UK-HDW", "name": "Haridwar", "stateId": "UK", "lat": 29.9457, "lon": 78.1642, "terrain": "plains", "population": null },
+
+    { "districtId": "HP-SML", "name": "Shimla", "stateId": "HP", "lat": 31.1048, "lon": 77.1734, "terrain": "hills", "population": null },
+    { "districtId": "HP-KLU", "name": "Kullu", "stateId": "HP", "lat": 31.9578, "lon": 77.1095, "terrain": "hills", "population": null },
+    { "districtId": "HP-KGR", "name": "Kangra", "stateId": "HP", "lat": 32.0998, "lon": 76.2691, "terrain": "hills", "population": null },
+
+    { "districtId": "JK-SXR", "name": "Srinagar", "stateId": "JK", "lat": 34.0837, "lon": 74.7973, "terrain": "hills", "population": null },
+    { "districtId": "JK-JMU", "name": "Jammu", "stateId": "JK", "lat": 32.7266, "lon": 74.8570, "terrain": "plains", "population": null },
+    { "districtId": "JK-ANT", "name": "Anantnag", "stateId": "JK", "lat": 33.7311, "lon": 75.1487, "terrain": "hills", "population": null },
+
+    { "districtId": "LA-LEH", "name": "Leh", "stateId": "LA", "lat": 34.1526, "lon": 77.5771, "terrain": "hills", "population": null },
+    { "districtId": "LA-KGL", "name": "Kargil", "stateId": "LA", "lat": 34.5539, "lon": 76.1349, "terrain": "hills", "population": null }
+  ]
+}

@@ -58,6 +58,43 @@ Resources:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Path: /health, Method: GET }
 
+  IngestFunction:  # Phase 1: hourly Open-Meteo pull for all districts into Readings
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/ingest/
+      Handler: app.handler
+      Layers: [!Ref CoreLayer]
+      Timeout: 120
+      Environment:
+        Variables:
+          SNAPSHOT_DIR: /tmp/snapshots  # shortcut: Lambda disk is ephemeral; move snapshots to S3 for a durable fallback
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref ReadingsTable }
+      Events:
+        Hourly:
+          Type: ScheduleV2
+          Properties: { ScheduleExpression: "cron(5 * * * ? *)" }
+
+  RiskFunction:  # Phase 2 risk + Phase 1 readings API + "How we score"
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/risk/
+      Handler: app.handler
+      Layers: [!Ref CoreLayer]
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref ReadingsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HouseholdsTable }
+      Events:
+        HouseholdRisk:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/households/{householdId}/risk", Method: GET }
+        DistrictReadings:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/districts/{districtId}/readings", Method: GET }
+        ScoringMeta:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /meta/scoring, Method: GET }
+
   # ---- C1 tables (keys from docs/02-data-model.md) ----
   ReadingsTable:
     Type: AWS::DynamoDB::Table
