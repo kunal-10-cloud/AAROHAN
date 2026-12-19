@@ -22,7 +22,13 @@ import getMyHousehold from '../../../contracts/fixtures/getMyHousehold.json'
 import getSos from '../../../contracts/fixtures/getSos.json'
 import getSosInbox from '../../../contracts/fixtures/getSosInbox.json'
 import listHospitals from '../../../contracts/fixtures/listHospitals.json'
+import listReplayEvents from '../../../contracts/fixtures/listReplayEvents.json'
 import postShiftUpdate from '../../../contracts/fixtures/postShiftUpdate.json'
+import postTriage from '../../../contracts/fixtures/postTriage.json'
+import getReplay from '../../../contracts/fixtures/getReplay.json'
+import getDistrictOverview from '../../../contracts/fixtures/getDistrictOverview.json'
+import getDistrictForecast from '../../../contracts/fixtures/getDistrictForecast.json'
+import getHospitalForecast from '../../../contracts/fixtures/getHospitalForecast.json'
 import updateHousehold from '../../../contracts/fixtures/updateHousehold.json'
 import updateMember from '../../../contracts/fixtures/updateMember.json'
 
@@ -44,14 +50,11 @@ handlers.push(
   http.post('*/sos/:sosId/ack', json(ackSos)),
 )
 
-// C3: child triage (contracts/fixtures/postTriage.json)
-import postTriage from '../../../contracts/fixtures/postTriage.json'
-handlers.push(http.post('*/triage', json(postTriage)))
-// C2 surge forecast (Phase 5)
-import getDistrictForecast from '../../../contracts/fixtures/getDistrictForecast.json'
-import getHospitalForecast from '../../../contracts/fixtures/getHospitalForecast.json'
-
 handlers.push(
+  http.get('*/replay/events', json(listReplayEvents)),
+  http.get('*/replay', json(getReplay)),
+  http.get('*/district/:districtId/overview', json(getDistrictOverview)),
+  http.post('*/triage', json(postTriage)),
   http.get('*/forecast/hospitals/:hospitalId', json(getHospitalForecast)),
   http.get('*/forecast/districts/:districtId', json(getDistrictForecast)),
 )

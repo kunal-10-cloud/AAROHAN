@@ -1,0 +1,8 @@
+{
+  "title": "District dashboard", "openSos": "Open SOS", "escalated": "Escalated", "alerts": "Alerts", "noAlerts": "No alerts",
+  "hospitals": "Hospital load", "hospital": "Hospital", "bedsFree": "Beds free", "icuFree": "ICU free", "oxygen": "Oxygen", "lastUpdate": "Last update",
+  "forecast": "Forecast load (7 days)", "noForecast": "Forecast not available yet", "never": "Never", "demo": "Demo data",
+  "ok": "OK", "low": "Low", "critical": "Critical", "loading": "Loading…", "error": "Could not load.", "retry": "Retry",
+  "k_staleUpdate": "No shift update in 8 hours", "k_oxygenLow": "Oxygen low", "k_oxygenCritical": "Oxygen critical", "k_icuFull": "ICU full",
+  "timeMachine": "Open the Time Machine"
+}

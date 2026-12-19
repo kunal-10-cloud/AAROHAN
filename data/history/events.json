@@ -1,0 +1,21 @@
+{
+  "note": "Time Machine events (docs/08-demo-datasets.md section 5). Windows are fetched from 3 days before 'from' to 'to'. lat/lon copied from contracts/districts.json; UP-MTR and UP-AGR are not in it, so their HQ coordinates are given here.",
+  "events": [
+    {"eventId": "delhi-aqi-nov-2023", "title": "Delhi severe AQI, early November 2023", "type": "aqiPeak", "from": "2023-11-01", "to": "2023-11-15",
+     "whatHappened": "AQI turned severe on 3 Nov; CAQM invoked GRAP Stage IV on 5 Nov; schools shut.",
+     "sourceUrl": "https://pib.gov.in/PressReleasePage.aspx?PRID=1974874", "verified": true,
+     "districts": [{"districtId": "DL-NDL", "lat": 28.6139, "lon": 77.2090}, {"districtId": "HR-GGN", "lat": 28.4595, "lon": 77.0266}, {"districtId": "UP-GZB", "lat": 28.6692, "lon": 77.4538}]},
+    {"eventId": "north-india-coldwave-jan-2024", "title": "North India cold wave and dense fog, January 2024", "type": "coldWave", "from": "2024-01-05", "to": "2024-01-20",
+     "whatHappened": "IMD: zero visibility across the plains from Amritsar to Dibrugarh on 14 Jan; maximum temperatures 5-8 °C below normal.",
+     "sourceUrl": "https://internal.imd.gov.in/press_release/20240118_pr_2760.pdf", "verified": true,
+     "districts": [{"districtId": "UP-KNP", "lat": 26.4499, "lon": 80.3319}, {"districtId": "UP-LKO", "lat": 26.8467, "lon": 80.9462}, {"districtId": "BR-PAT", "lat": 25.5941, "lon": 85.1376}, {"districtId": "PB-ASR", "lat": 31.6340, "lon": 74.8723}]},
+    {"eventId": "delhi-aqi-nov-2024", "title": "Delhi severe AQI peak, November 2024", "type": "aqiPeak", "from": "2024-11-10", "to": "2024-11-25",
+     "whatHappened": "AQI reached Severe+ on the evening of 17 Nov; GRAP Stage IV from 8 am on 18 Nov.",
+     "sourceUrl": "https://www.downtoearth.org.in/air/air-emergency-in-delhi-as-national-capitals-aqi-worst-of-the-season-at-481-on-november-18-morning", "verified": true,
+     "districts": [{"districtId": "DL-NDL", "lat": 28.6139, "lon": 77.2090}, {"districtId": "HR-GGN", "lat": 28.4595, "lon": 77.0266}, {"districtId": "UP-GZB", "lat": 28.6692, "lon": 77.4538}]},
+    {"eventId": "yamuna-expressway-fog-dec-2025", "title": "Yamuna Expressway fog pile-up, 16 December 2025", "type": "fog", "from": "2025-12-14", "to": "2025-12-18",
+     "whatHappened": "Dense fog caused a pile-up of 7-8 buses and 3 cars near Mathura on 16 Dec; 13 died.",
+     "sourceUrl": "https://www.thestatesman.com/india/yamuna-expressway-mathura-accident-bus-car-fire-fog-1503526362.html", "verified": true,
+     "districts": [{"districtId": "UP-MTR", "lat": 27.4924, "lon": 77.6737}, {"districtId": "UP-AGR", "lat": 27.1767, "lon": 78.0081}]}
+  ]
+}

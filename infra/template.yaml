@@ -271,6 +271,35 @@ Resources:
           Projection: { ProjectionType: ALL }
       TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true }
 
+  ReplayFunction:  # Phase 6 Time Machine (serves replays computed from bundled history/)
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/replay/
+      Handler: app.handler
+      Layers: [!Ref CoreLayer]
+      Events:
+        ReplayEvents:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /replay/events, Method: GET }
+        Replay:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /replay, Method: GET }
+
+  DistrictFunction:  # Phase 5 district overview (read-only)
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/district/
+      Handler: app.handler
+      Layers: [!Ref CoreLayer]
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalSnapshotTable }
+        - DynamoDBReadPolicy: { TableName: !Ref SosTable }
+      Events:
+        Overview:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/district/{districtId}/overview", Method: GET }
+
   # ---- C3: SOS re-route + rate limit, child triage ----
   SosRateLimitPolicy:  # POST /sos increments an hourly counter item in Households
     Type: AWS::IAM::Policy
