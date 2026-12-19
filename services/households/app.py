@@ -33,7 +33,7 @@ def _care_access(hh: dict, q: dict) -> dict:
     if not (-90 <= lat <= 90 and -180 <= lon <= 180):
         raise ValueError("lat/lon out of range")
     snaps = {s["hospitalId"]: s for s in plain(scan("HospitalSnapshot"))}
-    ranked = nearest(plain(scan("Hospitals")), snaps, lat, lon)
+    ranked = nearest(plain(scan("Hospitals")), snaps, lat, lon, limit=20)
     now = datetime.now(IST)
     forecasts = {h["hospitalId"]: plain(query("SurgeForecast", "scope", f"hospital#{h['hospitalId']}"))
                  for h in ranked}

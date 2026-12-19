@@ -717,6 +717,17 @@ components:
         distanceKm: {type: number, description: Only when lat/lon were given}
         isDemoData: {type: boolean}
         status: {type: string, enum: [ok, filling, nearFull, stale], description: 'Only from getCareAccess. stale = no update this shift; else peak forecast ratio over 3 days: >=0.85 nearFull, >=0.70 filling'}
+        outlook:
+          type: array
+          maxItems: 7
+          description: 'Only from getCareAccess. Modelled daily peak forecast capacity ratio (all categories), today onward, up to 7 days'
+          items:
+            type: object
+            required: [date, ratio]
+            additionalProperties: false
+            properties:
+              date: {type: string, format: date}
+              ratio: {type: number, minimum: 0}
         capacity:
           type: [object, 'null']
           description: From HospitalSnapshot latest; null if never updated
@@ -725,6 +736,7 @@ components:
           properties:
             bedsFree: {type: integer, minimum: 0, description: Sum of free over bed categories}
             icuFree: {type: integer, minimum: 0}
+            paedsFree: {type: integer, minimum: 0, description: Free children's beds; absent when the hospital has no children's ward}
             oxygenStatus: {type: string, enum: [ok, low, critical]}
             lastShiftUpdate: {$ref: '#/components/schemas/Timestamp'}
     CareAccess:

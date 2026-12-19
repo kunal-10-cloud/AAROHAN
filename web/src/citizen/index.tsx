@@ -7,6 +7,7 @@ import { focus, useHousehold, useSetHousehold, type Household, type Member, type
 import { HouseholdForm, MemberForm, Status } from './forms'
 import Home, { Timeline } from './Home'
 import Help from './Help'
+import HospitalDetail from './HospitalDetail'
 import HouseholdPage from './HouseholdPage'
 import Saathi from './Saathi'
 import { SosConfirm, SosStatus } from './Sos'
@@ -71,17 +72,19 @@ function Shell() {
 
 export default function CitizenApp() {
   const hh = useHousehold()
+  const wide = useLocation().pathname.startsWith('/citizen/help')
   if (hh.isPending || hh.isError) return <Status q={hh} />
   const h = hh.data
   if (!h || h.members.length === 0) return <Onboarding household={h} />
   return (
-    <div className="mx-auto max-w-xl pb-16">
+    <div className={`mx-auto pb-16 ${wide ? 'max-w-6xl' : 'max-w-xl'}`}>
       <Shell />
       <Routes>
         <Route index element={<Home household={h} />} />
         <Route path="member/:memberId" element={<Timeline household={h} />} />
         <Route path="saathi" element={<Saathi />} />
         <Route path="help" element={<Help household={h} />} />
+        <Route path="hospitals/:hospitalId" element={<HospitalDetail household={h} />} />
         <Route path="household" element={<HouseholdPage household={h} />} />
         <Route path="sos" element={<SosConfirm household={h} />} />
         <Route path="triage" element={<Triage household={h} />} />

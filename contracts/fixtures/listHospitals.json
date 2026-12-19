@@ -16,7 +16,8 @@
         "bedsFree": 47,
         "icuFree": 4,
         "oxygenStatus": "ok",
-        "lastShiftUpdate": "2026-12-19T14:05:00+05:30"
+        "lastShiftUpdate": "2026-12-19T14:05:00+05:30",
+        "paedsFree": 6
       }
     },
     {

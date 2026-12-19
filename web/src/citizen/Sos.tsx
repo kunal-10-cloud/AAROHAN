@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api } from '../shared/api'
 import { DISTRICTS, SOS_TYPES, btn, btnGhost, btnPrimary, getPosition, hhmm, input, type Household, type Sos } from './data'
 import { Status } from './forms'
+import type { CareAccess } from './CareAccess'
 
 export function SosConfirm({ household }: { household: Household }) {
   const { t } = useTranslation('citizen')
@@ -13,6 +14,9 @@ export function SosConfirm({ household }: { household: Household }) {
   const [memberId, setMemberId] = useState(q.get('member') ?? household.members[0]?.memberId ?? '')
   const [type, setType] = useState(SOS_TYPES.includes(q.get('type') ?? '') ? q.get('type')! : '')
   const [confirming, setConfirming] = useState(false)
+  const qc = useQueryClient()
+  const from = qc.getQueriesData<CareAccess>({ queryKey: ['careAccess'] }).flatMap(([, d]) => d?.hospitals ?? [])
+    .find((x) => x.hospitalId === q.get('hospital'))
   const send = useMutation({
     mutationFn: async () => {
       const d = DISTRICTS.find((x) => x.districtId === household.districtId)
@@ -26,6 +30,12 @@ export function SosConfirm({ household }: { household: Household }) {
   return (
     <section className="space-y-4">
       <h1 className="text-2xl font-bold text-red-800">{t('sos.title')}</h1>
+      {from && (
+        <p className="rounded-xl border border-stone-300 bg-white p-3 text-sm">
+          {t('sos.fromHospital', { name: from.name })}{' '}
+          <a href={`tel:${from.phone ?? from.emergencyPhone}`} className="font-semibold text-amber-900 underline">{t('sos.callHospital', { name: from.name })}</a>
+        </p>
+      )}
       <a href="tel:112" className={`${big} bg-red-700 text-white hover:bg-red-800`}>📞 {t('sos.call112')}</a>
       <a href="tel:108" className={`${big} bg-red-700 text-white hover:bg-red-800`}>🚑 {t('sos.call108')}</a>
       <div className="space-y-4 rounded-2xl border border-amber-200 bg-white p-4">

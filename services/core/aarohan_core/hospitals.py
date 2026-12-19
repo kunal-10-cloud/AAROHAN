@@ -36,7 +36,8 @@ def capacity(snapshot: dict | None) -> dict | None:
     if not snapshot:
         return None
     return {"bedsFree": sum(b["free"] for b in snapshot["beds"].values()), "icuFree": snapshot["icu"]["free"],
-            "oxygenStatus": snapshot["oxygen"]["status"], "lastShiftUpdate": snapshot["lastShiftUpdate"]}
+            "oxygenStatus": snapshot["oxygen"]["status"], "lastShiftUpdate": snapshot["lastShiftUpdate"]} | (
+        {"paedsFree": snapshot["beds"]["paeds"]["free"]} if "paeds" in snapshot["beds"] else {})
 
 
 def public(hospital: dict, snapshot: dict | None, origin: tuple[float, float] | None = None) -> dict:

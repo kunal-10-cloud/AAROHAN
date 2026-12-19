@@ -7,6 +7,7 @@ import { LEVEL_STYLE, btnGhost, focus, hhmm, useRisk, type Hazards, type Househo
 import { reasonText } from './i18n'
 import { Status } from './forms'
 import CareBanner from './CareAccess'
+import { RisingCard, TimeMachineTeaser } from './Insights'
 
 export function LevelBadge({ level }: { level: Level }) {
   const { t } = useTranslation('citizen')
@@ -39,6 +40,7 @@ export default function Home({ household }: { household: Household }) {
         <button className={btnGhost} onClick={() => risk.refetch()} disabled={risk.isFetching}>{t('home.refresh')}</button>
       </div>
       <CareBanner household={household} />
+      <RisingCard household={household} />
       <Link to="triage" className={`${btnGhost} w-full`}>{t('triage.entry')}</Link>
       {ms.length === 0 && <p>{t('home.noMembers')}</p>}
       {ms.map((m) => (
@@ -69,6 +71,7 @@ export default function Home({ household }: { household: Household }) {
           )}
         </article>
       ))}
+      <TimeMachineTeaser />
     </section>
   )
 }
