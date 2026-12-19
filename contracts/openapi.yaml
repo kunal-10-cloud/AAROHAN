@@ -396,6 +396,17 @@ paths:
         '400': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
         '409': {$ref: '#/components/responses/Error'}
+  /districts/{districtId}/trend:
+    parameters:
+      - {name: districtId, in: path, required: true, schema: {$ref: '#/components/schemas/DistrictId'}}
+      - {name: days, in: query, schema: {type: integer, minimum: 1, maximum: 30, default: 30}}
+    get:
+      operationId: getDistrictTrend
+      summary: Daily AQI and weather for the past N days plus 3 forecast days (any signed-in user; public environmental data, modelled)
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/DistrictTrend'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
 components:
   securitySchemes:
     bearer: {type: http, scheme: bearer, bearerFormat: JWT, description: 'Cognito id token on AWS, dev token locally. Claims: sub, role, scopeId, status.'}
@@ -410,6 +421,29 @@ components:
   responses:
     Error: {description: Error, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   schemas:
+    DistrictTrend:
+      type: object
+      required: [districtId, source, dataKind, points]
+      additionalProperties: false
+      properties:
+        districtId: {$ref: '#/components/schemas/DistrictId'}
+        source: {type: string, description: Attribution line}
+        dataKind: {type: string, enum: [modelled]}
+        points:
+          type: array
+          maxItems: 34
+          items:
+            type: object
+            required: [date, kind, pm25, pm10, aqiIn, minTempC, minVisibilityM]
+            additionalProperties: false
+            properties:
+              date: {type: string, format: date}
+              kind: {type: string, enum: [observed, forecast], description: 'observed = up to today (model analysis), forecast = after today'}
+              pm25: {type: [number, 'null'], description: 24 h mean, µg/m³}
+              pm10: {type: [number, 'null'], description: 24 h mean, µg/m³}
+              aqiIn: {type: [integer, 'null'], description: Indian (CPCB) AQI from the 24 h means}
+              minTempC: {type: [number, 'null']}
+              minVisibilityM: {type: [number, 'null']}
     Error:
       type: object
       required: [error]

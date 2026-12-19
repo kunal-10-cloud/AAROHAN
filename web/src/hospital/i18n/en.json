@@ -77,5 +77,6 @@
   "amb_out": "Out of service",
   "ambAdd": "Add ambulance",
   "regNo": "Registration number",
-  "ambType": "Type"
+  "ambType": "Type",
+  "trend": {"title": "Air & weather trend", "modelled": "Modelled", "lag": "Bad air today → more respiratory patients 1 day later.", "today": "Today's AQI", "aqiChart": "Daily AQI, past {{days}} days and next 3 days", "bar": "{{day}}: AQI {{aqi}}, {{cat}}", "barForecast": "{{day}} (forecast): AQI {{aqi}}, {{cat}}", "next": "Next 3 days (forecast)", "past": "Past", "forecast": "Forecast", "minTemp": "Min temperature", "minVis": "Min visibility", "lowest": "lowest {{v}} on {{day}}", "source": "Source: {{src}}. Daily 24 h means.", "noData": "No data", "c_good": "Good", "c_satisfactory": "Satisfactory", "c_moderate": "Moderate", "c_poor": "Poor", "c_veryPoor": "Very poor", "c_severe": "Severe"}
 }
