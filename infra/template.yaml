@@ -28,6 +28,14 @@ Resources:
         AllowOrigins: ["*"]  # shortcut: open CORS, restrict to the Amplify domain in Phase 9
         AllowMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
         AllowHeaders: [authorization, content-type]
+      Auth:  # C2: Cognito id tokens (role/scopeId/status claims from PreTokenFunction). shortcut: untested on AWS
+        DefaultAuthorizer: CognitoJwt
+        Authorizers:
+          CognitoJwt:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub "https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}"
+              audience: [!Ref UserPoolClient]
 
   CoreLayer:
     Type: AWS::Serverless::LayerVersion
@@ -46,7 +54,7 @@ Resources:
       Events:
         DevLogin:
           Type: HttpApi
-          Properties: { ApiId: !Ref Api, Path: /dev/login, Method: GET }
+          Properties: { ApiId: !Ref Api, Path: /dev/login, Method: GET, Auth: { Authorizer: NONE } }
 
   HealthFunction:
     Type: AWS::Serverless::Function
@@ -56,7 +64,7 @@ Resources:
       Events:
         Health:
           Type: HttpApi
-          Properties: { ApiId: !Ref Api, Path: /health, Method: GET }
+          Properties: { ApiId: !Ref Api, Path: /health, Method: GET, Auth: { Authorizer: NONE } }
 
   IngestFunction:  # Phase 1: hourly Open-Meteo pull for all districts into Readings
     Type: AWS::Serverless::Function
@@ -271,6 +279,171 @@ Resources:
           Projection: { ProjectionType: ALL }
       TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true }
 
+  # ---- C2: accounts, approvals, notifications (shortcut: untested on AWS) ----
+  NotificationsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "aarohan-${Env}-Notifications"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: userId, AttributeType: S }
+        - { AttributeName: ts, AttributeType: S }
+      KeySchema:
+        - { AttributeName: userId, KeyType: HASH }
+        - { AttributeName: ts, KeyType: RANGE }
+      TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true }
+
+  PushSubscriptionsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "aarohan-${Env}-PushSubscriptions"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: userId, AttributeType: S }
+        - { AttributeName: endpointHash, AttributeType: S }
+      KeySchema:
+        - { AttributeName: userId, KeyType: HASH }
+        - { AttributeName: endpointHash, KeyType: RANGE }
+      TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true }
+
+  AccountsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/accounts/
+      Handler: app.handler
+      Layers: [!Ref CoreLayer]
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:Scan]
+              Resource: !GetAtt UsersTable.Arn
+      Events:
+        SignUp:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /accounts/signup, Method: POST }
+        GetMe:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /me, Method: GET }
+        Pending:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /accounts/pending, Method: GET }
+        Approve:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/accounts/{userId}/approve", Method: POST }
+        Reject:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/accounts/{userId}/reject", Method: POST }
+
+  NotifyFunction:  # fans out internal events from EventBridge; also serves the notification centre
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/notify/
+      Handler: app.handler
+      Layers: [!Ref CoreLayer]
+      Environment:
+        Variables:
+          SES_SENDER: !Sub "noreply@aarohan-${Env}.example"  # shortcut: replace with the SES-verified sender (A-08)
+          VAPID_SUBJECT: "mailto:team@aarohan.example"
+          VAPID_PRIVATE_KEY: "{{resolve:secretsmanager:aarohan/vapid:SecretString:privateKey}}"
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref HouseholdsTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref NotificationsTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref PushSubscriptionsTable }
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:Scan]
+              Resource: !GetAtt UsersTable.Arn
+            - Effect: Allow
+              Action: [ses:SendEmail]
+              Resource: "*"
+      Events:
+        InternalEvents:
+          Type: EventBridgeRule
+          Properties:
+            Pattern: { source: [aarohan] }
+        ListNotifications:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /notifications, Method: GET }
+        MarkRead:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/notifications/{notificationId}/read", Method: POST }
+        PushSubscribe:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /me/push-subscriptions, Method: POST }
+
+  SosPublishEventsPolicy:  # lets SosFunction emit sos.created / sos.acknowledged
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyName: publish-events
+      Roles: [!Ref SosFunctionRole]
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action: [events:PutEvents]
+            Resource: !Sub "arn:aws:events:${AWS::Region}:${AWS::AccountId}:event-bus/default"
+
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub "aarohan-${Env}-users"
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      Policies:
+        PasswordPolicy: { MinimumLength: 8 }
+
+  GoogleIdentityProvider:  # client id/secret from the team's Google Cloud project (A-01), kept in Secrets Manager
+    Type: AWS::Cognito::UserPoolIdentityProvider
+    Properties:
+      UserPoolId: !Ref UserPool
+      ProviderName: Google
+      ProviderType: Google
+      ProviderDetails:
+        client_id: "{{resolve:secretsmanager:aarohan/google-oauth:SecretString:clientId}}"
+        client_secret: "{{resolve:secretsmanager:aarohan/google-oauth:SecretString:clientSecret}}"
+        authorize_scopes: openid email profile
+      AttributeMapping: { email: email, name: name }
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    DependsOn: GoogleIdentityProvider
+    Properties:
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false
+      SupportedIdentityProviders: [COGNITO, Google]
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows: [code]
+      AllowedOAuthScopes: [openid, email, profile]
+      CallbackURLs: ["http://localhost:5173/login"]  # shortcut: add the Amplify domain in Phase 9
+      LogoutURLs: ["http://localhost:5173/login"]
+      ExplicitAuthFlows: [ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+
+  UserPoolDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      UserPoolId: !Ref UserPool
+      Domain: !Sub "aarohan-${Env}"
+
+  PreTokenFunction:  # adds role, scopeId, status claims from Users to the id token
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/accounts/
+      Handler: pretoken.handler
+      Layers: [!Ref CoreLayer]
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem]
+              Resource: !GetAtt UsersTable.Arn
+      Events:
+        PreToken:
+          Type: Cognito
+          Properties: { UserPool: !Ref UserPool, Trigger: PreTokenGeneration }
+
 Outputs:
   ApiUrl:
     Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com"
+  UserPoolId:
+    Value: !Ref UserPool
+  UserPoolClientId:
+    Value: !Ref UserPoolClient
