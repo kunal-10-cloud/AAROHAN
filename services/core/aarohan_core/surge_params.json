@@ -1,0 +1,18 @@
+{
+  "note": "Phase 5 surge model inputs. Uplift ranges are from docs/phases/phase-5-surge-forecast-district/TECH_SPEC.md and docs/08-demo-datasets.md (source 7). The docs name the reports but give no links yet: sourceUrl is null until a link is checked. Rows with status 'assumption' are not from a published source.",
+  "baseline": {
+    "status": "assumption",
+    "basis": "Normal daily admissions for a whole district, same for every district because contracts/districts.json has no population yet. Replace with a per-100k rate x Census 2011 population.",
+    "perDistrictPerDay": {"resp": 30, "cardiac": 20, "paeds": 12}
+  },
+  "uplifts": [
+    {"driver": "air", "category": "resp", "low": 0.20, "high": 0.70, "lagDays": 1, "status": "cited",
+     "label": "Severe air pollution (AQI) - more breathing cases", "source": "Delhi hospital reports on high-AQI days (TECH_SPEC; ICMR study via Business Standard, 08-demo-datasets source 7)", "sourceUrl": null},
+    {"driver": "air", "category": "paeds", "low": 0.15, "high": 0.30, "lagDays": 1, "status": "cited",
+     "label": "Severe air pollution (AQI) - more children with asthma", "source": "Hospital reports of asthma/COPD rises, used as a proxy (TECH_SPEC)", "sourceUrl": null, "lagStatus": "assumption: lag of 1 day copied from air -> resp"},
+    {"driver": "cold", "category": "cardiac", "low": 0.10, "high": 0.15, "lagDays": 0, "status": "cited",
+     "label": "Cold wave - more heart cases", "source": "LNJP Hospital report (TECH_SPEC)", "sourceUrl": null},
+    {"driver": "infection", "category": "paeds", "low": 0.10, "high": 0.25, "lagDays": 3, "status": "assumption",
+     "label": "Flu season - more sick children", "source": "Assumption, labelled as such in TECH_SPEC", "sourceUrl": null}
+  ]
+}

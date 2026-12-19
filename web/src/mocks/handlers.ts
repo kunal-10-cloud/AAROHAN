@@ -43,3 +43,12 @@ handlers.push(
   http.get('*/sos/:sosId', json(getSos)),
   http.post('*/sos/:sosId/ack', json(ackSos)),
 )
+
+// C2 surge forecast (Phase 5)
+import getDistrictForecast from '../../../contracts/fixtures/getDistrictForecast.json'
+import getHospitalForecast from '../../../contracts/fixtures/getHospitalForecast.json'
+
+handlers.push(
+  http.get('*/forecast/hospitals/:hospitalId', json(getHospitalForecast)),
+  http.get('*/forecast/districts/:districtId', json(getDistrictForecast)),
+)

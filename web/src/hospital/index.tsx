@@ -52,6 +52,71 @@ const BackLink = () => {
   return <Link to="/hospital" className={`${btn} -ml-4 text-amber-900 underline`}>← {t('back')}</Link>
 }
 
+type SurgeCat = 'resp' | 'cardiac' | 'paeds'
+type ForecastPoint = { date: string; category: SurgeCat; expected: number; capacityRatio?: number | null; drivers: string[]; lowConfidence?: boolean }
+type SurgeAlert = { date: string; category: SurgeCat; capacityRatio: number; drivers: string[]; createdAt: string }
+const ALERT_AT = 0.85
+
+function Forecast() {
+  const { t, i18n } = useTranslation('hospital')
+  const id = hospitalId()
+  const q = useQuery({ queryKey: ['forecast', id], queryFn: () => api<{ series: ForecastPoint[]; alerts: SurgeAlert[] }>(`/forecast/hospitals/${id}?days=7`) })
+  const day = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString(i18n.language === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'short', day: 'numeric' })
+  const pct = (r: number) => Math.round(r * 100)
+  const peaks = new Map<string, ForecastPoint>()
+  for (const p of q.data?.series ?? []) {
+    const cur = peaks.get(p.date)
+    if (p.capacityRatio != null && (!cur || p.capacityRatio > (cur.capacityRatio ?? 0))) peaks.set(p.date, p)
+  }
+  const days = [...peaks.values()].sort((a, b) => a.date.localeCompare(b.date))
+  const top = Math.max(1.2, ...days.map((p) => p.capacityRatio ?? 0))
+  const lowConf = q.data?.series.some((p) => p.lowConfidence)
+  return (
+    <>
+      <section className={card} aria-labelledby="fc">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="fc" className="text-lg font-semibold">{t('forecast')}</h2>
+          <span className="rounded-full border border-stone-400 px-2 text-sm text-stone-700">{t('estimated')}</span>
+        </div>
+        <p className="text-sm text-stone-700">{t('forecastHelp')}</p>
+        <Status q={q} />
+        {q.isSuccess && !days.length && <p>{t('noForecast')}</p>}
+        {days.length > 0 && (
+          <ul className="relative mt-3 flex h-40 items-end gap-1" aria-label={t('forecast')}>
+            <li aria-hidden className="pointer-events-none absolute inset-x-0 border-t-2 border-dashed border-red-700" style={{ bottom: `${(ALERT_AT / top) * 100}%` }} />
+            {days.map((p) => {
+              const r = p.capacityRatio ?? 0
+              const over = r >= ALERT_AT
+              return (
+                <li key={p.date} className="flex h-full flex-1 flex-col items-center justify-end">
+                  <span className="sr-only">{t('peak', { day: day(p.date), pct: pct(r), cat: t(`sc_${p.category}`) })}</span>
+                  <span aria-hidden className={`text-xs font-semibold ${over ? 'text-red-800' : ''}`}>{pct(r)}%</span>
+                  <span aria-hidden className={`w-full rounded-t ${over ? 'bg-red-700' : 'bg-amber-600'}`} style={{ height: `${(r / top) * 100}%` }} />
+                  <span aria-hidden className="mt-1 text-xs">{day(p.date)}</span>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+        {days.length > 0 && <p className="mt-2 text-sm">{days.reduce((a, b) => ((b.capacityRatio ?? 0) > (a.capacityRatio ?? 0) ? b : a)).drivers.join(' · ')}</p>}
+        {lowConf && <p className="mt-1 font-semibold text-amber-900">⚠ {t('lowConf')}</p>}
+      </section>
+      <section className={card} aria-labelledby="al">
+        <h2 id="al" className="mb-2 text-lg font-semibold">{t('alerts')}</h2>
+        {q.isSuccess && !q.data.alerts.length && <p>{t('noAlerts')}</p>}
+        <ul className="space-y-2">
+          {q.data?.alerts.map((a) => (
+            <li key={`${a.date}-${a.category}-${a.createdAt}`} className="border-l-4 border-l-red-700 pl-3">
+              <p className="font-semibold">{t('alertLine', { day: day(a.date), cat: t(`sc_${a.category}`), pct: pct(a.capacityRatio) })}</p>
+              <p className="text-sm">{a.drivers.join(' · ')}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
+  )
+}
+
 function Home() {
   const { t } = useTranslation('hospital')
   const fmt = useFmt()
@@ -86,6 +151,7 @@ function Home() {
       <section className={card}>
         <p className="text-lg">{t('openSos')}: <strong className="text-3xl">{open ?? '…'}</strong></p>
       </section>
+      <Forecast />
       <div className="grid gap-3">
         <Link to="update" className={`${primary} min-h-14 text-lg`}>{t('shiftUpdate')}</Link>
         <Link to="sos" className={`${btn} min-h-14 border-2 border-amber-700 text-lg text-amber-900`}>{t('sosInbox')}{open ? ` (${open})` : ''}</Link>

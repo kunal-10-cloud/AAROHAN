@@ -156,6 +156,26 @@ paths:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Sos'}}}}
         '403': {$ref: '#/components/responses/Error'}
         '409': {$ref: '#/components/responses/Error'}
+  /forecast/hospitals/{hospitalId}:
+    parameters: [{$ref: '#/components/parameters/hospitalId'}, {$ref: '#/components/parameters/days'}]
+    get:
+      operationId: getHospitalForecast
+      summary: 7-day surge forecast and recent alerts for one hospital (staff/admin of it, its district officer, its state authority)
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/HospitalForecast'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /forecast/districts/{districtId}:
+    parameters:
+      - {name: districtId, in: path, required: true, schema: {$ref: '#/components/schemas/DistrictId'}}
+      - {$ref: '#/components/parameters/days'}
+    get:
+      operationId: getDistrictForecast
+      summary: District 7-day surge forecast and hospitals ranked by peak capacity ratio (district officer, state authority)
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/DistrictForecast'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
 components:
   securitySchemes:
     bearer: {type: http, scheme: bearer, bearerFormat: JWT, description: 'Cognito id token on AWS, dev token locally. Claims: sub, role, scopeId, status.'}
@@ -164,6 +184,7 @@ components:
     memberId: {name: memberId, in: path, required: true, schema: {type: string}}
     hospitalId: {name: hospitalId, in: path, required: true, schema: {$ref: '#/components/schemas/HospitalId'}}
     sosId: {name: sosId, in: path, required: true, schema: {type: string}}
+    days: {name: days, in: query, schema: {type: integer, minimum: 1, maximum: 7, default: 7}}
   responses:
     Error: {description: Error, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   schemas:
@@ -419,3 +440,60 @@ components:
       additionalProperties: false
       properties:
         items: {type: array, items: {$ref: '#/components/schemas/Sos'}}
+    SurgeCategory: {type: string, enum: [resp, cardiac, paeds]}
+    ForecastPoint:
+      type: object
+      description: Estimated (not trained on patient data). expected uses the midpoint uplift; low/high the range ends.
+      required: [date, category, expected, low, high, drivers]
+      additionalProperties: false
+      properties:
+        date: {type: string, format: date}
+        category: {$ref: '#/components/schemas/SurgeCategory'}
+        expected: {type: number, description: Expected admissions that day}
+        low: {type: number}
+        high: {type: number}
+        capacityRatio: {type: [number, 'null'], description: 'Hospital only: (occupied + expected - baseline) / total beds; null without bed data'}
+        drivers: {type: array, maxItems: 2, items: {type: string}, description: Top 2 drivers in plain words}
+        lowConfidence: {type: boolean, description: 'Hospital only: capacity snapshot older than one shift'}
+    SurgeAlert:
+      type: object
+      required: [hospitalId, districtId, date, category, capacityRatio, drivers, createdAt]
+      additionalProperties: false
+      properties:
+        hospitalId: {$ref: '#/components/schemas/HospitalId'}
+        districtId: {$ref: '#/components/schemas/DistrictId'}
+        date: {type: string, format: date}
+        category: {$ref: '#/components/schemas/SurgeCategory'}
+        capacityRatio: {type: number, minimum: 0.85}
+        drivers: {type: array, items: {type: string}}
+        createdAt: {$ref: '#/components/schemas/Timestamp'}
+    HospitalForecast:
+      type: object
+      required: [hospitalId, generatedAt, series, alerts]
+      additionalProperties: false
+      properties:
+        hospitalId: {$ref: '#/components/schemas/HospitalId'}
+        generatedAt: {oneOf: [{$ref: '#/components/schemas/Timestamp'}, {type: 'null'}]}
+        series: {type: array, items: {$ref: '#/components/schemas/ForecastPoint'}}
+        alerts: {type: array, items: {$ref: '#/components/schemas/SurgeAlert'}, description: Newest first, up to 20}
+    DistrictForecast:
+      type: object
+      required: [districtId, generatedAt, series, hospitals]
+      additionalProperties: false
+      properties:
+        districtId: {$ref: '#/components/schemas/DistrictId'}
+        generatedAt: {oneOf: [{$ref: '#/components/schemas/Timestamp'}, {type: 'null'}]}
+        series: {type: array, items: {$ref: '#/components/schemas/ForecastPoint'}}
+        hospitals:
+          type: array
+          description: Most strained first; hospitals without bed data last
+          items:
+            type: object
+            required: [hospitalId, name, peakRatio, peakDate, peakCategory]
+            additionalProperties: false
+            properties:
+              hospitalId: {$ref: '#/components/schemas/HospitalId'}
+              name: {type: string}
+              peakRatio: {type: [number, 'null']}
+              peakDate: {type: [string, 'null'], format: date}
+              peakCategory: {oneOf: [{$ref: '#/components/schemas/SurgeCategory'}, {type: 'null'}]}
