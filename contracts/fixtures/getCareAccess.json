@@ -1,0 +1,82 @@
+{
+  "hospitals": [
+    {
+      "hospitalId": "UP-KNP-H01",
+      "districtId": "UP-KNP",
+      "name": "Lala Lajpat Rai Hospital (Hallet)",
+      "type": "government",
+      "address": "Swaroop Nagar, Kanpur",
+      "lat": 26.4845,
+      "lon": 80.3087,
+      "phone": "0512-2535483",
+      "emergencyPhone": "108",
+      "distanceKm": 2.1,
+      "isDemoData": true,
+      "capacity": {
+        "bedsFree": 47,
+        "icuFree": 4,
+        "oxygenStatus": "ok",
+        "lastShiftUpdate": "2026-12-19T14:05:00+05:30"
+      },
+      "status": "nearFull"
+    },
+    {
+      "hospitalId": "UP-KNP-H02",
+      "districtId": "UP-KNP",
+      "name": "Ursula Horsman Memorial Hospital",
+      "type": "government",
+      "address": "Civil Lines, Kanpur",
+      "lat": 26.4705,
+      "lon": 80.3505,
+      "phone": "0512-2302250",
+      "emergencyPhone": "108",
+      "distanceKm": 3.4,
+      "isDemoData": true,
+      "capacity": {
+        "bedsFree": 12,
+        "icuFree": 0,
+        "oxygenStatus": "low",
+        "lastShiftUpdate": "2026-12-19T06:20:00+05:30"
+      },
+      "status": "stale"
+    },
+    {
+      "hospitalId": "UP-KNP-H03",
+      "districtId": "UP-KNP",
+      "name": "Kanshiram Combined Hospital",
+      "type": "government",
+      "address": "Rama Devi, Kanpur",
+      "lat": 26.4129,
+      "lon": 80.3644,
+      "phone": "0512-2400140",
+      "emergencyPhone": "108",
+      "distanceKm": 6.8,
+      "isDemoData": true,
+      "capacity": {
+        "bedsFree": 20,
+        "icuFree": 2,
+        "oxygenStatus": "ok",
+        "lastShiftUpdate": "2026-12-19T13:40:00+05:30"
+      },
+      "status": "ok"
+    }
+  ],
+  "warnings": [
+    {
+      "need": "icu",
+      "memberIds": [
+        "m_01"
+      ],
+      "hospitalId": "UP-KNP-H01",
+      "hospitalName": "Lala Lajpat Rai Hospital (Hallet)",
+      "reason": "forecastFull",
+      "peakRatio": 0.91,
+      "peakDate": "2026-12-21",
+      "alternative": {
+        "hospitalId": "UP-KNP-H03",
+        "name": "Kanshiram Combined Hospital",
+        "distanceKm": 6.8
+      }
+    }
+  ]
+}

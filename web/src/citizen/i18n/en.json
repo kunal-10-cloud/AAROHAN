@@ -197,5 +197,28 @@
     "alertHospital": "Alert hospital",
     "icu": "ICU free {{n}}",
     "notAdvice": "Saathi gives general guidance, not a diagnosis."
+  },
+  "care": {
+    "title": "Hospital warning",
+    "need": {
+      "icu": "ICU care for {{members}}:",
+      "paeds": "Child care for {{members}}:",
+      "oxygen": "Oxygen care for {{members}}:"
+    },
+    "reason": {
+      "forecastFull": "{{hospital}} may be {{pct}}% full by {{date}} (modelled forecast).",
+      "stale": "{{hospital}} has not updated its beds this shift.",
+      "oxygenLow": "{{hospital}} is low on oxygen now."
+    },
+    "alt": "Next best: {{name}} ({{km}} km).",
+    "noAlt": "No other suitable hospital nearby; call 108 in an emergency.",
+    "seeMap": "See hospitals on the map",
+    "status": {
+      "ok": "OK",
+      "filling": "Filling",
+      "nearFull": "Near full",
+      "stale": "Not updated"
+    },
+    "mapLabel": "Map of nearby hospitals. {{summary}}"
   }
 }

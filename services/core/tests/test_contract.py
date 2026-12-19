@@ -37,5 +37,5 @@ def test_district_copies_match_contract():
     # shortcut: each Lambda folder carries a copy of contracts/districts.json; move into the core layer if it drifts
     root = Path(__file__).resolve().parents[3]
     src = (root / "contracts" / "districts.json").read_text()
-    for svc in ("ingest", "risk", "surge", "saathi"):
+    for svc in ("ingest", "risk", "surge", "saathi", "households"):
         assert (root / "services" / svc / "districts.json").read_text() == src, svc

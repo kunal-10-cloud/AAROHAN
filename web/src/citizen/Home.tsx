@@ -6,6 +6,7 @@ import { api } from '../shared/api'
 import { LEVEL_STYLE, btnGhost, focus, hhmm, useRisk, type Hazards, type Household, type Level } from './data'
 import { reasonText } from './i18n'
 import { Status } from './forms'
+import CareBanner from './CareAccess'
 
 export function LevelBadge({ level }: { level: Level }) {
   const { t } = useTranslation('citizen')
@@ -37,6 +38,7 @@ export default function Home({ household }: { household: Household }) {
         </div>
         <button className={btnGhost} onClick={() => risk.refetch()} disabled={risk.isFetching}>{t('home.refresh')}</button>
       </div>
+      <CareBanner household={household} />
       <Link to="triage" className={`${btnGhost} w-full`}>{t('triage.entry')}</Link>
       {ms.length === 0 && <p>{t('home.noMembers')}</p>}
       {ms.map((m) => (

@@ -126,7 +126,13 @@ Resources:
             - Effect: Allow
               Action: [dynamodb:GetItem, dynamodb:UpdateItem]
               Resource: !GetAtt UsersTable.Arn
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalSnapshotTable }
+        - DynamoDBReadPolicy: { TableName: !Ref SurgeForecastTable }
       Events:
+        GetCareAccess:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/households/{householdId}/care-access", Method: GET }
         CreateHousehold:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Path: /households, Method: POST }

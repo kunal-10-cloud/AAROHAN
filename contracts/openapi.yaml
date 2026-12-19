@@ -88,6 +88,17 @@ paths:
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/HouseholdRisk'}}}}
         '403': {$ref: '#/components/responses/Error'}
+  /households/{householdId}/care-access:
+    parameters: [{$ref: '#/components/parameters/householdId'}]
+    get:
+      operationId: getCareAccess
+      summary: Nearby hospitals with a status, plus warnings when the nearest hospital suitable for a member's need (icu, paeds, oxygen) is forecast to reach 85% capacity in the next 3 days, is stale, or is low on oxygen. Owner only.
+      parameters:
+        - {name: lat, in: query, schema: {type: number}, description: Defaults to the household district headquarters}
+        - {name: lon, in: query, schema: {type: number}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/CareAccess'}}}}
+        '403': {$ref: '#/components/responses/Error'}
   /hospitals:
     get:
       operationId: listHospitals
@@ -677,6 +688,7 @@ components:
         emergencyPhone: {type: string}
         distanceKm: {type: number, description: Only when lat/lon were given}
         isDemoData: {type: boolean}
+        status: {type: string, enum: [ok, filling, nearFull, stale], description: 'Only from getCareAccess. stale = no update this shift; else peak forecast ratio over 3 days: >=0.85 nearFull, >=0.70 filling'}
         capacity:
           type: [object, 'null']
           description: From HospitalSnapshot latest; null if never updated
@@ -687,6 +699,37 @@ components:
             icuFree: {type: integer, minimum: 0}
             oxygenStatus: {type: string, enum: [ok, low, critical]}
             lastShiftUpdate: {$ref: '#/components/schemas/Timestamp'}
+    CareAccess:
+      type: object
+      required: [hospitals, warnings]
+      additionalProperties: false
+      properties:
+        hospitals:
+          type: array
+          description: Nearest first
+          items: {$ref: '#/components/schemas/Hospital'}
+        warnings:
+          type: array
+          items:
+            type: object
+            required: [need, memberIds, hospitalId, hospitalName, reason, alternative]
+            additionalProperties: false
+            properties:
+              need: {type: string, enum: [icu, paeds, oxygen]}
+              memberIds: {type: array, items: {type: string}}
+              hospitalId: {$ref: '#/components/schemas/HospitalId'}
+              hospitalName: {type: string}
+              reason: {type: string, enum: [forecastFull, stale, oxygenLow]}
+              peakRatio: {type: number}
+              peakDate: {type: string, format: date}
+              alternative:
+                type: [object, 'null']
+                required: [hospitalId, name, distanceKm]
+                additionalProperties: false
+                properties:
+                  hospitalId: {$ref: '#/components/schemas/HospitalId'}
+                  name: {type: string}
+                  distanceKm: {type: number}
     HospitalList:
       type: object
       required: [hospitals]

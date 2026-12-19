@@ -17,6 +17,7 @@ import ackSos from '../../../contracts/fixtures/ackSos.json'
 import addMember from '../../../contracts/fixtures/addMember.json'
 import createHousehold from '../../../contracts/fixtures/createHousehold.json'
 import createSos from '../../../contracts/fixtures/createSos.json'
+import getCareAccess from '../../../contracts/fixtures/getCareAccess.json'
 import getHouseholdRisk from '../../../contracts/fixtures/getHouseholdRisk.json'
 import getMyHousehold from '../../../contracts/fixtures/getMyHousehold.json'
 import getSos from '../../../contracts/fixtures/getSos.json'
@@ -54,6 +55,7 @@ handlers.push(
   http.patch('*/households/:householdId/members/:memberId', json(updateMember)),
   http.delete('*/households/:householdId/members/:memberId', () => new HttpResponse(null, { status: 204 })),
   http.get('*/households/:householdId/risk', json(getHouseholdRisk)),
+  http.get('*/households/:householdId/care-access', json(getCareAccess)),
   http.get('*/hospitals', json(listHospitals)),
   http.post('*/hospitals/:hospitalId/updates', json(postShiftUpdate)),
   http.get('*/hospitals/:hospitalId/sos', json(getSosInbox)),

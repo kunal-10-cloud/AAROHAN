@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { api } from '../shared/api'
 import { btnGhost, btnPrimary, getPosition, hhmm, type Hospital, type Household } from './data'
 import { Status } from './forms'
+import HospitalMap from './HospitalMap'
 
 export default function Help({ household }: { household: Household }) {
   const { t } = useTranslation('citizen')
@@ -20,6 +21,7 @@ export default function Help({ household }: { household: Household }) {
     <section className="space-y-4">
       <h1 className="text-2xl font-bold">{t('help.title')}</h1>
       <p className="text-sm text-stone-700">{t(pos ? 'help.byLocation' : 'help.byDistrict')}</p>
+      <HospitalMap household={household} pos={pos} />
       {!q.data ? <Status q={q} /> : q.data.hospitals.length === 0 ? <p>{t('help.none')}</p> : (
         <ul className="space-y-3">
           {[...q.data.hospitals].sort((a, b) => (a.distanceKm ?? 0) - (b.distanceKm ?? 0)).slice(0, 5).map((h) => (
