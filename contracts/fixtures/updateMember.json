@@ -1,0 +1,10 @@
+{
+  "memberId": "m_01",
+  "nickname": "Papa",
+  "relation": "father",
+  "ageBand": "60-74",
+  "conditions": [
+    "cardiac"
+  ],
+  "linkedUserId": null
+}

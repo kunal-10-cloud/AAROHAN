@@ -1,0 +1,421 @@
+openapi: 3.1.0
+info:
+  title: Aarohan API (C1 basic flows)
+  version: 0.1.0
+  description: Citizen flow (household, risk, hospitals, SOS) and hospital flow (shift update, SOS inbox). Field names follow docs/02-data-model.md.
+security:
+  - bearer: []
+paths:
+  /dev/login:
+    get:
+      operationId: devLogin
+      summary: Issue a dev token (local profile only; 404 on AWS)
+      security: []
+      parameters:
+        - {name: role, in: query, required: true, schema: {$ref: '#/components/schemas/Role'}}
+        - {name: scopeId, in: query, schema: {type: string}, description: 'districtId or hospitalId, e.g. UP-KNP-H01'}
+        - {name: sub, in: query, schema: {type: string}}
+        - {name: status, in: query, schema: {type: string, default: approved}}
+      responses:
+        '200': {description: Token, content: {application/json: {schema: {$ref: '#/components/schemas/DevToken'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {description: Not the local profile}
+  /households:
+    post:
+      operationId: createHousehold
+      summary: Create the caller's household (caller becomes owner; one per owner)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/HouseholdInput'}}}
+      responses:
+        '201': {description: Created, content: {application/json: {schema: {$ref: '#/components/schemas/Household'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /households/me:
+    get:
+      operationId: getMyHousehold
+      summary: The caller's household with members
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Household'}}}}
+        '404': {$ref: '#/components/responses/Error'}
+  /households/{householdId}:
+    parameters: [{$ref: '#/components/parameters/householdId'}]
+    patch:
+      operationId: updateHousehold
+      summary: Change name, district or heating (owner only)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/HouseholdPatch'}}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Household'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /households/{householdId}/members:
+    parameters: [{$ref: '#/components/parameters/householdId'}]
+    post:
+      operationId: addMember
+      summary: Add a member (owner only; max 8)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/MemberInput'}}}
+      responses:
+        '201': {description: Created, content: {application/json: {schema: {$ref: '#/components/schemas/Member'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /households/{householdId}/members/{memberId}:
+    parameters: [{$ref: '#/components/parameters/householdId'}, {$ref: '#/components/parameters/memberId'}]
+    patch:
+      operationId: updateMember
+      summary: Edit a member (owner only in C1)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/MemberInput'}}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Member'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+    delete:
+      operationId: deleteMember
+      summary: Remove a member (owner only)
+      responses:
+        '204': {description: Deleted}
+        '403': {$ref: '#/components/responses/Error'}
+  /households/{householdId}/risk:
+    parameters: [{$ref: '#/components/parameters/householdId'}]
+    get:
+      operationId: getHouseholdRisk
+      summary: Per-member risk now plus a 72-hour hourly timeline with hazard sub-scores and reasons
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/HouseholdRisk'}}}}
+        '403': {$ref: '#/components/responses/Error'}
+  /hospitals:
+    get:
+      operationId: listHospitals
+      summary: Hospitals near a point (sorted by distance) or in a district, with capacity from the latest snapshot. Give lat+lon or districtId.
+      parameters:
+        - {name: lat, in: query, schema: {type: number}}
+        - {name: lon, in: query, schema: {type: number}}
+        - {name: districtId, in: query, schema: {$ref: '#/components/schemas/DistrictId'}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/HospitalList'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+  /hospitals/{hospitalId}/updates:
+    parameters: [{$ref: '#/components/parameters/hospitalId'}]
+    post:
+      operationId: postShiftUpdate
+      summary: Shift update of beds, ICU and oxygen (staff/admin of this hospital)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/ShiftUpdate'}}}
+      responses:
+        '200': {description: The new latest snapshot, content: {application/json: {schema: {$ref: '#/components/schemas/HospitalSnapshot'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /hospitals/{hospitalId}/sos:
+    parameters: [{$ref: '#/components/parameters/hospitalId'}]
+    get:
+      operationId: getSosInbox
+      summary: SOS routed to this hospital, newest first (staff/admin of this hospital)
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/SosList'}}}}
+        '403': {$ref: '#/components/responses/Error'}
+  /sos:
+    post:
+      operationId: createSos
+      summary: Send an SOS for a household member (rate limit 3/household/hour)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/SosInput'}}}
+      responses:
+        '201': {description: Created, content: {application/json: {schema: {$ref: '#/components/schemas/Sos'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+  /sos/{sosId}:
+    parameters: [{$ref: '#/components/parameters/sosId'}]
+    get:
+      operationId: getSos
+      summary: SOS status with history (household members only)
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Sos'}}}}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /sos/{sosId}/ack:
+    parameters: [{$ref: '#/components/parameters/sosId'}]
+    post:
+      operationId: ackSos
+      summary: Acknowledge an SOS with a note (staff/admin of the routed hospital)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties: {note: {type: string, maxLength: 500}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Sos'}}}}
+        '403': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+components:
+  securitySchemes:
+    bearer: {type: http, scheme: bearer, bearerFormat: JWT, description: 'Cognito id token on AWS, dev token locally. Claims: sub, role, scopeId, status.'}
+  parameters:
+    householdId: {name: householdId, in: path, required: true, schema: {type: string}}
+    memberId: {name: memberId, in: path, required: true, schema: {type: string}}
+    hospitalId: {name: hospitalId, in: path, required: true, schema: {$ref: '#/components/schemas/HospitalId'}}
+    sosId: {name: sosId, in: path, required: true, schema: {type: string}}
+  responses:
+    Error: {description: Error, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties: {error: {type: string}}
+    Role: {type: string, enum: [citizen, hospital_staff, hospital_admin, district_officer, health_authority, super_admin]}
+    DistrictId: {type: string, pattern: '^[A-Z]{2}-[A-Z]{3}$', examples: [UP-KNP]}
+    HospitalId: {type: string, pattern: '^[A-Z]{2}-[A-Z]{3}-H[0-9]{2}$', examples: [UP-KNP-H01]}
+    Timestamp: {type: string, format: date-time}
+    Level: {type: string, enum: [safe, caution, high, danger]}
+    Heating: {type: string, enum: [angithi, gasGeyser, electric, none]}
+    DevToken:
+      type: object
+      required: [token]
+      additionalProperties: false
+      properties: {token: {type: string}}
+    HouseholdInput:
+      type: object
+      required: [districtId, heating]
+      additionalProperties: false
+      properties:
+        districtId: {$ref: '#/components/schemas/DistrictId'}
+        heating: {$ref: '#/components/schemas/Heating'}
+        name: {type: string, maxLength: 60}
+    HouseholdPatch:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        districtId: {$ref: '#/components/schemas/DistrictId'}
+        heating: {$ref: '#/components/schemas/Heating'}
+        name: {type: string, maxLength: 60}
+    Household:
+      type: object
+      required: [householdId, ownerUserId, districtId, heating, members]
+      additionalProperties: false
+      properties:
+        householdId: {type: string}
+        ownerUserId: {type: string}
+        districtId: {$ref: '#/components/schemas/DistrictId'}
+        heating: {$ref: '#/components/schemas/Heating'}
+        name: {type: string}
+        members: {type: array, maxItems: 8, items: {$ref: '#/components/schemas/Member'}}
+    MemberInput:
+      type: object
+      required: [nickname, relation, ageBand, conditions]
+      additionalProperties: false
+      properties:
+        nickname: {type: string, minLength: 1, maxLength: 30, description: 'Never a real name ("Papa", "Riya")'}
+        relation: {type: string, maxLength: 30}
+        ageBand: {type: string, enum: ['0-4', '5-17', '18-59', '60-74', '75+']}
+        conditions:
+          type: array
+          uniqueItems: true
+          items: {type: string, enum: [asthma, copd, cardiac, hypertension, diabetes, pregnant]}
+    Member:
+      type: object
+      required: [memberId, nickname, relation, ageBand, conditions]
+      additionalProperties: false
+      properties:
+        memberId: {type: string}
+        nickname: {$ref: '#/components/schemas/MemberInput/properties/nickname'}
+        relation: {$ref: '#/components/schemas/MemberInput/properties/relation'}
+        ageBand: {$ref: '#/components/schemas/MemberInput/properties/ageBand'}
+        conditions: {$ref: '#/components/schemas/MemberInput/properties/conditions'}
+        linkedUserId: {type: [string, 'null']}
+    Hazards:
+      type: object
+      required: [air, cold, fog, co, infection]
+      additionalProperties: false
+      properties:
+        air: {type: integer, minimum: 0, maximum: 100}
+        cold: {type: integer, minimum: 0, maximum: 100}
+        fog: {type: integer, minimum: 0, maximum: 100}
+        co: {type: integer, minimum: 0, maximum: 100}
+        infection: {type: integer, minimum: 0, maximum: 100}
+    MemberRisk:
+      type: object
+      required: [memberId, nickname, now, timeline, peak, actions, why]
+      additionalProperties: false
+      properties:
+        memberId: {type: string}
+        nickname: {type: string}
+        now:
+          type: object
+          required: [score, level, top]
+          additionalProperties: false
+          properties:
+            score: {type: integer, minimum: 0, maximum: 100}
+            level: {$ref: '#/components/schemas/Level'}
+            top: {type: string, enum: [air, cold, fog, co, infection]}
+        timeline:
+          type: array
+          maxItems: 72
+          items:
+            type: object
+            required: [ts, score, level, hazards]
+            additionalProperties: false
+            properties:
+              ts: {$ref: '#/components/schemas/Timestamp'}
+              score: {type: integer, minimum: 0, maximum: 100}
+              level: {$ref: '#/components/schemas/Level'}
+              hazards: {$ref: '#/components/schemas/Hazards'}
+        peak:
+          type: object
+          required: [ts, score]
+          additionalProperties: false
+          properties:
+            ts: {$ref: '#/components/schemas/Timestamp'}
+            score: {type: integer, minimum: 0, maximum: 100}
+        actions:
+          type: array
+          maxItems: 3
+          items:
+            type: object
+            required: [id, text, priority]
+            additionalProperties: false
+            properties:
+              id: {type: string}
+              text: {type: string}
+              priority: {type: integer}
+        why: {type: array, items: {type: string}, description: Hazard reasons in plain language}
+    HouseholdRisk:
+      type: object
+      required: [householdId, districtId, generatedAt, members]
+      additionalProperties: false
+      properties:
+        householdId: {type: string}
+        districtId: {$ref: '#/components/schemas/DistrictId'}
+        generatedAt: {$ref: '#/components/schemas/Timestamp'}
+        members: {type: array, items: {$ref: '#/components/schemas/MemberRisk'}}
+    BedCount:
+      type: object
+      required: [occupied, free]
+      additionalProperties: false
+      properties:
+        occupied: {type: integer, minimum: 0}
+        free: {type: integer, minimum: 0}
+        reserved: {type: integer, minimum: 0}
+    Icu:
+      type: object
+      required: [free, ventilatorsFree]
+      additionalProperties: false
+      properties:
+        free: {type: integer, minimum: 0}
+        ventilatorsFree: {type: integer, minimum: 0}
+    Oxygen:
+      type: object
+      required: [status, cylindersFull, cylindersEmpty, concentrators]
+      additionalProperties: false
+      properties:
+        status: {type: string, enum: [ok, low, critical]}
+        cylindersFull: {type: integer, minimum: 0}
+        cylindersEmpty: {type: integer, minimum: 0}
+        concentrators: {type: integer, minimum: 0}
+    Shift: {type: string, enum: [morning, evening, night]}
+    ShiftUpdate:
+      type: object
+      required: [shift, beds, icu, oxygen]
+      additionalProperties: false
+      properties:
+        shift: {$ref: '#/components/schemas/Shift'}
+        beds: {type: object, description: 'Keyed by bed category', additionalProperties: {$ref: '#/components/schemas/BedCount'}}
+        icu: {$ref: '#/components/schemas/Icu'}
+        oxygen: {$ref: '#/components/schemas/Oxygen'}
+    HospitalSnapshot:
+      type: object
+      required: [hospitalId, beds, icu, oxygen, lastShiftUpdate]
+      additionalProperties: false
+      properties:
+        hospitalId: {$ref: '#/components/schemas/HospitalId'}
+        beds: {type: object, additionalProperties: {$ref: '#/components/schemas/BedCount'}}
+        icu: {$ref: '#/components/schemas/Icu'}
+        oxygen: {$ref: '#/components/schemas/Oxygen'}
+        lastShiftUpdate: {$ref: '#/components/schemas/Timestamp'}
+    Hospital:
+      type: object
+      required: [hospitalId, districtId, name, type, lat, lon, emergencyPhone, isDemoData, capacity]
+      additionalProperties: false
+      properties:
+        hospitalId: {$ref: '#/components/schemas/HospitalId'}
+        districtId: {$ref: '#/components/schemas/DistrictId'}
+        name: {type: string}
+        type: {type: string}
+        address: {type: string}
+        lat: {type: number}
+        lon: {type: number}
+        phone: {type: string}
+        emergencyPhone: {type: string}
+        distanceKm: {type: number, description: Only when lat/lon were given}
+        isDemoData: {type: boolean}
+        capacity:
+          type: [object, 'null']
+          description: From HospitalSnapshot latest; null if never updated
+          required: [bedsFree, icuFree, oxygenStatus, lastShiftUpdate]
+          additionalProperties: false
+          properties:
+            bedsFree: {type: integer, minimum: 0, description: Sum of free over bed categories}
+            icuFree: {type: integer, minimum: 0}
+            oxygenStatus: {type: string, enum: [ok, low, critical]}
+            lastShiftUpdate: {$ref: '#/components/schemas/Timestamp'}
+    HospitalList:
+      type: object
+      required: [hospitals]
+      additionalProperties: false
+      properties:
+        hospitals: {type: array, items: {$ref: '#/components/schemas/Hospital'}}
+    SosInput:
+      type: object
+      required: [memberId, type, lat, lon, preciseLocation]
+      additionalProperties: false
+      properties:
+        memberId: {type: string}
+        type: {type: string, description: 'What is wrong, e.g. breathing, chestPain, cold, other'}
+        lat: {type: number}
+        lon: {type: number}
+        preciseLocation: {type: boolean, description: 'If false only geohash6 is stored'}
+    SosStatus: {type: string, enum: [sent, routed, acknowledged, escalated, closed]}
+    Sos:
+      type: object
+      required: [sosId, householdId, memberId, ageBand, type, geohash6, status, createdAt, history]
+      additionalProperties: false
+      properties:
+        sosId: {type: string}
+        householdId: {type: string}
+        memberId: {type: string}
+        ageBand: {type: string, enum: ['0-4', '5-17', '18-59', '60-74', '75+']}
+        type: {type: string}
+        geohash6: {type: string, minLength: 6, maxLength: 6}
+        lat: {type: number, description: Only if preciseLocation; 4 decimals}
+        lon: {type: number}
+        routedHospitalId: {oneOf: [{$ref: '#/components/schemas/HospitalId'}, {type: 'null'}]}
+        routedHospitalName: {type: [string, 'null']}
+        status: {$ref: '#/components/schemas/SosStatus'}
+        note: {type: [string, 'null'], description: Hospital acknowledgement note}
+        createdAt: {$ref: '#/components/schemas/Timestamp'}
+        history:
+          type: array
+          items:
+            type: object
+            required: [status, ts]
+            additionalProperties: false
+            properties:
+              status: {$ref: '#/components/schemas/SosStatus'}
+              ts: {$ref: '#/components/schemas/Timestamp'}
+              by: {type: string}
+              note: {type: string}
+    SosList:
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Sos'}}

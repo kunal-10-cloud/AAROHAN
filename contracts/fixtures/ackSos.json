@@ -1,0 +1,32 @@
+{
+  "sosId": "sos_7f3a21",
+  "householdId": "h_knp_0001",
+  "memberId": "m_01",
+  "ageBand": "60-74",
+  "type": "chestPain",
+  "geohash6": "tsq4m8",
+  "routedHospitalId": "UP-KNP-H01",
+  "routedHospitalName": "Lala Lajpat Rai Hospital (Hallet)",
+  "createdAt": "2026-12-19T22:41:07+05:30",
+  "lat": 26.4712,
+  "lon": 80.3221,
+  "status": "acknowledged",
+  "note": "Ambulance bhej di hai, 10 minute mein pahunchegi. Emergency gate 2 par aayein.",
+  "history": [
+    {
+      "status": "sent",
+      "ts": "2026-12-19T22:41:07+05:30"
+    },
+    {
+      "status": "routed",
+      "ts": "2026-12-19T22:41:09+05:30",
+      "by": "sos_router"
+    },
+    {
+      "status": "acknowledged",
+      "ts": "2026-12-19T22:43:30+05:30",
+      "by": "staff-1",
+      "note": "Ambulance bhej di hai, 10 minute mein pahunchegi. Emergency gate 2 par aayein."
+    }
+  ]
+}

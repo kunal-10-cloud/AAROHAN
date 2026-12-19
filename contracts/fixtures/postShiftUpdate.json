@@ -1,0 +1,26 @@
+{
+  "hospitalId": "UP-KNP-H01",
+  "beds": {
+    "general": {
+      "occupied": 412,
+      "free": 38,
+      "reserved": 2
+    },
+    "paeds": {
+      "occupied": 71,
+      "free": 9,
+      "reserved": 0
+    }
+  },
+  "icu": {
+    "free": 4,
+    "ventilatorsFree": 2
+  },
+  "oxygen": {
+    "status": "ok",
+    "cylindersFull": 86,
+    "cylindersEmpty": 31,
+    "concentrators": 12
+  },
+  "lastShiftUpdate": "2026-12-19T14:05:00+05:30"
+}

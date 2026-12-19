@@ -1,0 +1,19 @@
+{
+  "sosId": "sos_7f3a21",
+  "householdId": "h_knp_0001",
+  "memberId": "m_01",
+  "ageBand": "60-74",
+  "type": "chestPain",
+  "geohash6": "tsq4m8",
+  "routedHospitalId": null,
+  "routedHospitalName": null,
+  "createdAt": "2026-12-19T22:41:07+05:30",
+  "status": "sent",
+  "note": null,
+  "history": [
+    {
+      "status": "sent",
+      "ts": "2026-12-19T22:41:07+05:30"
+    }
+  ]
+}
