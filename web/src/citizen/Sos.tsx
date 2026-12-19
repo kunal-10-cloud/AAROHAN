@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api } from '../shared/api'
 import { DISTRICTS, SOS_TYPES, btn, btnGhost, btnPrimary, getPosition, hhmm, input, type Household, type Sos } from './data'
 import { Status } from './forms'
@@ -9,8 +9,9 @@ import { Status } from './forms'
 export function SosConfirm({ household }: { household: Household }) {
   const { t } = useTranslation('citizen')
   const nav = useNavigate()
-  const [memberId, setMemberId] = useState(household.members[0]?.memberId ?? '')
-  const [type, setType] = useState('')
+  const [q] = useSearchParams()  // ?type=&member= prefill from the child triage result
+  const [memberId, setMemberId] = useState(q.get('member') ?? household.members[0]?.memberId ?? '')
+  const [type, setType] = useState(SOS_TYPES.includes(q.get('type') ?? '') ? q.get('type')! : '')
   const [confirming, setConfirming] = useState(false)
   const send = useMutation({
     mutationFn: async () => {

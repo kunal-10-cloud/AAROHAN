@@ -1,0 +1,17 @@
+{
+  "districtId": "UP-KNP",
+  "openSos": 3,
+  "escalatedSos": 1,
+  "alerts": [
+    {
+      "hospitalId": "UP-KNP-H02",
+      "hospitalName": "Ursula Horsman Memorial Hospital",
+      "kind": "oxygenLow"
+    },
+    {
+      "hospitalId": "UP-KNP-H03",
+      "hospitalName": "Kanshiram Hospital",
+      "kind": "staleUpdate"
+    }
+  ]
+}

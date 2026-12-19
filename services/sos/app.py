@@ -1,13 +1,24 @@
 """POST /sos, GET /sos/{id}, GET /hospitals/{id}/sos (inbox), POST /sos/{id}/ack."""
 import time
 import uuid
+from datetime import datetime
 
-from aarohan_core.adapters.dynamo import get, put, query_index, scan
+from aarohan_core.adapters.dynamo import get, increment, put, query_index, scan
 from aarohan_core.auth import Unauthorized, identity
 from aarohan_core.authz import is_allowed
 from aarohan_core.hospitals import attrs
 from aarohan_core.http import body, now_iso, resp
-from aarohan_core.sos import Conflict, ack, check_input, new_sos, route, view
+from aarohan_core.ingest import IST
+from aarohan_core.sos import (
+    RATE_LIMIT,
+    Conflict,
+    ack,
+    check_input,
+    new_sos,
+    rate_key,
+    route,
+    view,
+)
 
 TTL_SECONDS = 90 * 24 * 3600
 
@@ -38,7 +49,9 @@ def handler(event, context):
             member = get("Households", {"householdId": hid, "sk": "member#" + data["memberId"]}) if hid else None
             if member is None:
                 return resp(400, {"error": "memberId is not in your household"})
-            # shortcut: 3/household/hour rate limit (429) not enforced; add a Households counter item with TTL.
+            # shortcut: Households has no TTL enabled, so old hourly counters stay (one tiny item per SOS hour).
+            if increment("Households", rate_key(hid, datetime.now(IST)), "sosCount", int(time.time()) + 7200) > RATE_LIMIT:
+                return resp(429, {"error": f"at most {RATE_LIMIT} SOS per household per hour; call 112 or 108"})
             snaps = {s["hospitalId"]: s for s in scan("HospitalSnapshot")}
             hospital = route(scan("Hospitals"), snaps, data["lat"], data["lon"])
             sos = new_sos("sos_" + uuid.uuid4().hex[:12], hid, member, data, hospital, now_iso())

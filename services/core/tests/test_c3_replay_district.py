@@ -1,0 +1,76 @@
+"""C3: Time Machine replay engine + endpoints, and the district overview endpoint."""
+from pathlib import Path
+
+from test_handlers_contract import HOSPITAL, SNAP, check, event, load
+
+from aarohan_core import __version__
+from aarohan_core.replay import district_replay, readings
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def _rows(aqi_by_hour):
+    return [{"ts": f"2024-11-{10 + h // 24:02d}T{h % 24:02d}:00:00+05:30", "aqiIn": a, "windChillC": 20.0,
+             "visibilityM": 20000, "tempC": 20.0, "windKmh": 10.0} for h, a in enumerate(aqi_by_hour)]
+
+
+def test_lead_time_on_synthetic_event():
+    # Clean air, danger from hour 30, peak at hour 50 (inside the window starting on day 11).
+    aqi = [80] * 30 + [380] * 20 + [480] + [380] * 20
+    r = district_replay("DL-NDL", _rows(aqi), ("2024-11-11", "2024-11-12"))
+    assert r["peakAt"] == "2024-11-12T02:00:00+05:30"
+    assert r["warnedAt"] == "2024-11-11T06:00:00+05:30" and r["leadHours"] == 20
+
+
+def test_no_warning_and_horizon_cap():
+    assert district_replay("DL-NDL", _rows([80] * 48), ("2024-11-10", "2024-11-11"))["warnedAt"] is None
+    r = district_replay("DL-NDL", _rows([380] * 100 + [480]), ("2024-11-14", "2024-11-14"))
+    assert r["leadHours"] == 72  # warnings older than the 72 h engine horizon are not counted
+
+
+def test_readings_rebuild_derives_aqi_and_chill():
+    h = {"start": "2025-12-14T00:00", "tempC": [5.0, None], "windKmh": [10.0, 3.0], "visibilityM": [80, 90],
+         "pm25": [200.0, 1.0], "pm10": [None, None]}
+    rows = readings("UP-MTR", h)
+    assert len(rows) == 1 and rows[0]["aqiIn"] > 300 and rows[0]["windChillC"] < 5
+
+
+def test_replay_history_copy_matches_data_history():
+    for f in (ROOT / "data" / "history").glob("*.json"):
+        assert (ROOT / "services" / "replay" / "history" / f.name).read_text() == f.read_text(), f.name
+
+
+def test_replay_endpoints_match_contract():
+    app = load("replay")
+    r = app.handler(event("GET /replay/events", "citizen", "u1"), None)
+    check("listReplayEvents", r)
+    r = app.handler(event("GET /replay", "district_officer", "o1", query={"eventId": "delhi-aqi-nov-2024"}), None)
+    assert r["statusCode"] == 200
+    check("getReplay", r)
+    assert f'"coreVersion": "{__version__}"' in r["body"]
+    assert app.handler(event("GET /replay", "citizen", "u1", query={"eventId": "nope"}), None)["statusCode"] == 404
+    assert app.handler({"routeKey": "GET /replay/events", "headers": {}}, None)["statusCode"] == 401
+
+
+def test_district_overview_matches_contract_and_is_scoped(monkeypatch):
+    app = load("district")
+    low = SNAP | {"oxygen": SNAP["oxygen"] | {"status": "low"}, "icu": {"free": 0, "ventilatorsFree": 0},
+                  "lastShiftUpdate": app.datetime.now(app.IST).isoformat()}
+    sos = [{"routedHospitalId": "UP-KNP-H01", "status": "escalated"}, {"routedHospitalId": "UP-KNP-H01", "status": "closed"},
+           {"routedHospitalId": "DL-NDL-H01", "status": "sent"}]
+    monkeypatch.setattr(app, "query", lambda name, k, v: [HOSPITAL])
+    monkeypatch.setattr(app, "scan", lambda name: {"HospitalSnapshot": [low], "Sos": sos}[name])
+
+    def ev(role, scope, did="UP-KNP"):
+        e = event("GET /district/{districtId}/overview", role, "o1") | {"pathParameters": {"districtId": did}}
+        from aarohan_core.auth import issue_dev_token
+        e["headers"]["authorization"] = "Bearer " + issue_dev_token("o1", role, scope_id=scope)
+        return e
+
+    r = app.handler(ev("district_officer", "UP-KNP"), None)
+    assert r["statusCode"] == 200
+    check("getDistrictOverview", r)
+    assert '"openSos": 1' in r["body"] and "oxygenLow" in r["body"] and "icuFull" in r["body"]
+    assert app.handler(ev("health_authority", "UP"), None)["statusCode"] == 200
+    assert app.handler(ev("district_officer", "DL-NDL"), None)["statusCode"] == 403
+    assert app.handler(ev("citizen", ""), None)["statusCode"] == 403

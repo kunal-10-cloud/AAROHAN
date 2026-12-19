@@ -13,6 +13,7 @@
   "st_sent": "Sent", "st_routed": "Routed", "st_acknowledged": "Acknowledged", "st_escalated": "Escalated", "st_closed": "Closed",
   "ack": "Acknowledge", "acking": "Acknowledging…", "note": "Note to family (optional)", "notePh": "e.g. ambulance dispatched", "ackFailed": "Acknowledge failed. Try again.",
   "type_breathing": "Breathing trouble", "type_chestPain": "Chest pain", "type_cold": "Severe cold", "type_other": "Other",
+  "forecast": "Surge forecast, next 7 days", "forecastHelp": "Highest expected bed use per day. Line = alert level 85%.", "estimated": "Estimated", "lowConf": "Low confidence: capacity not updated this shift", "noForecast": "No forecast yet", "peak": "{{day}}: {{pct}}% ({{cat}})", "alerts": "Surge alerts", "noAlerts": "No surge alerts", "alertLine": "{{day}} · {{cat}} · {{pct}}% of beds", "sc_resp": "Breathing", "sc_cardiac": "Heart", "sc_paeds": "Children",
   "bigChange": "{{n}} values changed by more than 50% since the last update. Are you sure?",
   "prefilled": "Pre-filled from the last update ({{time}})",
   "staffOnDuty": "Staff on duty",

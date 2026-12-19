@@ -22,9 +22,25 @@ import getMyHousehold from '../../../contracts/fixtures/getMyHousehold.json'
 import getSos from '../../../contracts/fixtures/getSos.json'
 import getSosInbox from '../../../contracts/fixtures/getSosInbox.json'
 import listHospitals from '../../../contracts/fixtures/listHospitals.json'
+import listReplayEvents from '../../../contracts/fixtures/listReplayEvents.json'
 import postShiftUpdate from '../../../contracts/fixtures/postShiftUpdate.json'
+import postTriage from '../../../contracts/fixtures/postTriage.json'
+import getReplay from '../../../contracts/fixtures/getReplay.json'
+import getDistrictOverview from '../../../contracts/fixtures/getDistrictOverview.json'
+import getDistrictForecast from '../../../contracts/fixtures/getDistrictForecast.json'
+import getHospitalForecast from '../../../contracts/fixtures/getHospitalForecast.json'
 import updateHousehold from '../../../contracts/fixtures/updateHousehold.json'
 import updateMember from '../../../contracts/fixtures/updateMember.json'
+
+import acceptTransfer from '../../../contracts/fixtures/acceptTransfer.json'
+import createTransfer from '../../../contracts/fixtures/createTransfer.json'
+import getHospitalSnapshot from '../../../contracts/fixtures/getHospitalSnapshot.json'
+import getTransferCandidates from '../../../contracts/fixtures/getTransferCandidates.json'
+import listAmbulances from '../../../contracts/fixtures/listAmbulances.json'
+import listTransfers from '../../../contracts/fixtures/listTransfers.json'
+import putAmbulance from '../../../contracts/fixtures/putAmbulance.json'
+import rejectTransfer from '../../../contracts/fixtures/rejectTransfer.json'
+import updateTransferStatus from '../../../contracts/fixtures/updateTransferStatus.json'
 
 const json = (body: unknown, status = 200) => () => HttpResponse.json(body as object, { status })
 
@@ -44,16 +60,14 @@ handlers.push(
   http.post('*/sos/:sosId/ack', json(ackSos)),
 )
 
-// C3: transfers and logistics fixtures.
-import acceptTransfer from '../../../contracts/fixtures/acceptTransfer.json'
-import createTransfer from '../../../contracts/fixtures/createTransfer.json'
-import getHospitalSnapshot from '../../../contracts/fixtures/getHospitalSnapshot.json'
-import getTransferCandidates from '../../../contracts/fixtures/getTransferCandidates.json'
-import listAmbulances from '../../../contracts/fixtures/listAmbulances.json'
-import listTransfers from '../../../contracts/fixtures/listTransfers.json'
-import putAmbulance from '../../../contracts/fixtures/putAmbulance.json'
-import rejectTransfer from '../../../contracts/fixtures/rejectTransfer.json'
-import updateTransferStatus from '../../../contracts/fixtures/updateTransferStatus.json'
+handlers.push(
+  http.get('*/replay/events', json(listReplayEvents)),
+  http.get('*/replay', json(getReplay)),
+  http.get('*/district/:districtId/overview', json(getDistrictOverview)),
+  http.post('*/triage', json(postTriage)),
+  http.get('*/forecast/hospitals/:hospitalId', json(getHospitalForecast)),
+  http.get('*/forecast/districts/:districtId', json(getDistrictForecast)),
+)
 
 handlers.push(
   http.get('*/hospitals/:hospitalId/snapshot', json(getHospitalSnapshot)),

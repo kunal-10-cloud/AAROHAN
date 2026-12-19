@@ -101,9 +101,78 @@
     "sending": "Sending…",
     "locationNote": "Your location is shared to about 1 km.",
     "statusTitle": "Alert status",
-    "status": { "sent": "Sent, finding nearest hospital…", "routed": "Sent to {{hospital}}, waiting for them to respond", "acknowledged": "Acknowledged by {{hospital}}", "escalated": "Escalated, still waiting for a response", "closed": "Closed" },
+    "status": { "sent": "Sent, finding nearest hospital…", "routed": "Sent to {{hospital}}, waiting for them to respond", "acknowledged": "Acknowledged by {{hospital}}", "escalated": "No reply yet, sent on to {{hospital}}", "closed": "Closed" },
     "note": "Message from hospital",
     "checking": "Checking every 5 seconds",
     "history": "Timeline"
+  },
+  "triage": {
+    "entry": "Child unwell? Check symptoms",
+    "entryFor": "Is {{name}} unwell? Check symptoms",
+    "title": "Child symptom check",
+    "titleFor": "Symptom check for {{name}}",
+    "disclaimer": "This is not a diagnosis and does not replace a doctor. If you are worried, or the child looks very ill, call 108 or go to a hospital now.",
+    "years": "Years",
+    "months": "Months",
+    "yes": "Yes",
+    "no": "No",
+    "check": "See what to do",
+    "again": "Check again",
+    "why": "Why",
+    "sos": "Send SOS for this child",
+    "findHospital": "Find the nearest hospital",
+    "source": "Rules based on: {{source}}",
+    "q": {
+      "age": "How old is the child? (0-12 years)",
+      "fever": "For how many days has there been fever? (0 if none)",
+      "breathing": "Breaths in one minute (if you can count)",
+      "breathingHint": "Watch the chest rise while the child is calm and count for a full minute. Leave empty if unsure.",
+      "chest": "Does the lower chest pull in when the child breathes in?",
+      "drinking": "Drinking or breastfeeding",
+      "alertness": "How awake is the child?",
+      "rash": "Any rash?",
+      "spo2": "Oxygen level (SpO2 %) if you have a pulse oximeter"
+    },
+    "drinking": {
+      "normal": "Drinking normally",
+      "less": "Drinking less than usual",
+      "unable": "Cannot drink or breastfeed, or vomits everything"
+    },
+    "alertness": {
+      "alert": "Awake and playing as usual",
+      "sleepy": "Sleepier than usual but wakes easily",
+      "unresponsive": "Very hard to wake, floppy, or had a fit (convulsion)"
+    },
+    "rash": {
+      "none": "No rash",
+      "blanching": "Rash that fades when you press a glass on it",
+      "nonBlanching": "Rash that does NOT fade under a pressed glass"
+    },
+    "urgency": {
+      "go_now": "Go to a hospital now",
+      "see_doctor_24h": "See a doctor today (within 24 hours)",
+      "home_care": "Care at home and watch closely"
+    },
+    "advice": {
+      "go_now": "These are danger signs. Call 108 or take the child to the nearest hospital now. Keep the child warm and keep giving fluids or breastfeeding if they can swallow.",
+      "see_doctor_24h": "Take the child to a doctor or health centre today. Keep giving fluids and breastfeeding. Do not give antibiotics unless a doctor prescribes them.",
+      "home_care": "Give plenty of fluids, keep breastfeeding, keep the child warm and let them rest. Check again if anything changes, and go to a doctor at once if any danger sign appears."
+    },
+    "reason": {
+      "cannotDrink": "Cannot drink or breastfeed, or vomits everything",
+      "unresponsive": "Very hard to wake, floppy, or had a fit",
+      "chestIndrawing": "Lower chest pulls in while breathing",
+      "lowOxygen": "Oxygen level below 90%",
+      "nonBlanchingRash": "Rash that does not fade under pressure",
+      "youngInfantFever": "Fever in a baby under 2 months",
+      "youngInfantFastBreathing": "Fast breathing in a baby under 2 months",
+      "fastBreathing": "Breathing faster than normal for this age",
+      "longFever": "Fever for 7 days or more",
+      "fever3Days": "Fever for 3 days or more",
+      "drinkingLess": "Drinking less than usual",
+      "sleepy": "Sleepier than usual",
+      "feverRash": "Fever with a rash",
+      "borderlineOxygen": "Oxygen level below 95%"
+    }
   }
 }

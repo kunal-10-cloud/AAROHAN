@@ -156,6 +156,59 @@ paths:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Sos'}}}}
         '403': {$ref: '#/components/responses/Error'}
         '409': {$ref: '#/components/responses/Error'}
+  /replay/events:
+    get:
+      operationId: listReplayEvents
+      summary: Time Machine events (any signed-in user)
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/ReplayEventList'}}}}
+  /replay:
+    get:
+      operationId: getReplay
+      summary: Hour-by-hour replay of the live risk engine over an event's history, with warning and lead time per district
+      parameters:
+        - {name: eventId, in: query, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Replay'}}}}
+        '404': {$ref: '#/components/responses/Error'}
+  /district/{districtId}/overview:
+    parameters: [{name: districtId, in: path, required: true, schema: {$ref: '#/components/schemas/DistrictId'}}]
+    get:
+      operationId: getDistrictOverview
+      summary: Open SOS counts and hospital alerts (officer of the district, authority of its state); read-only
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/DistrictOverview'}}}}
+        '403': {$ref: '#/components/responses/Error'}
+  /triage:
+    post:
+      operationId: postTriage
+      summary: Child (0-12 y) symptom triage by fixed WHO IMCI-based rules; not a diagnosis; nothing stored
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/TriageInput'}}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/TriageResult'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+  /forecast/hospitals/{hospitalId}:
+    parameters: [{$ref: '#/components/parameters/hospitalId'}, {$ref: '#/components/parameters/days'}]
+    get:
+      operationId: getHospitalForecast
+      summary: 7-day surge forecast and recent alerts for one hospital (staff/admin of it, its district officer, its state authority)
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/HospitalForecast'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /forecast/districts/{districtId}:
+    parameters:
+      - {name: districtId, in: path, required: true, schema: {$ref: '#/components/schemas/DistrictId'}}
+      - {$ref: '#/components/parameters/days'}
+    get:
+      operationId: getDistrictForecast
+      summary: District 7-day surge forecast and hospitals ranked by peak capacity ratio (district officer, state authority)
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/DistrictForecast'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
   /hospitals/{hospitalId}/snapshot:
     parameters: [{$ref: '#/components/parameters/hospitalId'}]
     get:
@@ -281,6 +334,7 @@ components:
     hospitalId: {name: hospitalId, in: path, required: true, schema: {$ref: '#/components/schemas/HospitalId'}}
     sosId: {name: sosId, in: path, required: true, schema: {type: string}}
     transferId: {name: transferId, in: path, required: true, schema: {type: string}}
+    days: {name: days, in: query, schema: {type: integer, minimum: 1, maximum: 7, default: 7}}
   responses:
     Error: {description: Error, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   schemas:
@@ -429,7 +483,6 @@ components:
       properties:
         free: {type: integer, minimum: 0}
         ventilatorsFree: {type: integer, minimum: 0}
-        reserved: {type: integer, minimum: 0, description: ICU beds held for accepted transfers}
     Oxygen:
       type: object
       required: [status, cylindersFull, cylindersEmpty, concentrators]
@@ -449,9 +502,6 @@ components:
         beds: {type: object, description: 'Keyed by bed category', additionalProperties: {$ref: '#/components/schemas/BedCount'}}
         icu: {$ref: '#/components/schemas/Icu'}
         oxygen: {$ref: '#/components/schemas/Oxygen'}
-        staffOnDuty: {$ref: '#/components/schemas/StaffOnDuty'}
-        blood: {$ref: '#/components/schemas/Blood'}
-        supplies: {$ref: '#/components/schemas/Supplies'}
     HospitalSnapshot:
       type: object
       required: [hospitalId, beds, icu, oxygen, lastShiftUpdate]
@@ -462,9 +512,6 @@ components:
         icu: {$ref: '#/components/schemas/Icu'}
         oxygen: {$ref: '#/components/schemas/Oxygen'}
         lastShiftUpdate: {$ref: '#/components/schemas/Timestamp'}
-        staffOnDuty: {$ref: '#/components/schemas/StaffOnDuty'}
-        blood: {$ref: '#/components/schemas/Blood'}
-        supplies: {$ref: '#/components/schemas/Supplies'}
     Hospital:
       type: object
       required: [hospitalId, districtId, name, type, lat, lon, emergencyPhone, isDemoData, capacity]
@@ -655,3 +702,159 @@ components:
       additionalProperties: false
       properties:
         items: {type: array, items: {$ref: '#/components/schemas/Transfer'}}
+    ReplayEvent:
+      type: object
+      required: [eventId, title, type, from, to, whatHappened, sourceUrl, verified, districtIds]
+      additionalProperties: false
+      properties:
+        eventId: {type: string}
+        title: {type: string}
+        type: {type: string, enum: [aqiPeak, coldWave, fog]}
+        from: {type: string, format: date}
+        to: {type: string, format: date}
+        whatHappened: {type: string}
+        sourceUrl: {type: string, format: uri}
+        verified: {type: boolean, description: Dates checked against sourceUrl}
+        districtIds: {type: array, items: {$ref: '#/components/schemas/DistrictId'}}
+    ReplayEventList:
+      type: object
+      required: [events]
+      additionalProperties: false
+      properties:
+        events: {type: array, items: {$ref: '#/components/schemas/ReplayEvent'}}
+    Replay:
+      type: object
+      required: [event, coreVersion, method, districts]
+      additionalProperties: false
+      properties:
+        event: {$ref: '#/components/schemas/ReplayEvent'}
+        coreVersion: {type: string, description: aarohan_core version that produced the replay}
+        method: {type: string, enum: [nowcast], description: 'Observed readings only, no forecast'}
+        districts:
+          type: array
+          items:
+            type: object
+            required: [districtId, peakAt, peakScore, warnedAt, leadHours, hours]
+            additionalProperties: false
+            properties:
+              districtId: {$ref: '#/components/schemas/DistrictId'}
+              peakAt: {type: string, format: date-time, description: Top-scoring hour inside the event window}
+              peakScore: {type: integer, minimum: 0, maximum: 100}
+              warnedAt: {type: [string, 'null'], format: date-time, description: First danger hour within 72 h before the peak}
+              leadHours: {type: [integer, 'null'], minimum: 0}
+              hours:
+                type: array
+                items:
+                  type: object
+                  required: [ts, score, level, top, aqiIn, windChillC, visibilityM]
+                  additionalProperties: false
+                  properties:
+                    ts: {type: string, format: date-time}
+                    score: {type: integer, minimum: 0, maximum: 100}
+                    level: {type: string, enum: [safe, caution, high, danger]}
+                    top: {type: string, enum: [air, cold, fog, co, infection]}
+                    aqiIn: {type: [integer, 'null']}
+                    windChillC: {type: number}
+                    visibilityM: {type: [number, 'null']}
+    DistrictOverview:
+      type: object
+      required: [districtId, openSos, escalatedSos, alerts]
+      additionalProperties: false
+      properties:
+        districtId: {$ref: '#/components/schemas/DistrictId'}
+        openSos: {type: integer, minimum: 0, description: 'SOS in sent, routed or escalated'}
+        escalatedSos: {type: integer, minimum: 0}
+        alerts:
+          type: array
+          items:
+            type: object
+            required: [hospitalId, hospitalName, kind]
+            additionalProperties: false
+            properties:
+              hospitalId: {$ref: '#/components/schemas/HospitalId'}
+              hospitalName: {type: string}
+              kind: {type: string, enum: [staleUpdate, oxygenLow, oxygenCritical, icuFull]}
+    TriageInput:
+      type: object
+      required: [ageMonths, feverDays, chestIndrawing, drinking, alertness, rash]
+      additionalProperties: false
+      properties:
+        ageMonths: {type: integer, minimum: 0, maximum: 155}
+        feverDays: {type: integer, minimum: 0, maximum: 30, description: 0 if no fever}
+        breathsPerMinute: {type: integer, minimum: 5, maximum: 150, description: Counted over one full minute, if known}
+        chestIndrawing: {type: boolean}
+        drinking: {type: string, enum: [normal, less, unable], description: unable = cannot drink/breastfeed or vomits everything}
+        alertness: {type: string, enum: [alert, sleepy, unresponsive], description: unresponsive = very hard to wake, floppy or had a fit}
+        rash: {type: string, enum: [none, blanching, nonBlanching]}
+        spo2: {type: integer, minimum: 50, maximum: 100, description: Pulse oximeter reading, if known}
+    TriageResult:
+      type: object
+      required: [urgency, reasons, source]
+      additionalProperties: false
+      properties:
+        urgency: {type: string, enum: [go_now, see_doctor_24h, home_care]}
+        reasons:
+          type: array
+          items:
+            type: string
+            enum: [cannotDrink, unresponsive, chestIndrawing, lowOxygen, nonBlanchingRash, youngInfantFever,
+                   youngInfantFastBreathing, fastBreathing, longFever, fever3Days, drinkingLess, sleepy, feverRash,
+                   borderlineOxygen]
+        source: {type: string}
+    SurgeCategory: {type: string, enum: [resp, cardiac, paeds]}
+    ForecastPoint:
+      type: object
+      description: Estimated (not trained on patient data). expected uses the midpoint uplift; low/high the range ends.
+      required: [date, category, expected, low, high, drivers]
+      additionalProperties: false
+      properties:
+        date: {type: string, format: date}
+        category: {$ref: '#/components/schemas/SurgeCategory'}
+        expected: {type: number, description: Expected admissions that day}
+        low: {type: number}
+        high: {type: number}
+        capacityRatio: {type: [number, 'null'], description: 'Hospital only: (occupied + expected - baseline) / total beds; null without bed data'}
+        drivers: {type: array, maxItems: 2, items: {type: string}, description: Top 2 drivers in plain words}
+        lowConfidence: {type: boolean, description: 'Hospital only: capacity snapshot older than one shift'}
+    SurgeAlert:
+      type: object
+      required: [hospitalId, districtId, date, category, capacityRatio, drivers, createdAt]
+      additionalProperties: false
+      properties:
+        hospitalId: {$ref: '#/components/schemas/HospitalId'}
+        districtId: {$ref: '#/components/schemas/DistrictId'}
+        date: {type: string, format: date}
+        category: {$ref: '#/components/schemas/SurgeCategory'}
+        capacityRatio: {type: number, minimum: 0.85}
+        drivers: {type: array, items: {type: string}}
+        createdAt: {$ref: '#/components/schemas/Timestamp'}
+    HospitalForecast:
+      type: object
+      required: [hospitalId, generatedAt, series, alerts]
+      additionalProperties: false
+      properties:
+        hospitalId: {$ref: '#/components/schemas/HospitalId'}
+        generatedAt: {oneOf: [{$ref: '#/components/schemas/Timestamp'}, {type: 'null'}]}
+        series: {type: array, items: {$ref: '#/components/schemas/ForecastPoint'}}
+        alerts: {type: array, items: {$ref: '#/components/schemas/SurgeAlert'}, description: Newest first, up to 20}
+    DistrictForecast:
+      type: object
+      required: [districtId, generatedAt, series, hospitals]
+      additionalProperties: false
+      properties:
+        districtId: {$ref: '#/components/schemas/DistrictId'}
+        generatedAt: {oneOf: [{$ref: '#/components/schemas/Timestamp'}, {type: 'null'}]}
+        series: {type: array, items: {$ref: '#/components/schemas/ForecastPoint'}}
+        hospitals:
+          type: array
+          description: Most strained first; hospitals without bed data last
+          items:
+            type: object
+            required: [hospitalId, name, peakRatio, peakDate, peakCategory]
+            additionalProperties: false
+            properties:
+              hospitalId: {$ref: '#/components/schemas/HospitalId'}
+              name: {type: string}
+              peakRatio: {type: [number, 'null']}
+              peakDate: {type: [string, 'null'], format: date}
+              peakCategory: {oneOf: [{$ref: '#/components/schemas/SurgeCategory'}, {type: 'null'}]}
