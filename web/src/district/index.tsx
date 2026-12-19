@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import './i18n'
 import { api } from '../shared/api'
 import { getSession } from '../shared/auth'
+import TrendPanel from '../hospital/TrendPanel'
 
 type Hospital = {
   hospitalId: string; name: string; isDemoData: boolean
@@ -73,6 +74,7 @@ export default function DistrictApp() {
           {!fq.data?.hospitals && <p className="mt-2 text-sm text-stone-600">{t('noForecast')}</p>}
         </section>
       )}
+      <TrendPanel districtId={did} />
       <Link to="/timemachine" className="inline-flex min-h-11 items-center font-semibold text-amber-900 underline">{t('timeMachine')}</Link>
     </div>
   )

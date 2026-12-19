@@ -27,6 +27,7 @@ import postShiftUpdate from '../../../contracts/fixtures/postShiftUpdate.json'
 import postTriage from '../../../contracts/fixtures/postTriage.json'
 import getReplay from '../../../contracts/fixtures/getReplay.json'
 import getDistrictOverview from '../../../contracts/fixtures/getDistrictOverview.json'
+import getDistrictTrend from '../../../contracts/fixtures/getDistrictTrend.json'
 import getDistrictForecast from '../../../contracts/fixtures/getDistrictForecast.json'
 import getHospitalForecast from '../../../contracts/fixtures/getHospitalForecast.json'
 import updateHousehold from '../../../contracts/fixtures/updateHousehold.json'
@@ -86,6 +87,7 @@ handlers.push(
   http.post('*/triage', json(postTriage)),
   http.get('*/forecast/hospitals/:hospitalId', json(getHospitalForecast)),
   http.get('*/forecast/districts/:districtId', json(getDistrictForecast)),
+  http.get('*/districts/:districtId/trend', json(getDistrictTrend)),
 )
 
 handlers.push(
