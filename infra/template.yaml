@@ -28,6 +28,14 @@ Resources:
         AllowOrigins: ["*"]  # shortcut: open CORS, restrict to the Amplify domain in Phase 9
         AllowMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
         AllowHeaders: [authorization, content-type]
+      Auth:  # C2: Cognito id tokens (role/scopeId/status claims from PreTokenFunction). shortcut: untested on AWS
+        DefaultAuthorizer: CognitoJwt
+        Authorizers:
+          CognitoJwt:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub "https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}"
+              audience: [!Ref UserPoolClient]
 
   CoreLayer:
     Type: AWS::Serverless::LayerVersion
@@ -46,7 +54,7 @@ Resources:
       Events:
         DevLogin:
           Type: HttpApi
-          Properties: { ApiId: !Ref Api, Path: /dev/login, Method: GET }
+          Properties: { ApiId: !Ref Api, Path: /dev/login, Method: GET, Auth: { Authorizer: NONE } }
 
   HealthFunction:
     Type: AWS::Serverless::Function
@@ -56,7 +64,7 @@ Resources:
       Events:
         Health:
           Type: HttpApi
-          Properties: { ApiId: !Ref Api, Path: /health, Method: GET }
+          Properties: { ApiId: !Ref Api, Path: /health, Method: GET, Auth: { Authorizer: NONE } }
 
   IngestFunction:  # Phase 1: hourly Open-Meteo pull for all districts into Readings
     Type: AWS::Serverless::Function
@@ -271,6 +279,358 @@ Resources:
           Projection: { ProjectionType: ALL }
       TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true }
 
+  # ---- C2: accounts, approvals, notifications (shortcut: untested on AWS) ----
+  NotificationsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "aarohan-${Env}-Notifications"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: userId, AttributeType: S }
+        - { AttributeName: ts, AttributeType: S }
+      KeySchema:
+        - { AttributeName: userId, KeyType: HASH }
+        - { AttributeName: ts, KeyType: RANGE }
+      TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true }
+
+  PushSubscriptionsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "aarohan-${Env}-PushSubscriptions"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: userId, AttributeType: S }
+        - { AttributeName: endpointHash, AttributeType: S }
+      KeySchema:
+        - { AttributeName: userId, KeyType: HASH }
+        - { AttributeName: endpointHash, KeyType: RANGE }
+      TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true }
+
+  AccountsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/accounts/
+      Handler: app.handler
+      Layers: [!Ref CoreLayer]
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:Scan]
+              Resource: !GetAtt UsersTable.Arn
+      Events:
+        SignUp:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /accounts/signup, Method: POST }
+        GetMe:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /me, Method: GET }
+        Pending:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /accounts/pending, Method: GET }
+        Approve:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/accounts/{userId}/approve", Method: POST }
+        Reject:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/accounts/{userId}/reject", Method: POST }
+
+  NotifyFunction:  # fans out internal events from EventBridge; also serves the notification centre
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/notify/
+      Handler: app.handler
+      Layers: [!Ref CoreLayer]
+      Environment:
+        Variables:
+          SES_SENDER: !Sub "noreply@aarohan-${Env}.example"  # shortcut: replace with the SES-verified sender (A-08)
+          VAPID_SUBJECT: "mailto:team@aarohan.example"
+          VAPID_PRIVATE_KEY: "{{resolve:secretsmanager:aarohan/vapid:SecretString:privateKey}}"
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref HouseholdsTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref NotificationsTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref PushSubscriptionsTable }
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:Scan]
+              Resource: !GetAtt UsersTable.Arn
+            - Effect: Allow
+              Action: [ses:SendEmail]
+              Resource: "*"
+      Events:
+        InternalEvents:
+          Type: EventBridgeRule
+          Properties:
+            Pattern: { source: [aarohan] }
+        ListNotifications:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /notifications, Method: GET }
+        MarkRead:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/notifications/{notificationId}/read", Method: POST }
+        PushSubscribe:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /me/push-subscriptions, Method: POST }
+
+  SosPublishEventsPolicy:  # lets SosFunction emit sos.created / sos.acknowledged
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyName: publish-events
+      Roles: [!Ref SosFunctionRole]
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action: [events:PutEvents]
+            Resource: !Sub "arn:aws:events:${AWS::Region}:${AWS::AccountId}:event-bus/default"
+
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub "aarohan-${Env}-users"
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      Policies:
+        PasswordPolicy: { MinimumLength: 8 }
+
+  GoogleIdentityProvider:  # client id/secret from the team's Google Cloud project (A-01), kept in Secrets Manager
+    Type: AWS::Cognito::UserPoolIdentityProvider
+    Properties:
+      UserPoolId: !Ref UserPool
+      ProviderName: Google
+      ProviderType: Google
+      ProviderDetails:
+        client_id: "{{resolve:secretsmanager:aarohan/google-oauth:SecretString:clientId}}"
+        client_secret: "{{resolve:secretsmanager:aarohan/google-oauth:SecretString:clientSecret}}"
+        authorize_scopes: openid email profile
+      AttributeMapping: { email: email, name: name }
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    DependsOn: GoogleIdentityProvider
+    Properties:
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false
+      SupportedIdentityProviders: [COGNITO, Google]
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows: [code]
+      AllowedOAuthScopes: [openid, email, profile]
+      CallbackURLs: ["http://localhost:5173/login"]  # shortcut: add the Amplify domain in Phase 9
+      LogoutURLs: ["http://localhost:5173/login"]
+      ExplicitAuthFlows: [ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+
+  UserPoolDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      UserPoolId: !Ref UserPool
+      Domain: !Sub "aarohan-${Env}"
+
+  PreTokenFunction:  # adds role, scopeId, status claims from Users to the id token
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/accounts/
+      Handler: pretoken.handler
+      Layers: [!Ref CoreLayer]
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem]
+              Resource: !GetAtt UsersTable.Arn
+      Events:
+        PreToken:
+          Type: Cognito
+          Properties: { UserPool: !Ref UserPool, Trigger: PreTokenGeneration }
+
+  ReplayFunction:  # Phase 6 Time Machine (serves replays computed from bundled history/)
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/replay/
+      Handler: app.handler
+      Layers: [!Ref CoreLayer]
+      Events:
+        ReplayEvents:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /replay/events, Method: GET }
+        Replay:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /replay, Method: GET }
+
+  DistrictFunction:  # Phase 5 district overview (read-only)
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/district/
+      Handler: app.handler
+      Layers: [!Ref CoreLayer]
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalSnapshotTable }
+        - DynamoDBReadPolicy: { TableName: !Ref SosTable }
+      Events:
+        Overview:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/district/{districtId}/overview", Method: GET }
+
+  # ---- C3: SOS re-route + rate limit, child triage ----
+  SosRateLimitPolicy:  # POST /sos increments an hourly counter item in Households
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyName: sos-rate-limit
+      Roles: [!Ref SosFunctionRole]
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action: [dynamodb:UpdateItem]
+            Resource: !GetAtt HouseholdsTable.Arn
+
+  SosEscalateFunction:  # Phase 11 P11-FR15: unacknowledged after 5 min -> next-best hospital
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/sos/
+      Handler: escalate.handler
+      Layers: [!Ref CoreLayer]
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalSnapshotTable }
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:Scan, dynamodb:GetItem, dynamodb:PutItem]
+              Resource: !GetAtt SosTable.Arn
+      Events:
+        EveryMinute:
+          Type: ScheduleV2
+          Properties: { ScheduleExpression: "rate(1 minute)" }
+
+  TriageFunction:  # Phase 8c X-05: child symptom triage, fixed rules, stores nothing
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/triage/
+      Handler: app.handler
+      Layers: [!Ref CoreLayer]
+      Events:
+        PostTriage:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /triage, Method: POST }
+  # ---- C2 surge forecast (Phase 5) ----
+  SurgeFunction:  # daily forecast + alerts (schedule, no routeKey) and the forecast APIs
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/surge/
+      Handler: app.handler
+      Layers: [!Ref CoreLayer]
+      Timeout: 120
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref ReadingsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalSnapshotTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref SurgeForecastTable }
+        - Statement:
+            - Effect: Allow
+              Action: [events:PutEvents]
+              Resource: !Sub "arn:aws:events:${AWS::Region}:${AWS::AccountId}:event-bus/default"
+      Events:
+        Daily:  # 06:00 IST
+          Type: ScheduleV2
+          Properties: { ScheduleExpression: "cron(30 0 * * ? *)" }
+        HospitalForecast:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/forecast/hospitals/{hospitalId}", Method: GET }
+        DistrictForecast:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/forecast/districts/{districtId}", Method: GET }
+
+  SurgeForecastTable:  # scope: district#<id> | hospital#<id> | alert#<hospitalId>; sk: date#<YYYY-MM-DD>#<category>[#<createdAt>]
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "aarohan-${Env}-SurgeForecast"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: scope, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: scope, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+      TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true }
+
+  HospitalOpsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/hospitals/
+      Handler: app.handler
+      Layers: [!Ref CoreLayer]
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalSnapshotTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref AmbulancesTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref TransfersTable }
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:PutItem]
+              Resource: !GetAtt HospitalSnapshotTable.Arn
+      Events:
+        Snapshot:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/hospitals/{hospitalId}/snapshot", Method: GET }
+        ListAmbulances:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/hospitals/{hospitalId}/ambulances", Method: GET }
+        PutAmbulance:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/hospitals/{hospitalId}/ambulances/{ambulanceId}", Method: PUT }
+        Candidates:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/hospitals/{hospitalId}/transfer-candidates", Method: GET }
+        ListTransfers:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/hospitals/{hospitalId}/transfers", Method: GET }
+        CreateTransfer:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /transfers, Method: POST }
+        AcceptTransfer:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/transfers/{transferId}/accept", Method: POST }
+        RejectTransfer:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/transfers/{transferId}/reject", Method: POST }
+        TransferStatus:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/transfers/{transferId}/status", Method: POST }
+
+  AmbulancesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "aarohan-${Env}-Ambulances"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: hospitalId, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: hospitalId, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+
+  TransfersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "aarohan-${Env}-Transfers"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: transferId, AttributeType: S }
+        - { AttributeName: toHospitalId, AttributeType: S }
+        - { AttributeName: fromHospitalId, AttributeType: S }
+        - { AttributeName: requestedAt, AttributeType: S }
+      KeySchema:
+        - { AttributeName: transferId, KeyType: HASH }
+      GlobalSecondaryIndexes:
+        - IndexName: byTo
+          KeySchema:
+            - { AttributeName: toHospitalId, KeyType: HASH }
+            - { AttributeName: requestedAt, KeyType: RANGE }
+          Projection: { ProjectionType: ALL }
+        - IndexName: byFrom
+          KeySchema:
+            - { AttributeName: fromHospitalId, KeyType: HASH }
+            - { AttributeName: requestedAt, KeyType: RANGE }
+          Projection: { ProjectionType: ALL }
+
   SaathiFunction:  # Phase 4 Saathi chat + R-05 advice. shortcut: untested on AWS, verify after first deploy
     Type: AWS::Serverless::Function
     Properties:
@@ -304,3 +664,7 @@ Resources:
 Outputs:
   ApiUrl:
     Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com"
+  UserPoolId:
+    Value: !Ref UserPool
+  UserPoolClientId:
+    Value: !Ref UserPoolClient

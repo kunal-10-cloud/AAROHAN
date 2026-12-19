@@ -37,6 +37,7 @@ export default function Home({ household }: { household: Household }) {
         </div>
         <button className={btnGhost} onClick={() => risk.refetch()} disabled={risk.isFetching}>{t('home.refresh')}</button>
       </div>
+      <Link to="triage" className={`${btnGhost} w-full`}>{t('triage.entry')}</Link>
       {ms.length === 0 && <p>{t('home.noMembers')}</p>}
       {ms.map((m) => (
         <article key={m.memberId} className="rounded-2xl border border-amber-200 bg-white p-4 shadow-sm" aria-labelledby={`m-${m.memberId}`}>
@@ -61,11 +62,16 @@ export default function Home({ household }: { household: Household }) {
             </details>
           )}
           <Link to={`member/${m.memberId}`} className={`${btnGhost} mt-3 w-full`}>{t('home.timeline')}</Link>
+          {CHILD_BANDS.has(household.members.find((x) => x.memberId === m.memberId)?.ageBand ?? '') && (
+            <Link to={`triage/${m.memberId}`} className={`${btnGhost} mt-2 w-full`}>{t('triage.entryFor', { name: m.nickname })}</Link>
+          )}
         </article>
       ))}
     </section>
   )
 }
+
+const CHILD_BANDS = new Set(['0-4', '5-17'])
 
 const HAZARDS: (keyof Hazards)[] = ['cold', 'air', 'fog', 'co', 'infection']
 

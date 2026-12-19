@@ -4,10 +4,11 @@ from functools import cache
 
 PROFILE_DEFAULTS = {
     "local": {"DYNAMODB_ENDPOINT": "http://localhost:8000", "AUTH_MODE": "dev", "LLM_BACKEND": "templates",
-              "TTS_BACKEND": "browser"},
+              "EVENT_BUS": "inprocess", "NOTIFY_CHANNELS": "log", "TTS_BACKEND": "browser"},
     "hybrid": {"DYNAMODB_ENDPOINT": "http://localhost:8000", "AUTH_MODE": "dev", "LLM_BACKEND": "bedrock",
-               "TTS_BACKEND": "polly"},
-    "aws": {"DYNAMODB_ENDPOINT": "", "AUTH_MODE": "cognito", "LLM_BACKEND": "bedrock", "TTS_BACKEND": "polly"},
+               "EVENT_BUS": "inprocess", "NOTIFY_CHANNELS": "log", "TTS_BACKEND": "polly"},
+    "aws": {"DYNAMODB_ENDPOINT": "", "AUTH_MODE": "cognito", "LLM_BACKEND": "bedrock",
+            "EVENT_BUS": "eventbridge", "NOTIFY_CHANNELS": "push,email", "TTS_BACKEND": "polly"},
 }
 
 

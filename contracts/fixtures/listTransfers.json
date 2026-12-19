@@ -1,0 +1,56 @@
+{
+  "items": [
+    {
+      "transferId": "tr_demo000001",
+      "fromHospitalId": "UP-KNP-H02",
+      "fromName": "Ursula Horsman Memorial Hospital",
+      "toHospitalId": "UP-KNP-H01",
+      "toName": "LLR Hospital (GSVM)",
+      "districtFrom": "UP-KNP",
+      "districtTo": "UP-KNP",
+      "ageBand": "60-74",
+      "need": "icu",
+      "urgency": "critical",
+      "note": "COPD exacerbation, SpO2 86% on 4L",
+      "status": "requested",
+      "requestedAt": "2026-12-19T15:10:00+05:30",
+      "history": [
+        {
+          "status": "requested",
+          "ts": "2026-12-19T15:10:00+05:30",
+          "by": "staff-demo"
+        }
+      ]
+    },
+    {
+      "transferId": "tr_demo000002",
+      "fromHospitalId": "UP-KNP-H01",
+      "fromName": "LLR Hospital (GSVM)",
+      "toHospitalId": "UP-KNP-H03",
+      "toName": "Kanshiram Hospital",
+      "districtFrom": "UP-KNP",
+      "districtTo": "UP-KNP",
+      "ageBand": "0-4",
+      "need": "oxygen",
+      "urgency": "urgent",
+      "note": "COPD exacerbation, SpO2 86% on 4L",
+      "status": "accepted",
+      "requestedAt": "2026-12-19T14:40:00+05:30",
+      "history": [
+        {
+          "status": "requested",
+          "ts": "2026-12-19T14:40:00+05:30",
+          "by": "staff-demo"
+        },
+        {
+          "status": "accepted",
+          "ts": "2026-12-19T14:46:00+05:30",
+          "by": "staff-demo"
+        }
+      ],
+      "decidedAt": "2026-12-19T14:46:00+05:30",
+      "bedReadyAt": "15:30",
+      "sosId": "sos_demo00001"
+    }
+  ]
+}

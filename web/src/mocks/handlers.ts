@@ -22,9 +22,25 @@ import getMyHousehold from '../../../contracts/fixtures/getMyHousehold.json'
 import getSos from '../../../contracts/fixtures/getSos.json'
 import getSosInbox from '../../../contracts/fixtures/getSosInbox.json'
 import listHospitals from '../../../contracts/fixtures/listHospitals.json'
+import listReplayEvents from '../../../contracts/fixtures/listReplayEvents.json'
 import postShiftUpdate from '../../../contracts/fixtures/postShiftUpdate.json'
+import postTriage from '../../../contracts/fixtures/postTriage.json'
+import getReplay from '../../../contracts/fixtures/getReplay.json'
+import getDistrictOverview from '../../../contracts/fixtures/getDistrictOverview.json'
+import getDistrictForecast from '../../../contracts/fixtures/getDistrictForecast.json'
+import getHospitalForecast from '../../../contracts/fixtures/getHospitalForecast.json'
 import updateHousehold from '../../../contracts/fixtures/updateHousehold.json'
 import updateMember from '../../../contracts/fixtures/updateMember.json'
+
+import acceptTransfer from '../../../contracts/fixtures/acceptTransfer.json'
+import createTransfer from '../../../contracts/fixtures/createTransfer.json'
+import getHospitalSnapshot from '../../../contracts/fixtures/getHospitalSnapshot.json'
+import getTransferCandidates from '../../../contracts/fixtures/getTransferCandidates.json'
+import listAmbulances from '../../../contracts/fixtures/listAmbulances.json'
+import listTransfers from '../../../contracts/fixtures/listTransfers.json'
+import putAmbulance from '../../../contracts/fixtures/putAmbulance.json'
+import rejectTransfer from '../../../contracts/fixtures/rejectTransfer.json'
+import updateTransferStatus from '../../../contracts/fixtures/updateTransferStatus.json'
 
 const json = (body: unknown, status = 200) => () => HttpResponse.json(body as object, { status })
 
@@ -42,6 +58,49 @@ handlers.push(
   http.post('*/sos', json(createSos, 201)),
   http.get('*/sos/:sosId', json(getSos)),
   http.post('*/sos/:sosId/ack', json(ackSos)),
+)
+
+// C2: accounts, approvals, notifications.
+import approveAccount from '../../../contracts/fixtures/approveAccount.json'
+import getMe from '../../../contracts/fixtures/getMe.json'
+import listNotifications from '../../../contracts/fixtures/listNotifications.json'
+import listPendingAccounts from '../../../contracts/fixtures/listPendingAccounts.json'
+import rejectAccount from '../../../contracts/fixtures/rejectAccount.json'
+import signUp from '../../../contracts/fixtures/signUp.json'
+
+handlers.push(
+  http.post('*/accounts/signup', json(signUp, 201)),
+  http.get('*/me', json(getMe)),
+  http.get('*/accounts/pending', json(listPendingAccounts)),
+  http.post('*/accounts/:userId/approve', json(approveAccount)),
+  http.post('*/accounts/:userId/reject', json(rejectAccount)),
+  http.get('*/notifications', json(listNotifications)),
+  http.post('*/notifications/:notificationId/read', () => new HttpResponse(null, { status: 204 })),
+  http.post('*/me/push-subscriptions', () => new HttpResponse(null, { status: 204 })),
+)
+
+handlers.push(
+  http.get('*/replay/events', json(listReplayEvents)),
+  http.get('*/replay', json(getReplay)),
+  http.get('*/district/:districtId/overview', json(getDistrictOverview)),
+  http.post('*/triage', json(postTriage)),
+  http.get('*/forecast/hospitals/:hospitalId', json(getHospitalForecast)),
+  http.get('*/forecast/districts/:districtId', json(getDistrictForecast)),
+)
+
+handlers.push(
+  http.get('*/hospitals/:hospitalId/snapshot', json(getHospitalSnapshot)),
+  http.get('*/hospitals/:hospitalId/ambulances', json(listAmbulances)),
+  http.put('*/hospitals/:hospitalId/ambulances/:ambulanceId', json(putAmbulance)),
+  http.get('*/hospitals/:hospitalId/transfer-candidates', json(getTransferCandidates)),
+  http.get('*/hospitals/:hospitalId/transfers', ({ request, params }) => {
+    const incoming = new URL(request.url).searchParams.get('direction') !== 'outgoing'
+    return HttpResponse.json({ items: listTransfers.items.filter((x) => (incoming ? x.toHospitalId : x.fromHospitalId) === params.hospitalId) })
+  }),
+  http.post('*/transfers', json(createTransfer, 201)),
+  http.post('*/transfers/:transferId/accept', json(acceptTransfer)),
+  http.post('*/transfers/:transferId/reject', json(rejectTransfer)),
+  http.post('*/transfers/:transferId/status', json(updateTransferStatus)),
 )
 
 // C2 Saathi + R-05 advice (contracts/fixtures).

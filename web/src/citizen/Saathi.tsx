@@ -104,7 +104,7 @@ export default function Saathi() {
               </div>
             )}
             <p className="whitespace-pre-line">{m.text}</p>
-            {m.r?.sosDraft && <Link to="/citizen/sos" state={m.r.sosDraft} className={`${btnPrimary} w-full`}>{t('saathi.alertHospital')}</Link>}
+            {m.r?.sosDraft && <Link to={`/citizen/sos?member=${m.r.sosDraft.memberId}&type=${m.r.sosDraft.type}`} className={`${btnPrimary} w-full`}>{t('saathi.alertHospital')}</Link>}
             {m.r && m.r.hospitals.length > 0 && <ul className="space-y-2">{m.r.hospitals.map((h) => <HospitalCard key={h.hospitalId} h={h} />)}</ul>}
           </li>
         ))}

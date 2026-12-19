@@ -101,10 +101,79 @@
     "sending": "Bhej rahe hain…",
     "locationNote": "Aapki location lagbhag 1 km tak hi bheji jaati hai.",
     "statusTitle": "Alert ka status",
-    "status": { "sent": "Bhej diya, paas ka aspatal dhoondh rahe hain…", "routed": "{{hospital}} ko bheja, jawaab ka intezaar", "acknowledged": "{{hospital}} ne sweekar kiya", "escalated": "Aage bheja gaya, abhi bhi intezaar", "closed": "Band" },
+    "status": { "sent": "Bhej diya, paas ka aspatal dhoondh rahe hain…", "routed": "{{hospital}} ko bheja, jawaab ka intezaar", "acknowledged": "{{hospital}} ne sweekar kiya", "escalated": "Jawaab nahi aaya, {{hospital}} ko aage bheja", "closed": "Band" },
     "note": "Aspatal ka sandesh",
     "checking": "Har 5 second mein check ho raha hai",
     "history": "Timeline"
+  },
+  "triage": {
+    "entry": "Baccha bimaar hai? Lakshan check karein",
+    "entryFor": "Kya {{name}} bimaar hai? Lakshan check karein",
+    "title": "Bacche ke lakshan check",
+    "titleFor": "{{name}} ke lakshan check",
+    "disclaimer": "Yeh diagnosis nahi hai aur doctor ki jagah nahi leta. Agar aap pareshan hain ya baccha bahut bimaar dikhe, to abhi 108 call karein ya hospital jaayein.",
+    "years": "Saal",
+    "months": "Mahine",
+    "yes": "Haan",
+    "no": "Nahi",
+    "check": "Dekhein kya karna hai",
+    "again": "Phir se check karein",
+    "why": "Kyun",
+    "sos": "Is bacche ke liye SOS bhejein",
+    "findHospital": "Sabse paas ka hospital dhoondhein",
+    "source": "Niyam ka aadhaar: {{source}}",
+    "q": {
+      "age": "Bacche ki umar kitni hai? (0-12 saal)",
+      "fever": "Kitne din se bukhaar hai? (na ho to 0)",
+      "breathing": "Ek minute mein saansein (agar gin sakein)",
+      "breathingHint": "Baccha shaant ho tab chhaati ka uthna poore ek minute ginein. Pakka na ho to khaali chhodein.",
+      "chest": "Saans lete waqt kya neeche ki chhaati andar dhansti hai?",
+      "drinking": "Peena ya maa ka doodh",
+      "alertness": "Baccha kitna jaaga hua hai?",
+      "rash": "Koi daane?",
+      "spo2": "Oxygen level (SpO2 %), agar pulse oximeter hai"
+    },
+    "drinking": {
+      "normal": "Normal pee raha hai",
+      "less": "Normal se kam pee raha hai",
+      "unable": "Pee ya doodh nahi pee pa raha, ya sab ulti kar deta hai"
+    },
+    "alertness": {
+      "alert": "Jaaga hua aur roz ki tarah khel raha hai",
+      "sleepy": "Zyada sust, par aasani se jaag jaata hai",
+      "unresponsive": "Jagaana bahut mushkil, dheela, ya daura pada"
+    },
+    "rash": {
+      "none": "Koi daane nahi",
+      "blanching": "Daane jo glass dabaane par feeke pad jaate hain",
+      "nonBlanching": "Daane jo glass dabaane par feeke NAHI padte"
+    },
+    "urgency": {
+      "go_now": "Abhi hospital jaayein",
+      "see_doctor_24h": "Aaj hi doctor ko dikhayein (24 ghante mein)",
+      "home_care": "Ghar par dekhbhaal karein aur dhyaan rakhein"
+    },
+    "advice": {
+      "go_now": "Yeh khatre ke sanket hain. 108 call karein ya bacche ko abhi sabse paas ke hospital le jaayein. Bacche ko garam rakhein aur agar nigal sake to paani ya maa ka doodh dete rahein.",
+      "see_doctor_24h": "Aaj hi bacche ko doctor ya health centre le jaayein. Paani aur maa ka doodh dete rahein. Doctor ke kahe bina antibiotic na dein.",
+      "home_care": "Khoob paani dein, maa ka doodh jaari rakhein, bacche ko garam rakhein aur aaram karne dein. Kuch badle to phir check karein, aur koi khatre ka sanket dikhe to turant doctor ke paas jaayein."
+    },
+    "reason": {
+      "cannotDrink": "Pee ya doodh nahi pee pa raha, ya sab ulti kar deta hai",
+      "unresponsive": "Jagaana bahut mushkil, dheela, ya daura pada",
+      "chestIndrawing": "Saans lete waqt neeche ki chhaati dhansti hai",
+      "lowOxygen": "Oxygen 90% se kam",
+      "nonBlanchingRash": "Dabaane par feeke na padne waale daane",
+      "youngInfantFever": "2 mahine se chhote bacche ko bukhaar",
+      "youngInfantFastBreathing": "2 mahine se chhote bacche ki tez saans",
+      "fastBreathing": "Is umar ke hisaab se tez saans",
+      "longFever": "7 din ya zyada se bukhaar",
+      "fever3Days": "3 din ya zyada se bukhaar",
+      "drinkingLess": "Normal se kam peena",
+      "sleepy": "Normal se zyada sust",
+      "feverRash": "Bukhaar ke saath daane",
+      "borderlineOxygen": "Oxygen 95% se kam"
+    }
   },
   "saathi": {
     "title": "Sardi Saathi",

@@ -10,6 +10,7 @@ import Help from './Help'
 import HouseholdPage from './HouseholdPage'
 import Saathi from './Saathi'
 import { SosConfirm, SosStatus } from './Sos'
+import Triage from './Triage'
 
 function Onboarding({ household }: { household: Household | null }) {
   const { t } = useTranslation('citizen')
@@ -83,6 +84,8 @@ export default function CitizenApp() {
         <Route path="help" element={<Help household={h} />} />
         <Route path="household" element={<HouseholdPage household={h} />} />
         <Route path="sos" element={<SosConfirm household={h} />} />
+        <Route path="triage" element={<Triage household={h} />} />
+        <Route path="triage/:memberId" element={<Triage household={h} />} />
         <Route path="sos/:sosId" element={<SosStatus household={h} />} />
         <Route path="*" element={<Navigate to="/citizen" replace />} />
       </Routes>
