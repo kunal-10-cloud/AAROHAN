@@ -36,5 +36,8 @@ deploy: build     ## make deploy ENV=dev|demo
 api: build        ## Run the API locally against DynamoDB Local
 	sam local start-api --env-vars config/local-env.json
 
+api-fast:         ## Local API in-process on :3000 (same handlers as AWS)
+	SARDI_PROFILE=local $(PY) scripts/local_api.py 3000
+
 web:
 	cd web && npm run dev
