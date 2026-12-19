@@ -34,3 +34,17 @@ when { principal.status != "approved" && principal.role != "citizen" };
 // Hospital admins approve or reject staff sign-ups for their own hospital (D-13). Super-admin is covered above.
 permit (principal, action == Action::"approveAccount", resource is Account)
 when { principal.role == "hospital_admin" && resource.role == "hospital_staff" && principal.scopeId == resource.scopeId };
+// District overview (read-only): officers for their own district, health authority for its state.
+permit (principal, action == Action::"readDistrict", resource is District)
+when { (principal.role == "district_officer" && principal.scopeId == resource.districtId)
+       || (principal.role == "health_authority" && principal.scopeId == resource.stateId) };
+// Surge forecasts (Phase 5): staff/admin their own hospital; officers their district; authority their state.
+permit (principal, action == Action::"readForecast", resource is Hospital)
+when { (principal.role == "hospital_staff" || principal.role == "hospital_admin")
+       && principal.scopeId == resource.hospitalId };
+
+permit (principal, action == Action::"readForecast", resource)
+when { principal.role == "district_officer" && resource has districtId && principal.scopeId == resource.districtId };
+
+permit (principal, action == Action::"readForecast", resource)
+when { principal.role == "health_authority" && resource has stateId && principal.scopeId == resource.stateId };

@@ -12,5 +12,6 @@
   "noSos": "इस अस्पताल के लिए कोई SOS नहीं", "newSos": "नया SOS आया: {{type}}", "age": "उम्र {{band}}", "open": "खुला",
   "st_sent": "भेजा गया", "st_routed": "भेजा गया अस्पताल को", "st_acknowledged": "स्वीकार किया", "st_escalated": "आगे बढ़ाया", "st_closed": "बंद",
   "ack": "स्वीकार करें", "acking": "स्वीकार हो रहा है…", "note": "परिवार के लिए नोट (वैकल्पिक)", "notePh": "जैसे एम्बुलेंस भेज दी", "ackFailed": "स्वीकार नहीं हुआ। फिर कोशिश करें।",
-  "type_breathing": "साँस में तकलीफ़", "type_chestPain": "सीने में दर्द", "type_cold": "तेज़ ठंड", "type_other": "अन्य"
+  "type_breathing": "साँस में तकलीफ़", "type_chestPain": "सीने में दर्द", "type_cold": "तेज़ ठंड", "type_other": "अन्य",
+  "forecast": "मरीज़ बढ़ने का अनुमान, अगले 7 दिन", "forecastHelp": "हर दिन बेड का सबसे ज़्यादा अनुमानित उपयोग। रेखा = 85% अलर्ट स्तर।", "estimated": "अनुमानित", "lowConf": "कम भरोसा: इस शिफ्ट में क्षमता अपडेट नहीं हुई", "noForecast": "अभी कोई अनुमान नहीं", "peak": "{{day}}: {{pct}}% ({{cat}})", "alerts": "सर्ज अलर्ट", "noAlerts": "कोई सर्ज अलर्ट नहीं", "alertLine": "{{day}} · {{cat}} · बेड का {{pct}}%", "sc_resp": "सांस", "sc_cardiac": "दिल", "sc_paeds": "बच्चे"
 }

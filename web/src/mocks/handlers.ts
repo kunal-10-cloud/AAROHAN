@@ -22,7 +22,13 @@ import getMyHousehold from '../../../contracts/fixtures/getMyHousehold.json'
 import getSos from '../../../contracts/fixtures/getSos.json'
 import getSosInbox from '../../../contracts/fixtures/getSosInbox.json'
 import listHospitals from '../../../contracts/fixtures/listHospitals.json'
+import listReplayEvents from '../../../contracts/fixtures/listReplayEvents.json'
 import postShiftUpdate from '../../../contracts/fixtures/postShiftUpdate.json'
+import postTriage from '../../../contracts/fixtures/postTriage.json'
+import getReplay from '../../../contracts/fixtures/getReplay.json'
+import getDistrictOverview from '../../../contracts/fixtures/getDistrictOverview.json'
+import getDistrictForecast from '../../../contracts/fixtures/getDistrictForecast.json'
+import getHospitalForecast from '../../../contracts/fixtures/getHospitalForecast.json'
 import updateHousehold from '../../../contracts/fixtures/updateHousehold.json'
 import updateMember from '../../../contracts/fixtures/updateMember.json'
 
@@ -61,4 +67,13 @@ handlers.push(
   http.get('*/notifications', json(listNotifications)),
   http.post('*/notifications/:notificationId/read', () => new HttpResponse(null, { status: 204 })),
   http.post('*/me/push-subscriptions', () => new HttpResponse(null, { status: 204 })),
+)
+
+handlers.push(
+  http.get('*/replay/events', json(listReplayEvents)),
+  http.get('*/replay', json(getReplay)),
+  http.get('*/district/:districtId/overview', json(getDistrictOverview)),
+  http.post('*/triage', json(postTriage)),
+  http.get('*/forecast/hospitals/:hospitalId', json(getHospitalForecast)),
+  http.get('*/forecast/districts/:districtId', json(getDistrictForecast)),
 )

@@ -23,3 +23,23 @@ def publish(type_: str, payload: dict, key: str) -> None:
             handle(event)
     except Exception:
         log.exception("publish %s failed", type_)
+
+
+class LocalEvents:
+    """Records events instead of sending them (tests)."""
+
+    def __init__(self):
+        self.published: list[tuple[str, dict]] = []
+
+    def publish(self, event_type: str, detail: dict) -> None:
+        self.published.append((event_type, detail))
+
+
+class BusEvents:
+    def publish(self, event_type: str, detail: dict) -> None:
+        key = ":".join([event_type] + [str(detail.get(k, "")) for k in ("hospitalId", "date", "category")])
+        publish(event_type, detail, key)
+
+
+def event_port():
+    return BusEvents()

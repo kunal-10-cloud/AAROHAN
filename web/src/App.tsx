@@ -7,6 +7,8 @@ import CitizenApp from './citizen'
 import HospitalApp from './hospital'
 import AdminApp, { Approvals, Signup } from './admin'
 import NotificationsPage from './shared/Notifications'
+import DistrictApp from './district'
+import TimeMachine from './timemachine'
 
 const AREAS: Area[] = ['citizen', 'hospital', 'district', 'authority', 'admin']
 
@@ -18,6 +20,7 @@ function AreaPage({ area }: { area: Area }) {
   if (area === 'citizen') return <CitizenApp />
   if (area === 'hospital') return <HospitalApp />
   if (area === 'admin') return <AdminApp />
+  if (area === 'district') return <DistrictApp />
   return (
     <section>
       <h1 className="text-2xl font-bold">{t(`areas.${area}`)}</h1>
@@ -25,6 +28,10 @@ function AreaPage({ area }: { area: Area }) {
       <p className="mt-4 text-stone-700">{t('comingSoon')}</p>
     </section>
   )
+}
+
+function SignedIn({ children }: { children: React.ReactNode }) {
+  return getSession() ? children : <Navigate to="/login" replace />
 }
 
 function Home() {
@@ -42,6 +49,7 @@ export default function App() {
           <Route path="/signup" element={<Signup />} />
           <Route path="/notifications" element={getSession() ? <NotificationsPage /> : <Navigate to="/login" replace />} />
           <Route path="/approvals" element={getSession()?.role === 'hospital_admin' ? <Approvals /> : <Home />} />
+          <Route path="/timemachine" element={<SignedIn><TimeMachine /></SignedIn>} />
           <Route path="*" element={<Home />} />
         </Route>
       </Routes>
