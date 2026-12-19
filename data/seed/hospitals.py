@@ -28,8 +28,8 @@ def build() -> list[dict]:
         counter[h["districtId"]] = counter.get(h["districtId"], 0) + 1
         htype = hospital_type(h["name"])
         general, icu = TOTALS[htype]
-        gen_free = round(general * rng.uniform(0.10, 0.30))
-        icu_free = round(icu * rng.uniform(0.05, 0.25))
+        gen_free = round(general * rng.uniform(0.15, 0.32))
+        icu_free = round(icu * rng.uniform(0.12, 0.30))
         out.append({
             "hospitalId": f'{h["districtId"]}-H{counter[h["districtId"]]:02d}',
             "districtId": h["districtId"], "name": h["name"], "lat": h["lat"], "lon": h["lon"], "osmId": h["osmId"],
