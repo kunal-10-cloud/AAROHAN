@@ -1,4 +1,5 @@
 """C3: Time Machine replay engine + endpoints, and the district overview endpoint."""
+import json
 from pathlib import Path
 
 from test_handlers_contract import HOSPITAL, SNAP, check, event, load
@@ -56,10 +57,15 @@ def test_district_overview_matches_contract_and_is_scoped(monkeypatch):
     app = load("district")
     low = SNAP | {"oxygen": SNAP["oxygen"] | {"status": "low"}, "icu": {"free": 0, "ventilatorsFree": 0},
                   "lastShiftUpdate": app.datetime.now(app.IST).isoformat()}
-    sos = [{"routedHospitalId": "UP-KNP-H01", "status": "escalated"}, {"routedHospitalId": "UP-KNP-H01", "status": "closed"},
-           {"routedHospitalId": "DL-NDL-H01", "status": "sent"}]
+    now = app.datetime.now(app.IST)
+    def s(sid, at, hid, status):
+        return {"sosId": sid, "type": "cold", "createdAt": at, "routedHospitalId": hid, "status": status}
+    sos = [s("s1", now.isoformat(), "UP-KNP-H01", "escalated"), s("s2", "2026-01-01T00:00:00+05:30", "UP-KNP-H01", "closed"),
+           s("s3", now.isoformat(), "DL-NDL-H01", "sent")]
+    tr = [{"transferId": "t1", "status": "accepted", "requestedAt": now.isoformat(), "need": "icu",
+           "fromName": "A", "toName": "B", "districtFrom": "UP-KNP", "districtTo": "UP-LKO"}]
     monkeypatch.setattr(app, "query", lambda name, k, v: [HOSPITAL])
-    monkeypatch.setattr(app, "scan", lambda name: {"HospitalSnapshot": [low], "Sos": sos}[name])
+    monkeypatch.setattr(app, "scan", lambda name: {"HospitalSnapshot": [low], "Sos": sos, "Transfers": tr}[name])
 
     def ev(role, scope, did="UP-KNP"):
         e = event("GET /district/{districtId}/overview", role, "o1") | {"pathParameters": {"districtId": did}}
@@ -71,6 +77,7 @@ def test_district_overview_matches_contract_and_is_scoped(monkeypatch):
     assert r["statusCode"] == 200
     check("getDistrictOverview", r)
     assert '"openSos": 1' in r["body"] and "oxygenLow" in r["body"] and "icuFull" in r["body"]
+    assert [x["id"] for x in json.loads(r["body"])["recent"]] in (["s1", "t1"], ["t1", "s1"])  # 24 h only, own district
     assert app.handler(ev("health_authority", "UP"), None)["statusCode"] == 200
     assert app.handler(ev("district_officer", "DL-NDL"), None)["statusCode"] == 403
     assert app.handler(ev("citizen", ""), None)["statusCode"] == 403

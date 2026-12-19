@@ -13,5 +13,23 @@
       "hospitalName": "Kanshiram Hospital",
       "kind": "staleUpdate"
     }
+  ],
+  "recent": [
+    {
+      "kind": "sos",
+      "id": "sos_a1b2c3d4e5f6",
+      "status": "acknowledged",
+      "at": "2026-12-19T20:30:00+05:30",
+      "need": "chestPain",
+      "hospitalName": "Kanshiram Combined Hospital"
+    },
+    {
+      "kind": "transfer",
+      "id": "tr_0a1b2c3d4e5f",
+      "status": "accepted",
+      "at": "2026-12-19T20:33:00+05:30",
+      "need": "icu",
+      "hospitalName": "Kanshiram Combined Hospital → Ursula Horsman Memorial Hospital"
+    }
   ]
 }

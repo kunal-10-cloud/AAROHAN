@@ -11,7 +11,8 @@ type Hospital = {
   hospitalId: string; name: string; isDemoData: boolean
   capacity: { bedsFree: number; icuFree: number; oxygenStatus: 'ok' | 'low' | 'critical'; lastShiftUpdate: string } | null
 }
-type Overview = { openSos: number; escalatedSos: number; alerts: { hospitalId: string; hospitalName: string; kind: string }[] }
+type Overview = { openSos: number; escalatedSos: number; alerts: { hospitalId: string; hospitalName: string; kind: string }[]
+  recent?: { kind: 'sos' | 'transfer'; id: string; status: string; at: string; need: string; hospitalName: string }[] }
 // STUB: phase-5 surge forecast is built on another branch. Shape assumed from its TECH_SPEC
 // (GET /forecast/districts/{id}?days=7: "district series and hospital ranking"); replace with the contract type once merged.
 type ForecastStub = { hospitals?: { hospitalId: string; peakRatio: number }[] }
@@ -50,6 +51,19 @@ export default function DistrictApp() {
             <h2 id="al" className="mb-2 text-lg font-semibold">{t('alerts')}</h2>
             {oq.data.alerts.length === 0 ? <p>{t('noAlerts')}</p> : (
               <ul className="space-y-1">{oq.data.alerts.map((a) => <li key={a.hospitalId + a.kind}>⚠ <strong>{a.hospitalName}</strong>: {t(`k_${a.kind}`)}</li>)}</ul>
+            )}
+          </section>
+          <section className={card} aria-labelledby="ra">
+            <h2 id="ra" className="mb-2 text-lg font-semibold">{t('recent')}</h2>
+            {!oq.data.recent?.length ? <p>{t('noRecent')}</p> : (
+              <ul className="divide-y divide-stone-200">
+                {oq.data.recent.map((r) => (
+                  <li key={r.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2">
+                    <span><strong>{t(`r_${r.kind}`)}</strong> · {t(`need_${r.need}`, { defaultValue: r.need })} · {r.hospitalName}</span>
+                    <span className="text-sm text-stone-700">{t(`st_${r.status}`, { defaultValue: r.status })} · {new Date(r.at).toLocaleTimeString(i18n.language === 'hi' ? 'hi-IN' : 'en-IN', { hour: '2-digit', minute: '2-digit' })}</span>
+                  </li>
+                ))}
+              </ul>
             )}
           </section>
         </>
