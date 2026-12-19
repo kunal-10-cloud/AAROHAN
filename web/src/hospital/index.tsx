@@ -6,6 +6,8 @@ import './i18n'
 import { api } from '../shared/api'
 import { getSession } from '../shared/auth'
 import TrendPanel from './TrendPanel'
+import { Catchment } from './Catchment'
+import { IllnessRising, Infrastructure, SummaryStrip } from './Dashboard'
 
 type Oxygen = { status: 'ok' | 'low' | 'critical'; cylindersFull: number; cylindersEmpty: number; concentrators: number }
 type BedCount = { occupied: number; free: number; reserved?: number }
@@ -23,7 +25,7 @@ type Sos = { sosId: string; ageBand: string; type: string; geohash6: string; sta
 const focus = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-amber-600'
 const btn = `inline-flex min-h-11 items-center justify-center rounded-xl px-4 font-semibold ${focus}`
 const primary = `${btn} bg-amber-700 text-white hover:bg-amber-800 disabled:opacity-60`
-const card = 'rounded-2xl border border-stone-200 bg-white p-4'
+const card = 'rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5'
 const STALE_MS = 8 * 3600_000
 const isOpen = (s: Sos) => s.status === 'sent' || s.status === 'routed' || s.status === 'escalated'
 
@@ -121,6 +123,8 @@ function Forecast() {
   )
 }
 
+const TABS = ['overview', 'infrastructure', 'patients', 'operations'] as const
+
 function Home() {
   const { t } = useTranslation('hospital')
   const fmt = useFmt()
@@ -132,37 +136,70 @@ function Home() {
   const c = h?.capacity
   const stale = !c || Date.now() - new Date(c.lastShiftUpdate).getTime() > STALE_MS
   const open = sq.data?.items.filter(isOpen).length
+  const demo = !!h?.isDemoData
+  const head = (k: string) => <h2 id={`${k}-h`} className="text-xl font-bold text-stone-900">{t(`tab_${k}`)}</h2>
+  const tile = `flex min-h-14 w-full items-center justify-between font-semibold ${focus} rounded-2xl border border-stone-200 bg-white px-4 text-left text-base text-stone-900 shadow-sm hover:border-amber-700`
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold">{h?.name ?? t('home')}</h1>
-      {h?.isDemoData && <span className="inline-block rounded-full border border-stone-400 px-2 text-sm text-stone-700">{t('demo')}</span>}
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-sm font-medium text-stone-700">{t('home')}</p>
+          <h1 className="text-2xl font-bold sm:text-3xl">{h?.name ?? (hq.isLoading ? '…' : id)}</h1>
+          <p className="text-sm text-stone-700">{c ? t('lastUpdate', { time: fmt.time(c.lastShiftUpdate) }) : hq.isSuccess ? t('never') : ''}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {demo && <span className="rounded-full border border-stone-400 px-2 py-0.5 text-sm text-stone-800">{t('demo')}</span>}
+          <Link to="update" className={primary}>{t('shiftUpdate')}</Link>
+        </div>
+      </header>
+      {hq.isSuccess && stale && <p role="status" className="rounded-xl border-l-4 border-amber-600 bg-amber-50 p-3 font-semibold text-amber-950">⚠ {t('stale')} <Link to="update" className="underline">{t('shiftUpdate')}</Link></p>}
       <Status q={hq} />
-      {hq.isSuccess && (
-        <section className={`${card} ${stale ? 'border-stone-400 bg-stone-100 text-stone-600' : ''}`} aria-labelledby="cap">
-          <h2 id="cap" className="mb-2 text-lg font-semibold">{t('capacity')}</h2>
-          {c && (
-            <dl className="grid grid-cols-3 gap-2 text-center">
-              <div><dt className="text-sm">{t('bedsFree')}</dt><dd className="text-3xl font-bold">{c.bedsFree}</dd></div>
-              <div><dt className="text-sm">{t('icuFree')}</dt><dd className="text-3xl font-bold">{c.icuFree}</dd></div>
-              <div><dt className="text-sm">{t('oxygen')}</dt><dd className={`text-xl font-bold ${c.oxygenStatus === 'ok' ? '' : 'text-red-800'}`}>{t(c.oxygenStatus)}</dd></div>
-            </dl>
-          )}
-          <p className="mt-2 text-sm">{c ? t('lastUpdate', { time: fmt.time(c.lastShiftUpdate) }) : t('never')}</p>
-          {stale && <p className="mt-1 font-semibold text-amber-900">⚠ {t('stale')}</p>}
-        </section>
-      )}
-      <section className={card}>
-        <p className="text-lg">{t('openSos')}: <strong className="text-3xl">{open ?? '…'}</strong></p>
+      <nav aria-label={t('sections')} className="-mx-4 overflow-x-auto border-b border-stone-300 px-4">
+        <ul className="flex gap-1">
+          {TABS.map((k) => <li key={k}><a href={`#${k}`} className={`${btn} whitespace-nowrap rounded-none border-b-2 border-transparent px-3 text-stone-800 hover:border-amber-700`}>{t(`tab_${k}`)}</a></li>)}
+        </ul>
+      </nav>
+
+      <section id="overview" aria-labelledby="overview-h" className="scroll-mt-24 space-y-3">
+        {head('overview')}
+        <SummaryStrip demo={demo} />
+        <div className="grid items-start gap-3 lg:grid-cols-2">
+          <IllnessRising />
+          <div className="space-y-3"><Forecast /></div>
+          <TrendPanel districtId={district} />
+          <Link to="/timemachine" className={`${card} block min-h-11 hover:border-amber-700 ${focus}`}>
+            <p className="text-lg font-semibold text-amber-900 underline">{t('tm_title')} →</p>
+            <p className="text-sm text-stone-700">{t('tm_help')}</p>
+          </Link>
+        </div>
       </section>
-      <Forecast />
-      <TrendPanel districtId={district} />
-      <div className="grid gap-3">
-        <Link to="update" className={`${primary} min-h-14 text-lg`}>{t('shiftUpdate')}</Link>
-        <Link to="sos" className={`${btn} min-h-14 border-2 border-amber-700 text-lg text-amber-900`}>{t('sosInbox')}{open ? ` (${open})` : ''}</Link>
-        <Link to="transfers" className={`${btn} min-h-14 border-2 border-amber-700 text-lg text-amber-900`}>{t('transfers')}</Link>
-        <Link to="ambulances" className={`${btn} min-h-14 border-2 border-amber-700 text-lg text-amber-900`}>{t('ambulances')}</Link>
-      </div>
+
+      <section id="infrastructure" aria-labelledby="infrastructure-h" className="scroll-mt-24 space-y-3">
+        {head('infrastructure')}
+        <Infrastructure demo={demo} />
+      </section>
+
+      <section id="patients" aria-labelledby="patients-h" className="scroll-mt-24 space-y-3">
+        {head('patients')}
+        <div className="grid items-start gap-3 lg:grid-cols-2">
+          <Catchment />
+          <section className={card} aria-labelledby="sosn-h">
+            <h3 id="sosn-h" className="text-lg font-semibold">{t('sosInbox')}</h3>
+            <p className="mt-1">{t('openSos')}: <strong className="text-3xl tabular-nums">{open ?? '…'}</strong></p>
+            <Link to="sos" className={`${btn} mt-2 border-2 border-amber-700 text-amber-900`}>{t('sosInbox')}{open ? ` (${open})` : ''}</Link>
+          </section>
+        </div>
+      </section>
+
+      <section id="operations" aria-labelledby="operations-h" className="scroll-mt-24 space-y-3">
+        {head('operations')}
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {(['update', 'sos', 'transfers', 'ambulances'] as const).map((k) => (
+            <li key={k}><Link to={k} className={tile}><span>{t(k === 'update' ? 'shiftUpdate' : k === 'sos' ? 'sosInbox' : k)}{k === 'sos' && open ? ` (${open})` : ''}</span><span aria-hidden>→</span></Link></li>
+          ))}
+        </ul>
+      </section>
     </div>
   )
 }
@@ -196,7 +233,7 @@ const OX_KEYS = ['cylindersFull', 'cylindersEmpty', 'concentrators'] as const
 function formFrom(s: Snapshot): Record<string, string> {
   const f: Record<string, string> = { 'icu.free': String(s.icu.free), 'icu.ventilatorsFree': String(s.icu.ventilatorsFree) }
   for (const [c, b] of Object.entries(s.beds)) for (const [k, n] of Object.entries(b)) f[`${c}.${k}`] = String(n)
-  for (const k of OX_KEYS) f[`ox.${k}`] = String(s.oxygen[k])
+  for (const k of OX_KEYS) f[`ox.${k}`] = String(s.oxygen[k] ?? 0)
   for (const [d, x] of Object.entries(s.staffOnDuty ?? {})) { f[`staff.${d}.doctors`] = String(x.doctors); f[`staff.${d}.nurses`] = String(x.nurses) }
   for (const [g, n] of Object.entries(s.blood ?? {})) f[`blood.${g}`] = String(n)
   for (const [k, n] of Object.entries(s.supplies ?? {})) f[`sup.${k}`] = String(n)
@@ -244,7 +281,7 @@ function ShiftUpdate() {
         supplies: Object.fromEntries(SUPPLIES.map((k) => [k, num(`sup.${k}`)])),
       }),
     }),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['hospitals'] }); qc.invalidateQueries({ queryKey: ['snapshot'] }) },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['hospitals'] }); qc.invalidateQueries({ queryKey: ['snapshot'] }); qc.invalidateQueries({ queryKey: ['updates'] }) },
   })
   const bigChanges = keys.filter((k) => { const o = Number(prev[k]); return o > 0 && Math.abs(num(k) - o) > o / 2 })
 

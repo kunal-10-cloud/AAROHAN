@@ -2,14 +2,17 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AGE_BANDS, CONDITIONS, DISTRICTS, HEATING, RELATIONS, STATES, btnGhost, btnPrimary, input, type Heating, type Household, type MemberInput } from './data'
 
-type HouseholdFields = { name: string; districtId: string; heating: Heating }
+type HouseholdFields = { name: string; districtId: string; heating: Heating; lat?: number; lon?: number }
 
 export function HouseholdForm({ initial, submitLabel, busy, onSubmit }: {
   initial?: Household; submitLabel: string; busy?: boolean; onSubmit: (v: HouseholdFields) => void
 }) {
   const { t } = useTranslation('citizen')
-  const [v, setV] = useState<HouseholdFields>({ name: initial?.name ?? '', districtId: initial?.districtId ?? '', heating: initial?.heating ?? 'none' })
+  const [v, setV] = useState<HouseholdFields>({ name: initial?.name ?? '', districtId: initial?.districtId ?? '', heating: initial?.heating ?? 'none', lat: initial?.lat, lon: initial?.lon })
   const submit = (e: FormEvent) => { e.preventDefault(); onSubmit(v) }
+  // Rounded to ~1 km before it leaves the browser; only used for hospital catchment counts.
+  const locate = () => navigator.geolocation?.getCurrentPosition((p) =>
+    setV((x) => ({ ...x, lat: Math.round(p.coords.latitude * 100) / 100, lon: Math.round(p.coords.longitude * 100) / 100 })))
   return (
     <form onSubmit={submit} className="space-y-4">
       <label className="block font-medium">{t('household.name')}
@@ -24,9 +27,15 @@ export function HouseholdForm({ initial, submitLabel, busy, onSubmit }: {
             </optgroup>
           ))}
         </select>
+        <span className="mt-1 block text-sm font-normal text-stone-600">{t('household.districtHelp')}</span>
       </label>
+      <div>
+        <button type="button" className={btnGhost} onClick={locate}>{v.lat != null ? t('household.locationSet') : t('household.useLocation')}</button>
+        <p className="mt-1 text-sm text-stone-600">{t('household.locationHelp')}</p>
+      </div>
       <fieldset>
         <legend className="font-medium">{t('household.heating')}</legend>
+        <p className="text-sm text-stone-600">{t('household.heatingHelp')}</p>
         <div className="mt-1 grid grid-cols-2 gap-2">
           {HEATING.map((h) => (
             <label key={h} className={`flex min-h-11 items-center gap-2 rounded-lg border border-stone-300 bg-white px-3 has-[:checked]:border-amber-700 has-[:checked]:bg-amber-100 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-amber-600`}>
@@ -73,8 +82,10 @@ export function MemberForm({ initial, submitLabel, busy, onSubmit, onCancel }: {
           </select>
         </label>
       </div>
+      <p className="text-sm text-stone-600">{t('member.ageHelp')}</p>
       <fieldset>
         <legend className="font-medium">{t('member.conditions')}</legend>
+        <p className="text-sm text-stone-600">{t('member.conditionsHelp')}</p>
         <div className="mt-1 grid grid-cols-2 gap-2">
           {conds.map((c) => (
             <label key={c} className="flex min-h-11 items-center gap-2 rounded-lg border border-stone-300 px-3 has-[:checked]:border-amber-700 has-[:checked]:bg-amber-100 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-amber-600">

@@ -131,7 +131,8 @@ def wire(app, monkeypatch, readings):
     db = FakeDb(readings)
     monkeypatch.setattr(app, "put", db.put)
     monkeypatch.setattr(app, "query", db.query)
-    monkeypatch.setattr(app, "scan", lambda name: [{"hospitalId": "UP-KNP-H01"} | snap(general=(90, 10), paeds=(18, 2))])
+    monkeypatch.setattr(app, "scan", lambda name: [] if name == "Households" else
+                        [{"hospitalId": "UP-KNP-H01"} | snap(general=(90, 10), paeds=(18, 2))])
     monkeypatch.setattr(app, "DISTRICTS", [{"districtId": "UP-KNP", "terrain": "plains"}])
     return db
 

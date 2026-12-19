@@ -1,0 +1,64 @@
+{
+  "reply": "Abhi 112 / 108 par call karein.\nSabse paas hospital: Lala Lajpat Rai Hospital (Hallet), 2.1 km, ICU khaali: 4. Phone 0512-2535483.\nSOS bhejne ke liye 'Hospital ko alert' dabayein.",
+  "lang": "hinglish",
+  "emergency": true,
+  "toolsUsed": [
+    "find_hospitals"
+  ],
+  "hospitals": [
+    {
+      "hospitalId": "UP-KNP-H01",
+      "districtId": "UP-KNP",
+      "name": "Lala Lajpat Rai Hospital (Hallet)",
+      "type": "government",
+      "address": "Swaroop Nagar, Kanpur",
+      "lat": 26.4845,
+      "lon": 80.3087,
+      "phone": "0512-2535483",
+      "emergencyPhone": "108",
+      "distanceKm": 2.1,
+      "isDemoData": true,
+      "capacity": {
+        "bedsFree": 47,
+        "icuFree": 4,
+        "oxygenStatus": "ok",
+        "lastShiftUpdate": "2026-12-19T14:05:00+05:30"
+      }
+    },
+    {
+      "hospitalId": "UP-KNP-H02",
+      "districtId": "UP-KNP",
+      "name": "Ursula Horsman Memorial Hospital",
+      "type": "government",
+      "address": "Civil Lines, Kanpur",
+      "lat": 26.4705,
+      "lon": 80.3505,
+      "phone": "0512-2302250",
+      "emergencyPhone": "108",
+      "distanceKm": 3.4,
+      "isDemoData": true,
+      "capacity": {
+        "bedsFree": 12,
+        "icuFree": 0,
+        "oxygenStatus": "low",
+        "lastShiftUpdate": "2026-12-19T06:20:00+05:30"
+      }
+    },
+    {
+      "hospitalId": "UP-KNP-H03",
+      "districtId": "UP-KNP",
+      "name": "Kanshiram Combined Hospital",
+      "type": "government",
+      "address": "Rama Devi, Kanpur",
+      "lat": 26.4129,
+      "lon": 80.3644,
+      "phone": "0512-2400140",
+      "emergencyPhone": "108",
+      "distanceKm": 6.8,
+      "isDemoData": true,
+      "capacity": null
+    }
+  ],
+  "sosDraft": null,
+  "audioUrl": null
+}

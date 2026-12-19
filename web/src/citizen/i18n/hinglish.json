@@ -1,5 +1,10 @@
 {
-  "nav": { "home": "Home", "help": "Madad dhoondhein", "household": "Parivaar" },
+  "nav": {
+    "home": "Home",
+    "help": "Madad dhoondhein",
+    "household": "Parivaar",
+    "saathi": "Saathi"
+  },
   "loading": "Load ho raha hai…",
   "error": "Kuch gadbad ho gayi. Dobara koshish karein.",
   "retry": "Dobara koshish karein",
@@ -26,26 +31,75 @@
     "members": "Sadasya",
     "addMember": "Naya sadasya jodein",
     "saved": "Save ho gaya",
-    "max": "Ek parivaar mein 8 tak sadasya ho sakte hain."
+    "max": "Ek parivaar mein 8 tak sadasya ho sakte hain.",
+    "useLocation": "Meri location lo (optional)",
+    "locationSet": "Location save ho gayi (lagbhag 1 km)",
+    "locationHelp": "Paas ke hospitals ko taiyari mein madad milti hai. Lagbhag 1 km tak round hoti hai; kisi ko dikhai nahi jaati.",
+    "districtHelp": "Hum aapke district ki hawa, thand aur fog ka forecast dekhte hain.",
+    "heatingHelp": "Band kamre mein angithi ya gas heater se carbon monoxide ban sakti hai, isliye thandi raaton mein hum warning dete hain."
   },
-  "heating": { "angithi": "Angithi / koyla", "gasGeyser": "Gas geyser", "electric": "Bijli ka heater", "none": "Kuch nahin" },
+  "heating": {
+    "angithi": "Angithi / koyla",
+    "gasGeyser": "Gas geyser",
+    "electric": "Bijli ka heater",
+    "none": "Kuch nahin"
+  },
   "member": {
     "nickname": "Nickname",
     "nicknameHint": "Jaise \"Papa\" ya \"Riya\" (1–30 akshar)",
     "relation": "Rishta",
     "ageBand": "Umar",
     "conditions": "Bimaari",
-    "none": "Koi nahin"
+    "none": "Koi nahin",
+    "ageHelp": "Chhote bachchon aur 60 se upar ke logon par thand aur dhuein ka asar jaldi hota hai, isliye unhe warning pehle milti hai.",
+    "conditionsHelp": "Optional. Asthma, dil ya koi purani bimari risk badhati hai. Jo laagu ho tick karein; baad mein badal sakte hain."
   },
-  "relation": { "self": "Khud", "parent": "Mata/Pita", "spouse": "Pati/Patni", "child": "Baccha", "grandparent": "Dada/Dadi/Nana/Nani", "other": "Anya" },
-  "condition": { "asthma": "Asthma", "copd": "COPD", "cardiac": "Dil ki bimaari", "hypertension": "High BP", "diabetes": "Sugar (diabetes)", "pregnant": "Pregnant" },
-  "age": { "0-4": "0–4 saal", "5-17": "5–17 saal", "18-59": "18–59 saal", "60-74": "60–74 saal", "75+": "75+ saal" },
-  "level": { "safe": "Surakshit", "caution": "Saavdhaan", "high": "Zyada khatra", "danger": "Khatra" },
-  "hazard": { "air": "Pradooshit hawa", "cold": "Thand", "fog": "Kohra", "co": "Angithi ka dhuaan / CO", "infection": "Sankraman" },
+  "relation": {
+    "self": "Khud",
+    "parent": "Mata/Pita",
+    "spouse": "Pati/Patni",
+    "child": "Baccha",
+    "grandparent": "Dada/Dadi/Nana/Nani",
+    "other": "Anya"
+  },
+  "condition": {
+    "asthma": "Asthma",
+    "copd": "COPD",
+    "cardiac": "Dil ki bimaari",
+    "hypertension": "High BP",
+    "diabetes": "Sugar (diabetes)",
+    "pregnant": "Pregnant"
+  },
+  "age": {
+    "0-4": "0–4 saal",
+    "5-17": "5–17 saal",
+    "18-59": "18–59 saal",
+    "60-74": "60–74 saal",
+    "75+": "75+ saal"
+  },
+  "level": {
+    "safe": "Surakshit",
+    "caution": "Saavdhaan",
+    "high": "Zyada khatra",
+    "danger": "Khatra"
+  },
+  "hazard": {
+    "air": "Pradooshit hawa",
+    "cold": "Thand",
+    "fog": "Kohra",
+    "co": "Angithi ka dhuaan / CO",
+    "infection": "Sankraman"
+  },
   "reason": {
     "hazardGeneric": "Aaj {{hazard}} ka khatra hai",
     "traitGeneric": "{{trait}} se {{hazard}} ka khatra badhta hai",
-    "hazard": { "cold": "Aaj bahut thand hai", "air": "Hawa bahut pradooshit hai", "fog": "Ghana kohra rahega", "co": "Band kamre mein angithi se jaanleva dhuaan (CO) ban sakta hai", "infection": "Sardi ke sankraman fail rahe hain" }
+    "hazard": {
+      "cold": "Aaj bahut thand hai",
+      "air": "Hawa bahut pradooshit hai",
+      "fog": "Ghana kohra rahega",
+      "co": "Band kamre mein angithi se jaanleva dhuaan (CO) ban sakta hai",
+      "infection": "Sardi ke sankraman fail rahe hain"
+    }
   },
   "home": {
     "title": "Aaj ka khatra",
@@ -77,7 +131,11 @@
     "beds": "Khaali bed",
     "icu": "ICU khaali",
     "oxygen": "Oxygen",
-    "oxygenStatus": { "ok": "Theek", "low": "Kam", "critical": "Bahut kam" },
+    "oxygenStatus": {
+      "ok": "Theek",
+      "low": "Kam",
+      "critical": "Bahut kam"
+    },
     "demo": "Demo data",
     "demoHint": "Bed ke number sample data hain, live nahin.",
     "noCapacity": "Abhi bed update nahin",
@@ -94,17 +152,32 @@
     "alertTitle": "Paas ke aspatal ko alert bhejein",
     "who": "Kisko madad chahiye?",
     "type": "Kya hua hai?",
-    "types": { "chestPain": "Seene mein dard / saans", "unconscious": "Behosh / gir gaye", "childUnwell": "Baccha bahut bimaar", "cold": "Thand lag gayi", "co": "Dhuaan / CO ka shak", "other": "Kuch aur" },
+    "types": {
+      "chestPain": "Seene mein dard / saans",
+      "unconscious": "Behosh / gir gaye",
+      "childUnwell": "Baccha bahut bimaar",
+      "cold": "Thand lag gayi",
+      "co": "Dhuaan / CO ka shak",
+      "other": "Kuch aur"
+    },
     "send": "Alert bhejein",
     "confirm": "{{name}} ke liye paas ke aspatal ko emergency alert bhejein?",
     "confirmYes": "Haan, abhi bhejein",
     "sending": "Bhej rahe hain…",
     "locationNote": "Aapki location lagbhag 1 km tak hi bheji jaati hai.",
     "statusTitle": "Alert ka status",
-    "status": { "sent": "Bhej diya, paas ka aspatal dhoondh rahe hain…", "routed": "{{hospital}} ko bheja, jawaab ka intezaar", "acknowledged": "{{hospital}} ne sweekar kiya", "escalated": "Jawaab nahi aaya, {{hospital}} ko aage bheja", "closed": "Band" },
+    "status": {
+      "sent": "Bhej diya, paas ka aspatal dhoondh rahe hain…",
+      "routed": "{{hospital}} ko bheja, jawaab ka intezaar",
+      "acknowledged": "{{hospital}} ne sweekar kiya",
+      "escalated": "Jawaab nahi aaya, {{hospital}} ko aage bheja",
+      "closed": "Band"
+    },
     "note": "Aspatal ka sandesh",
     "checking": "Har 5 second mein check ho raha hai",
-    "history": "Timeline"
+    "history": "Timeline",
+    "fromHospital": "Aap {{name}} se aaye hain.",
+    "callHospital": "{{name}} ko call karein"
   },
   "triage": {
     "entry": "Baccha bimaar hai? Lakshan check karein",
@@ -174,5 +247,195 @@
       "feverRash": "Bukhaar ke saath daane",
       "borderlineOxygen": "Oxygen 95% se kam"
     }
+  },
+  "saathi": {
+    "title": "Sardi Saathi",
+    "intro": "Aaj ka khatra, hospital ya kya karein, poochhiye. Hindi ya English mein likhein ya bolein.",
+    "chips": [
+      "Kya aaj bahar jaana theek hai?",
+      "Sabse paas hospital",
+      "Aaj raat angithi ka khatra"
+    ],
+    "placeholder": "Apna sawaal likhein",
+    "send": "Bhejein",
+    "sending": "Saathi soch raha hai…",
+    "micStart": "Bolein",
+    "micStop": "Sunna band karein",
+    "listening": "Sun raha hai… bhejne se pehle text badal sakte hain.",
+    "noMic": "Is browser mein bol kar likhna nahi chalta.",
+    "speak": "Jawab sunaayein",
+    "you": "Aap",
+    "bot": "Saathi",
+    "emergencyTitle": "Emergency",
+    "alertHospital": "Hospital ko alert",
+    "icu": "ICU khaali {{n}}",
+    "notAdvice": "Saathi general salah deta hai, diagnosis nahi."
+  },
+  "care": {
+    "title": "Hospital warning",
+    "need": {
+      "icu": "{{members}} ke liye ICU:",
+      "paeds": "{{members}} ke liye bachchon ka ilaaj:",
+      "oxygen": "{{members}} ke liye oxygen:"
+    },
+    "reason": {
+      "forecastFull": "{{hospital}} {{date}} tak {{pct}}% bhar sakta hai (model anumaan).",
+      "stale": "{{hospital}} ne is shift mein beds update nahi kiye.",
+      "oxygenLow": "{{hospital}} mein abhi oxygen kam hai."
+    },
+    "alt": "Agla best option: {{name}} ({{km}} km).",
+    "noAlt": "Paas mein koi aur sahi hospital nahi; emergency mein 108 call karein.",
+    "seeMap": "Map par hospitals dekhein",
+    "status": {
+      "ok": "Theek",
+      "filling": "Bhar raha hai",
+      "nearFull": "Lagbhag bhara",
+      "stale": "Update nahi"
+    },
+    "mapLabel": "Paas ke hospitals ka map. {{summary}}"
+  },
+  "find": {
+    "title": "Aspatal dhoondhein",
+    "byHome": "Aapke ghar ke paas ke aspatal",
+    "inDistrict": "{{name}} ke aspatal",
+    "search": "Ilaaka ya zila",
+    "searchHint": "Zila (jaise Kanpur) ya aspatal ka naam likhein",
+    "filters": "Filters",
+    "filter": {
+      "icu": "ICU khaali",
+      "kids": "Bachchon ka ilaaj",
+      "oxygen": "Oxygen theek",
+      "emergency": "Emergency",
+      "fresh": "SOS ready (update hua)"
+    },
+    "sortBy": "Kram",
+    "sort": {
+      "nearest": "Sabse paas",
+      "beds": "Sabse zyada khaali bed",
+      "status": "Sabse achhi sthiti"
+    },
+    "count_one": "{{count}} aspatal",
+    "count_other": "{{count}} aspatal",
+    "showMap": "Map dikhayein",
+    "showList": "List dikhayein",
+    "you": "Aap yahan hain",
+    "legendBeds": "Pin par number = khaali bed",
+    "error": "Aspatal load nahin hue. Internet check karein.",
+    "retry": "Phir try karein",
+    "loading": "Aspatal load ho rahe hain",
+    "empty": "In filters se koi aspatal nahin mila",
+    "emptyHint": "Koi filter hatayein ya doosra zila dhoondhein. Emergency mein 108 call karein.",
+    "clear": "Filters hatayein",
+    "more": "{{count}} aur dikhayein",
+    "updated": "{{ago}} update",
+    "outlook": "7 din",
+    "outlookLabel": "7 din ka anumaan, sabse zyada {{pct}}% bhara {{date}} ko",
+    "peak": "max {{pct}}%",
+    "view": "Dekhein",
+    "type": {
+      "government": "Sarkari",
+      "private": "Private",
+      "district_hospital": "Zila aspatal",
+      "medical_college": "Medical college",
+      "chc": "CHC",
+      "phc": "PHC"
+    },
+    "back": "Saare aspatal",
+    "notFound": "Yeh aspatal aapke ilaake ki list mein nahin hai.",
+    "capacityNow": "Abhi khaali",
+    "kidsBeds": "Bachchon ke bed",
+    "statusHelp": {
+      "ok": "Agle 3 din jagah rahegi (anumaan).",
+      "filling": "Agle 3 din bheed badh rahi hai.",
+      "nearFull": "Agle 3 din mein lagbhag bhar sakta hai. Jaane se pehle call karein.",
+      "stale": "Is shift mein bed update nahin kiye. Call karke poochhein."
+    },
+    "outlookTitle": "Agle 7 din: kitna bhara",
+    "modelled": "Anumaanit",
+    "outlookHelp": "Kitne bed bhare rehne ka anumaan. Laal (85%+) matlab bhar sakta hai. Yeh anumaan hai, booking nahin.",
+    "noOutlook": "Is aspatal ka anumaan abhi nahin hai.",
+    "fitTitle": "Kya yeh aapke parivaar ke liye theek hai?",
+    "need": {
+      "icu": "ICU chahiye",
+      "oxygen": "Oxygen chahiye",
+      "paeds": "Bachchon ka ilaaj chahiye",
+      "general": "Normal bed"
+    },
+    "fitYes": "Abhi theek",
+    "fitNo": "Shayad theek nahin",
+    "fitUnknown": "Pata nahin",
+    "sosTitle": "Is aspatal ke liye emergency?",
+    "sosHelp": "SOS sabse paas ke sahi aspatal ko jaata hai. Bhejne se pehle aap confirm karenge.",
+    "sosCta": "SOS shuru karein"
+  },
+  "rise": {
+    "kicker": "Aapke aas-paas badh raha hai",
+    "title": {
+      "air": "Hawa kharab ho rahi hai",
+      "cold": "Thand badh rahi hai",
+      "fog": "Ghana kohra aa raha hai"
+    },
+    "change": {
+      "air": "AQI aaj {{from}} → {{day}} ko {{to}}",
+      "cold": "Raat ka taapmaan aaj {{from}} → {{day}} ko {{to}}",
+      "fog": "Visibility aaj {{from}} → {{day}} ko {{to}}"
+    },
+    "illness": {
+      "air": "Saans ki takleef aur asthma attack badh sakte hain.",
+      "cold": "Heart attack, BP aur thand lagna badh sakta hai.",
+      "fog": "Road accident aur saans ki takleef badh sakti hai."
+    },
+    "who": "Sabse zyada khatra: {{names}}.",
+    "do": "Kya karein",
+    "actions": {
+      "air": [
+        "Subah-shaam khidkiyan band rakhein.",
+        "Inhaler aur dawaiyan paas rakhein.",
+        "Bahar N95 mask pehnein."
+      ],
+      "cold": [
+        "Buzurgon aur bachchon ko raat mein garam rakhein.",
+        "Band kamre mein angithi jalakar kabhi na soyein.",
+        "BP ki dawa time par lein."
+      ],
+      "fog": [
+        "Subah jaldi safar na karein.",
+        "Inhaler paas rakhein.",
+        "Jaana zaroori ho to light jalakar dheere chalein."
+      ]
+    },
+    "hospitals": "Aspatal dekhein",
+    "ask": "Saathi se poochhein",
+    "source": "Aapke zile ke mausam aur hawa ke anumaanit data se.",
+    "calmTitle": "Kuch tezi se nahin badh raha",
+    "calm": "Agle 3 din hawa aur thand stable hai. Aaj AQI: {{aqi}}."
+  },
+  "tm": {
+    "kicker": "Time Machine",
+    "title": "Dekhein pehle yeh sardi kaisi rahi",
+    "body": "Pichhle hafte dobara dekhein: pollution aur thand se aspatal kaise bhare, aur jaldi warning kaise madad karti hai.",
+    "cta": "Time Machine kholein"
+  },
+  "wizard": {
+    "progress": "Step {{n}} / {{total}}",
+    "s1Title": "Aarohan aapke liye kya karega",
+    "s1": [
+      "Har ghante agle 72 ghanton ki hawa, thand aur fog check karega",
+      "Har family member ko simple risk card dega, saath mein kya karna hai",
+      "Paas ke hospitals aur unke beds va oxygen status dikhayega"
+    ],
+    "s1Privacy": "Hum full name ya phone number nahi maangte. Location optional hai aur lagbhag 1 km tak round hoti hai.",
+    "start": "Shuru karein",
+    "s2Title": "Aapka ghar",
+    "s2Intro": "Isse pata chalta hai kaunsa forecast dekhna hai.",
+    "next": "Aage badhein",
+    "s3Title": "Aapke saath kaun rehta hai?",
+    "s3Intro": "Har insaan ko jodein. Nickname kaafi hai.",
+    "added": "Ab tak jode gaye",
+    "s3Next": "Sabko jod diya",
+    "s4Title": "Sab ready hai",
+    "s4Intro": "Yeh aapki family ka pehla risk card hai. Hum ise har ghante update karenge.",
+    "goHome": "Family ke home page par jaayein",
+    "back": "Peeche"
   }
 }

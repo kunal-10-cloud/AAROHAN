@@ -1,0 +1,25 @@
+{
+ "note": "The 4 demo households from the Phase 2 and Phase 3 PRDs. Nicknames only (privacy rule). isSynthetic.",
+ "households": [
+  {"householdId": "HH-SUNITA", "name": "Sunita's family", "districtId": "UP-KNP", "heating": "none",
+   "owner": {"userId": "demo-sunita", "name": "Sunita", "lang": "hi"},
+   "members": [
+    {"memberId": "M1", "nickname": "Sunita", "relation": "self", "ageBand": "18-59", "conditions": [], "linkedUserId": "demo-sunita", "lang": "hi"},
+    {"memberId": "M2", "nickname": "Ramesh", "relation": "father", "ageBand": "60-74", "conditions": ["cardiac", "hypertension"], "linkedUserId": "demo-ramesh", "lang": "hi"}],
+   "linkedUsers": [{"userId": "demo-ramesh", "name": "Ramesh", "lang": "hi"}]},
+  {"householdId": "HH-ARJUN", "name": "Arjun's family", "districtId": "DL-NDL", "heating": "electric",
+   "owner": {"userId": "demo-arjun", "name": "Arjun", "lang": "en"},
+   "members": [
+    {"memberId": "M1", "nickname": "Arjun", "relation": "self", "ageBand": "18-59", "conditions": [], "linkedUserId": "demo-arjun", "lang": "en"},
+    {"memberId": "M2", "nickname": "Riya", "relation": "child", "ageBand": "5-17", "conditions": ["asthma"], "lang": "en"}]},
+  {"householdId": "HH-GUPTA", "name": "Gupta family", "districtId": "UP-LKO", "heating": "angithi",
+   "owner": {"userId": "demo-gupta", "name": "Gupta family", "lang": "hi"},
+   "members": [
+    {"memberId": "M1", "nickname": "Gupta ji", "relation": "self", "ageBand": "18-59", "conditions": [], "linkedUserId": "demo-gupta", "lang": "hi"},
+    {"memberId": "M2", "nickname": "Dadi", "relation": "mother", "ageBand": "60-74", "conditions": [], "lang": "hi"}]},
+  {"householdId": "HH-POOJA", "name": "Pooja's household", "districtId": "BR-PAT", "heating": "angithi",
+   "owner": {"userId": "demo-pooja", "name": "Pooja", "lang": "hi"},
+   "members": [
+    {"memberId": "M1", "nickname": "Pooja", "relation": "self", "ageBand": "18-59", "conditions": ["pregnant"], "linkedUserId": "demo-pooja", "lang": "hi"}]}
+ ]
+}

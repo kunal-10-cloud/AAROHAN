@@ -91,3 +91,21 @@ def test_transfer_flow_matches_contract(monkeypatch):
     check("updateTransferStatus", r)
     assert db[("HospitalSnapshot", "UP-KNP-H02")]["beds"]["general"] == {"occupied": 10, "free": 3, "reserved": 0}
     assert [h["status"] for h in db[("Transfers", tid["transferId"])]["history"]] == ["requested", "accepted", "cancelled"]
+
+
+def test_list_shift_updates_matches_contract(monkeypatch):
+    app = load("hospitals")
+    row = {"hospitalId": "UP-KNP-H01", "ts": "ts#2026-12-19T08:00:00+05:30#full", "shift": "morning",
+           "values": SHIFT, "userId": "s1", "isSynthetic": True}
+    seen = []
+    monkeypatch.setattr(app, "query", lambda name, pk, v, between: seen.append(between) or [row])
+    ev = event("GET /hospitals/{hospitalId}/updates", "hospital_staff", "s1")
+    ev["pathParameters"] = {"hospitalId": "UP-KNP-H01"}
+    ev["headers"]["authorization"] = "Bearer " + issue_dev_token("s1", "hospital_staff", "UP-KNP-H01")
+    r = app.handler(ev, None)
+    assert r["statusCode"] == 200, r
+    check("listShiftUpdates", r)
+    assert seen[0][1] == "ts#~"
+    assert app.handler(ev | {"queryStringParameters": {"days": "99"}}, None)["statusCode"] == 400
+    other = ev | {"headers": {"authorization": "Bearer " + issue_dev_token("s2", "hospital_staff", "UP-KNP-H09")}}
+    assert app.handler(other, None)["statusCode"] == 403

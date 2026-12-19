@@ -88,6 +88,17 @@ paths:
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/HouseholdRisk'}}}}
         '403': {$ref: '#/components/responses/Error'}
+  /households/{householdId}/care-access:
+    parameters: [{$ref: '#/components/parameters/householdId'}]
+    get:
+      operationId: getCareAccess
+      summary: Nearby hospitals with a status, plus warnings when the nearest hospital suitable for a member's need (icu, paeds, oxygen) is forecast to reach 85% capacity in the next 3 days, is stale, or is low on oxygen. Owner only.
+      parameters:
+        - {name: lat, in: query, schema: {type: number}, description: Defaults to the household district headquarters}
+        - {name: lon, in: query, schema: {type: number}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/CareAccess'}}}}
+        '403': {$ref: '#/components/responses/Error'}
   /hospitals:
     get:
       operationId: listHospitals
@@ -109,6 +120,15 @@ paths:
         content: {application/json: {schema: {$ref: '#/components/schemas/ShiftUpdate'}}}
       responses:
         '200': {description: The new latest snapshot, content: {application/json: {schema: {$ref: '#/components/schemas/HospitalSnapshot'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+    get:
+      operationId: listShiftUpdates
+      summary: Shift updates of the last N days (default 14, max 30), oldest first, for infrastructure charts (staff/admin of it, its district officer, its state authority)
+      parameters:
+        - {name: days, in: query, schema: {type: integer, minimum: 1, maximum: 30, default: 14}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/ShiftUpdateList'}}}}
         '400': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
   /hospitals/{hospitalId}/sos:
@@ -289,6 +309,16 @@ paths:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/HospitalSnapshot'}}}}
         '403': {$ref: '#/components/responses/Error'}
         '404': {$ref: '#/components/responses/Error'}
+  /hospitals/{hospitalId}/catchment:
+    parameters: [{$ref: '#/components/parameters/hospitalId'}]
+    get:
+      operationId: getHospitalCatchment
+      summary: Registered household members within 10 km by vulnerability group and risk now; aggregates only, counts under 5 shown as "<5" (staff/admin of it, its district officer, its state authority)
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/HospitalCatchment'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
   /hospitals/{hospitalId}/ambulances:
     parameters: [{$ref: '#/components/parameters/hospitalId'}]
     get:
@@ -407,6 +437,27 @@ paths:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/DistrictTrend'}}}}
         '400': {$ref: '#/components/responses/Error'}
         '503': {$ref: '#/components/responses/Error'}
+  /saathi/chat:
+    post:
+      operationId: saathiChat
+      summary: 'Saathi chat turn (Phase 4). Red flags get "Call 112 / 108" and the nearest ICU hospital without the model. Replies mirror the user language.'
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/ChatInput'}}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/ChatReply'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /households/{householdId}/advice:
+    parameters: [{$ref: '#/components/parameters/householdId'}]
+    get:
+      operationId: getHouseholdAdvice
+      summary: Plain-language explanation of each member's risk reasons (R-05). Bedrock-written, template fallback.
+      parameters:
+        - {name: lang, in: query, schema: {$ref: '#/components/schemas/ChatLang'}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/HouseholdAdvice'}}}}
+        '403': {$ref: '#/components/responses/Error'}
 components:
   securitySchemes:
     bearer: {type: http, scheme: bearer, bearerFormat: JWT, description: 'Cognito id token on AWS, dev token locally. Claims: sub, role, scopeId, status.'}
@@ -467,6 +518,8 @@ components:
         districtId: {$ref: '#/components/schemas/DistrictId'}
         heating: {$ref: '#/components/schemas/Heating'}
         name: {type: string, maxLength: 60}
+        lat: {type: number, minimum: 6, maximum: 38, description: 'Optional home location, stored rounded to 2 decimals (~1 km); used only for hospital catchment counts'}
+        lon: {type: number, minimum: 68, maximum: 98}
     HouseholdPatch:
       type: object
       minProperties: 1
@@ -475,6 +528,8 @@ components:
         districtId: {$ref: '#/components/schemas/DistrictId'}
         heating: {$ref: '#/components/schemas/Heating'}
         name: {type: string, maxLength: 60}
+        lat: {type: number, minimum: 6, maximum: 38, description: 'Optional home location, stored rounded to 2 decimals (~1 km); used only for hospital catchment counts'}
+        lon: {type: number, minimum: 68, maximum: 98}
     Household:
       type: object
       required: [householdId, ownerUserId, districtId, heating, members]
@@ -485,6 +540,8 @@ components:
         districtId: {$ref: '#/components/schemas/DistrictId'}
         heating: {$ref: '#/components/schemas/Heating'}
         name: {type: string}
+        lat: {type: number, minimum: 6, maximum: 38, description: 'Optional home location, stored rounded to 2 decimals (~1 km); used only for hospital catchment counts'}
+        lon: {type: number, minimum: 68, maximum: 98}
         members: {type: array, maxItems: 8, items: {$ref: '#/components/schemas/Member'}}
     MemberInput:
       type: object
@@ -611,6 +668,25 @@ components:
         staffOnDuty: {$ref: '#/components/schemas/StaffOnDuty'}
         blood: {$ref: '#/components/schemas/Blood'}
         supplies: {$ref: '#/components/schemas/Supplies'}
+    ShiftUpdateList:
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [ts, shift, beds, icu, oxygen, isSynthetic]
+            additionalProperties: false
+            properties:
+              ts: {$ref: '#/components/schemas/Timestamp'}
+              shift: {$ref: '#/components/schemas/Shift'}
+              beds: {type: object, additionalProperties: {$ref: '#/components/schemas/BedCount'}}
+              icu: {$ref: '#/components/schemas/Icu'}
+              oxygen: {$ref: '#/components/schemas/Oxygen'}
+              supplies: {$ref: '#/components/schemas/Supplies'}
+              isSynthetic: {type: boolean, description: 'true for seeded demo history (D-42 Demo data)'}
     HospitalSnapshot:
       type: object
       required: [hospitalId, beds, icu, oxygen, lastShiftUpdate]
@@ -640,6 +716,18 @@ components:
         emergencyPhone: {type: string}
         distanceKm: {type: number, description: Only when lat/lon were given}
         isDemoData: {type: boolean}
+        status: {type: string, enum: [ok, filling, nearFull, stale], description: 'Only from getCareAccess. stale = no update this shift; else peak forecast ratio over 3 days: >=0.85 nearFull, >=0.70 filling'}
+        outlook:
+          type: array
+          maxItems: 7
+          description: 'Only from getCareAccess. Modelled daily peak forecast capacity ratio (all categories), today onward, up to 7 days'
+          items:
+            type: object
+            required: [date, ratio]
+            additionalProperties: false
+            properties:
+              date: {type: string, format: date}
+              ratio: {type: number, minimum: 0}
         capacity:
           type: [object, 'null']
           description: From HospitalSnapshot latest; null if never updated
@@ -648,8 +736,40 @@ components:
           properties:
             bedsFree: {type: integer, minimum: 0, description: Sum of free over bed categories}
             icuFree: {type: integer, minimum: 0}
+            paedsFree: {type: integer, minimum: 0, description: Free children's beds; absent when the hospital has no children's ward}
             oxygenStatus: {type: string, enum: [ok, low, critical]}
             lastShiftUpdate: {$ref: '#/components/schemas/Timestamp'}
+    CareAccess:
+      type: object
+      required: [hospitals, warnings]
+      additionalProperties: false
+      properties:
+        hospitals:
+          type: array
+          description: Nearest first
+          items: {$ref: '#/components/schemas/Hospital'}
+        warnings:
+          type: array
+          items:
+            type: object
+            required: [need, memberIds, hospitalId, hospitalName, reason, alternative]
+            additionalProperties: false
+            properties:
+              need: {type: string, enum: [icu, paeds, oxygen]}
+              memberIds: {type: array, items: {type: string}}
+              hospitalId: {$ref: '#/components/schemas/HospitalId'}
+              hospitalName: {type: string}
+              reason: {type: string, enum: [forecastFull, stale, oxygenLow]}
+              peakRatio: {type: number}
+              peakDate: {type: string, format: date}
+              alternative:
+                type: [object, 'null']
+                required: [hospitalId, name, distanceKm]
+                additionalProperties: false
+                properties:
+                  hospitalId: {$ref: '#/components/schemas/HospitalId'}
+                  name: {type: string}
+                  distanceKm: {type: number}
     HospitalList:
       type: object
       required: [hospitals]
@@ -998,6 +1118,40 @@ components:
         capacityRatio: {type: number, minimum: 0.85}
         drivers: {type: array, items: {type: string}}
         createdAt: {$ref: '#/components/schemas/Timestamp'}
+    SuppressedCount:
+      description: A count, or "<5" when below 5 so no household can be singled out
+      oneOf: [{type: integer, minimum: 5}, {type: string, enum: ['<5']}]
+    CatchmentCounts:
+      type: object
+      required: [members, highNow, dangerNow, dangerTonight]
+      additionalProperties: false
+      properties:
+        members: {$ref: '#/components/schemas/SuppressedCount'}
+        highNow: {$ref: '#/components/schemas/SuppressedCount'}
+        dangerNow: {$ref: '#/components/schemas/SuppressedCount'}
+        dangerTonight: {$ref: '#/components/schemas/SuppressedCount'}
+    HospitalCatchment:
+      type: object
+      required: [hospitalId, radiusKm, generatedAt, groups, total, surgeWeight, dataLabel]
+      additionalProperties: false
+      properties:
+        hospitalId: {$ref: '#/components/schemas/HospitalId'}
+        radiusKm: {type: number}
+        generatedAt: {$ref: '#/components/schemas/Timestamp'}
+        groups:
+          type: object
+          description: 'children is 0-17 (age bands cannot split at 12). A member can be in several groups. dangerTonight = danger in any hour of the next 12.'
+          required: [elderly, children, asthmaCopd, cardiacHypertension, pregnant]
+          additionalProperties: false
+          properties:
+            elderly: {$ref: '#/components/schemas/CatchmentCounts'}
+            children: {$ref: '#/components/schemas/CatchmentCounts'}
+            asthmaCopd: {$ref: '#/components/schemas/CatchmentCounts'}
+            cardiacHypertension: {$ref: '#/components/schemas/CatchmentCounts'}
+            pregnant: {$ref: '#/components/schemas/CatchmentCounts'}
+        total: {$ref: '#/components/schemas/CatchmentCounts'}
+        surgeWeight: {type: number, minimum: 0.8, maximum: 1.2, description: 'Estimated factor applied to this hospital share of the district surge forecast'}
+        dataLabel: {type: string, enum: [Estimated]}
     HospitalForecast:
       type: object
       required: [hospitalId, generatedAt, series, alerts]
@@ -1028,3 +1182,62 @@ components:
               peakRatio: {type: [number, 'null']}
               peakDate: {type: [string, 'null'], format: date}
               peakCategory: {oneOf: [{$ref: '#/components/schemas/SurgeCategory'}, {type: 'null'}]}
+    ChatLang: {type: string, enum: [en, hi, hinglish]}
+    ChatInput:
+      type: object
+      required: [text]
+      additionalProperties: false
+      properties:
+        text: {type: string, minLength: 1, maxLength: 500}
+        lang: {$ref: '#/components/schemas/ChatLang'}
+        voice: {type: boolean, description: If true and Polly is on, audioUrl carries the spoken reply}
+        history:
+          type: array
+          maxItems: 20
+          description: Earlier turns, oldest first; the last 10 are used
+          items:
+            type: object
+            required: [role, text]
+            properties:
+              role: {type: string, enum: [user, assistant]}
+              text: {type: string}
+        lat: {type: number}
+        lon: {type: number}
+    ChatReply:
+      type: object
+      required: [reply, lang, emergency, toolsUsed, hospitals, sosDraft, audioUrl]
+      additionalProperties: false
+      properties:
+        reply: {type: string}
+        lang: {$ref: '#/components/schemas/ChatLang'}
+        emergency: {type: boolean}
+        toolsUsed: {type: array, items: {type: string, enum: [get_my_risk, find_hospitals, start_sos]}}
+        hospitals: {type: array, items: {$ref: '#/components/schemas/Hospital'}}
+        sosDraft:
+          description: start_sos never sends; the user confirms this on the SOS screen, which calls POST /sos
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [memberId, nickname, type]
+              additionalProperties: false
+              properties: {memberId: {type: string}, nickname: {type: string}, type: {type: string}}
+        audioUrl: {type: [string, 'null'], description: 'data:audio/mpeg URL from Polly; null means use browser speech'}
+    HouseholdAdvice:
+      type: object
+      required: [householdId, lang, source, members]
+      additionalProperties: false
+      properties:
+        householdId: {type: string}
+        lang: {$ref: '#/components/schemas/ChatLang'}
+        source: {type: string, enum: [bedrock, templates]}
+        members:
+          type: array
+          items:
+            type: object
+            required: [memberId, nickname, level, advice]
+            additionalProperties: false
+            properties:
+              memberId: {type: string}
+              nickname: {type: string}
+              level: {$ref: '#/components/schemas/Level'}
+              advice: {type: array, items: {type: string}, maxItems: 3}

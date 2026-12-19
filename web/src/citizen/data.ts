@@ -6,7 +6,7 @@ export type Level = 'safe' | 'caution' | 'high' | 'danger'
 export type Heating = 'angithi' | 'gasGeyser' | 'electric' | 'none'
 export type MemberInput = { nickname: string; relation: string; ageBand: string; conditions: string[] }
 export type Member = MemberInput & { memberId: string; linkedUserId?: string | null }
-export type Household = { householdId: string; ownerUserId: string; districtId: string; heating: Heating; name?: string; members: Member[] }
+export type Household = { householdId: string; ownerUserId: string; districtId: string; heating: Heating; name?: string; lat?: number; lon?: number; members: Member[] }
 export type Hazards = Record<'air' | 'cold' | 'fog' | 'co' | 'infection', number>
 export type MemberRisk = {
   memberId: string; nickname: string
@@ -20,7 +20,7 @@ export type HouseholdRisk = { householdId: string; districtId: string; generated
 export type Hospital = {
   hospitalId: string; name: string; type: string; address?: string; lat: number; lon: number
   phone?: string; emergencyPhone: string; distanceKm?: number; isDemoData: boolean
-  capacity: { bedsFree: number; icuFree: number; oxygenStatus: 'ok' | 'low' | 'critical'; lastShiftUpdate: string } | null
+  capacity: { bedsFree: number; icuFree: number; paedsFree?: number; oxygenStatus: 'ok' | 'low' | 'critical'; lastShiftUpdate: string } | null
 }
 export type Sos = {
   sosId: string; memberId: string; type: string; status: 'sent' | 'routed' | 'acknowledged' | 'escalated' | 'closed'
@@ -94,3 +94,20 @@ export function getPosition(): Promise<{ lat: number; lon: number } | null> {
 }
 
 export const hhmm = (ts: string) => new Date(ts).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })
+
+/** "2 h ago" in the current language. */
+export function ago(ts: string, lang: string) {
+  const min = Math.round((Date.now() - new Date(ts).getTime()) / 60000)
+  const f = new Intl.RelativeTimeFormat(lang === 'hi' ? 'hi-IN' : 'en-IN', { numeric: 'auto', style: 'short' })
+  return min < 60 ? f.format(-min, 'minute') : min < 2880 ? f.format(-Math.round(min / 60), 'hour') : f.format(-Math.round(min / 1440), 'day')
+}
+
+/** Mirror of aarohan_core.care_access.needs: which kind of care each member may need. */
+export function memberNeeds(m: Member): ('icu' | 'oxygen' | 'paeds')[] {
+  const c = new Set(m.conditions)
+  return [
+    ...(c.has('cardiac') || c.has('copd') ? ['icu' as const] : []),
+    ...(c.has('asthma') || c.has('copd') ? ['oxygen' as const] : []),
+    ...(['0-4', '5-17'].includes(m.ageBand) ? ['paeds' as const] : []),
+  ]
+}

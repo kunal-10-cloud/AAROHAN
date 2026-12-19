@@ -1,0 +1,173 @@
+{
+  "hospitals": [
+    {
+      "hospitalId": "UP-KNP-H01",
+      "districtId": "UP-KNP",
+      "name": "Lala Lajpat Rai Hospital (Hallet)",
+      "type": "government",
+      "address": "Swaroop Nagar, Kanpur",
+      "lat": 26.4845,
+      "lon": 80.3087,
+      "phone": "0512-2535483",
+      "emergencyPhone": "108",
+      "distanceKm": 2.1,
+      "isDemoData": true,
+      "capacity": {
+        "bedsFree": 47,
+        "icuFree": 4,
+        "oxygenStatus": "ok",
+        "lastShiftUpdate": "2026-12-19T14:05:00+05:30",
+        "paedsFree": 6
+      },
+      "status": "nearFull",
+      "outlook": [
+        {
+          "date": "2026-12-20",
+          "ratio": 0.82
+        },
+        {
+          "date": "2026-12-21",
+          "ratio": 0.86
+        },
+        {
+          "date": "2026-12-22",
+          "ratio": 0.91
+        },
+        {
+          "date": "2026-12-23",
+          "ratio": 0.88
+        },
+        {
+          "date": "2026-12-24",
+          "ratio": 0.8
+        },
+        {
+          "date": "2026-12-25",
+          "ratio": 0.76
+        },
+        {
+          "date": "2026-12-26",
+          "ratio": 0.72
+        }
+      ]
+    },
+    {
+      "hospitalId": "UP-KNP-H02",
+      "districtId": "UP-KNP",
+      "name": "Ursula Horsman Memorial Hospital",
+      "type": "government",
+      "address": "Civil Lines, Kanpur",
+      "lat": 26.4705,
+      "lon": 80.3505,
+      "phone": "0512-2302250",
+      "emergencyPhone": "108",
+      "distanceKm": 3.4,
+      "isDemoData": true,
+      "capacity": {
+        "bedsFree": 12,
+        "icuFree": 0,
+        "oxygenStatus": "low",
+        "lastShiftUpdate": "2026-12-19T06:20:00+05:30"
+      },
+      "status": "stale",
+      "outlook": [
+        {
+          "date": "2026-12-20",
+          "ratio": 0.55
+        },
+        {
+          "date": "2026-12-21",
+          "ratio": 0.6
+        },
+        {
+          "date": "2026-12-22",
+          "ratio": 0.66
+        },
+        {
+          "date": "2026-12-23",
+          "ratio": 0.71
+        },
+        {
+          "date": "2026-12-24",
+          "ratio": 0.68
+        },
+        {
+          "date": "2026-12-25",
+          "ratio": 0.62
+        },
+        {
+          "date": "2026-12-26",
+          "ratio": 0.58
+        }
+      ]
+    },
+    {
+      "hospitalId": "UP-KNP-H03",
+      "districtId": "UP-KNP",
+      "name": "Kanshiram Combined Hospital",
+      "type": "government",
+      "address": "Rama Devi, Kanpur",
+      "lat": 26.4129,
+      "lon": 80.3644,
+      "phone": "0512-2400140",
+      "emergencyPhone": "108",
+      "distanceKm": 6.8,
+      "isDemoData": true,
+      "capacity": {
+        "bedsFree": 20,
+        "icuFree": 2,
+        "oxygenStatus": "ok",
+        "lastShiftUpdate": "2026-12-19T13:40:00+05:30"
+      },
+      "status": "ok",
+      "outlook": [
+        {
+          "date": "2026-12-20",
+          "ratio": 0.4
+        },
+        {
+          "date": "2026-12-21",
+          "ratio": 0.42
+        },
+        {
+          "date": "2026-12-22",
+          "ratio": 0.45
+        },
+        {
+          "date": "2026-12-23",
+          "ratio": 0.5
+        },
+        {
+          "date": "2026-12-24",
+          "ratio": 0.47
+        },
+        {
+          "date": "2026-12-25",
+          "ratio": 0.44
+        },
+        {
+          "date": "2026-12-26",
+          "ratio": 0.41
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "need": "icu",
+      "memberIds": [
+        "m_01"
+      ],
+      "hospitalId": "UP-KNP-H01",
+      "hospitalName": "Lala Lajpat Rai Hospital (Hallet)",
+      "reason": "forecastFull",
+      "peakRatio": 0.91,
+      "peakDate": "2026-12-21",
+      "alternative": {
+        "hospitalId": "UP-KNP-H03",
+        "name": "Kanshiram Combined Hospital",
+        "distanceKm": 6.8
+      }
+    }
+  ]
+}

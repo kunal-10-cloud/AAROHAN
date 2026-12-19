@@ -39,5 +39,31 @@
   "openNote": "Kholein",
   "markRead": "Padha hua karein",
   "approvals": "Manzooriyan",
-  "signUpLink": "Naye hain? Sign up karein"
+  "signUpLink": "Naye hain? Sign up karein",
+  "timeMachine": "Time Machine",
+  "account": "Account menu",
+  "footer": {
+    "sources": "Data: Open-Meteo (modelled hawa aur mausam), OpenStreetMap (hospitals). Is demo mein hospital capacity sample data hai.",
+    "privacy": "Privacy",
+    "data": "Data ke baare mein"
+  },
+  "login": {
+    "title": "Sign in karein ya account banayein",
+    "sub": "Family ki sardi warnings ke liye ek account.",
+    "google": "Google se continue karein",
+    "email": "Email se continue karein",
+    "awsNote": "Google aur email sign-in AWS par aa raha hai. Is local demo mein neeche ke buttons use karein.",
+    "newFamily": "Nayi family ki tarah try karein",
+    "staffSignup": "Hospital ya district staff? Access request karein",
+    "demoTitle": "Demo accounts",
+    "demoSub": "Sample data ke saath one-click sign-in. Sirf testing ke liye.",
+    "demo": {
+      "sunita": "Sunita, Kanpur ki family",
+      "arjun": "Arjun, Delhi ki family",
+      "staff": "Kanpur hospital staff",
+      "hadmin": "Kanpur hospital admin",
+      "district": "Kanpur district officer",
+      "super": "Super admin"
+    }
+  }
 }

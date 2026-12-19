@@ -1,5 +1,10 @@
 {
-  "nav": { "home": "Home", "help": "Find help", "household": "Family" },
+  "nav": {
+    "home": "Home",
+    "help": "Find help",
+    "household": "Family",
+    "saathi": "Saathi"
+  },
   "loading": "Loading…",
   "error": "Something went wrong. Please try again.",
   "retry": "Try again",
@@ -26,26 +31,75 @@
     "members": "Members",
     "addMember": "Add a member",
     "saved": "Saved",
-    "max": "A family can have up to 8 members."
+    "max": "A family can have up to 8 members.",
+    "useLocation": "Use my location (optional)",
+    "locationSet": "Location saved (about 1 km)",
+    "locationHelp": "Helps nearby hospitals prepare. Rounded to about 1 km; never shown to anyone.",
+    "districtHelp": "We use your district's air, cold and fog forecast.",
+    "heatingHelp": "Angithi and gas heaters can build up carbon monoxide in closed rooms, so we warn you on cold nights."
   },
-  "heating": { "angithi": "Angithi / coal", "gasGeyser": "Gas geyser", "electric": "Electric heater", "none": "None" },
+  "heating": {
+    "angithi": "Angithi / coal",
+    "gasGeyser": "Gas geyser",
+    "electric": "Electric heater",
+    "none": "None"
+  },
   "member": {
     "nickname": "Nickname",
     "nicknameHint": "Like \"Papa\" or \"Riya\" (1–30 characters)",
     "relation": "Relation",
     "ageBand": "Age",
     "conditions": "Health conditions",
-    "none": "None"
+    "none": "None",
+    "ageHelp": "Small children and people over 60 feel cold and smoke sooner, so their warnings come earlier.",
+    "conditionsHelp": "Optional. Asthma, heart or other long-term illness raises risk. Tick any that apply; you can change this later."
   },
-  "relation": { "self": "Self", "parent": "Parent", "spouse": "Spouse", "child": "Child", "grandparent": "Grandparent", "other": "Other" },
-  "condition": { "asthma": "Asthma", "copd": "COPD", "cardiac": "Heart condition", "hypertension": "High BP", "diabetes": "Diabetes", "pregnant": "Pregnant" },
-  "age": { "0-4": "0–4 years", "5-17": "5–17 years", "18-59": "18–59 years", "60-74": "60–74 years", "75+": "75+ years" },
-  "level": { "safe": "Safe", "caution": "Caution", "high": "High risk", "danger": "Danger" },
-  "hazard": { "air": "Polluted air", "cold": "Cold", "fog": "Fog", "co": "Smoke / CO from heating", "infection": "Infection" },
+  "relation": {
+    "self": "Self",
+    "parent": "Parent",
+    "spouse": "Spouse",
+    "child": "Child",
+    "grandparent": "Grandparent",
+    "other": "Other"
+  },
+  "condition": {
+    "asthma": "Asthma",
+    "copd": "COPD",
+    "cardiac": "Heart condition",
+    "hypertension": "High BP",
+    "diabetes": "Diabetes",
+    "pregnant": "Pregnant"
+  },
+  "age": {
+    "0-4": "0–4 years",
+    "5-17": "5–17 years",
+    "18-59": "18–59 years",
+    "60-74": "60–74 years",
+    "75+": "75+ years"
+  },
+  "level": {
+    "safe": "Safe",
+    "caution": "Caution",
+    "high": "High risk",
+    "danger": "Danger"
+  },
+  "hazard": {
+    "air": "Polluted air",
+    "cold": "Cold",
+    "fog": "Fog",
+    "co": "Smoke / CO from heating",
+    "infection": "Infection"
+  },
   "reason": {
     "hazardGeneric": "{{hazard}} is a risk today",
     "traitGeneric": "{{trait}} raises the risk from {{hazard}}",
-    "hazard": { "cold": "It is very cold today", "air": "The air is badly polluted", "fog": "Dense fog is expected", "co": "Heating in a closed room can build up deadly smoke (CO)", "infection": "Winter infections are spreading" }
+    "hazard": {
+      "cold": "It is very cold today",
+      "air": "The air is badly polluted",
+      "fog": "Dense fog is expected",
+      "co": "Heating in a closed room can build up deadly smoke (CO)",
+      "infection": "Winter infections are spreading"
+    }
   },
   "home": {
     "title": "Today's risk",
@@ -77,7 +131,11 @@
     "beds": "Free beds",
     "icu": "ICU free",
     "oxygen": "Oxygen",
-    "oxygenStatus": { "ok": "OK", "low": "Low", "critical": "Critical" },
+    "oxygenStatus": {
+      "ok": "OK",
+      "low": "Low",
+      "critical": "Critical"
+    },
     "demo": "Demo data",
     "demoHint": "Capacity numbers are sample data, not live.",
     "noCapacity": "No bed update yet",
@@ -94,17 +152,32 @@
     "alertTitle": "Alert nearest hospital",
     "who": "Who needs help?",
     "type": "What is wrong?",
-    "types": { "chestPain": "Chest pain / breathing", "unconscious": "Unconscious / fall", "childUnwell": "Child very unwell", "cold": "Cold exposure", "co": "Suspected smoke / CO", "other": "Other" },
+    "types": {
+      "chestPain": "Chest pain / breathing",
+      "unconscious": "Unconscious / fall",
+      "childUnwell": "Child very unwell",
+      "cold": "Cold exposure",
+      "co": "Suspected smoke / CO",
+      "other": "Other"
+    },
     "send": "Send alert",
     "confirm": "Send an emergency alert for {{name}} to the nearest hospital?",
     "confirmYes": "Yes, send now",
     "sending": "Sending…",
     "locationNote": "Your location is shared to about 1 km.",
     "statusTitle": "Alert status",
-    "status": { "sent": "Sent, finding nearest hospital…", "routed": "Sent to {{hospital}}, waiting for them to respond", "acknowledged": "Acknowledged by {{hospital}}", "escalated": "No reply yet, sent on to {{hospital}}", "closed": "Closed" },
+    "status": {
+      "sent": "Sent, finding nearest hospital…",
+      "routed": "Sent to {{hospital}}, waiting for them to respond",
+      "acknowledged": "Acknowledged by {{hospital}}",
+      "escalated": "No reply yet, sent on to {{hospital}}",
+      "closed": "Closed"
+    },
     "note": "Message from hospital",
     "checking": "Checking every 5 seconds",
-    "history": "Timeline"
+    "history": "Timeline",
+    "fromHospital": "You came from {{name}}.",
+    "callHospital": "Call {{name}}"
   },
   "triage": {
     "entry": "Child unwell? Check symptoms",
@@ -174,5 +247,195 @@
       "feverRash": "Fever with a rash",
       "borderlineOxygen": "Oxygen level below 95%"
     }
+  },
+  "saathi": {
+    "title": "Sardi Saathi",
+    "intro": "Ask about today's risk, hospitals or what to do. Type or speak in Hindi or English.",
+    "chips": [
+      "Is it safe outside today?",
+      "Nearest hospital",
+      "Tonight's angithi risk"
+    ],
+    "placeholder": "Type your question",
+    "send": "Send",
+    "sending": "Saathi is thinking…",
+    "micStart": "Speak",
+    "micStop": "Stop listening",
+    "listening": "Listening… you can edit the text before sending.",
+    "noMic": "Voice input is not supported in this browser.",
+    "speak": "Read replies aloud",
+    "you": "You",
+    "bot": "Saathi",
+    "emergencyTitle": "Emergency",
+    "alertHospital": "Alert hospital",
+    "icu": "ICU free {{n}}",
+    "notAdvice": "Saathi gives general guidance, not a diagnosis."
+  },
+  "care": {
+    "title": "Hospital warning",
+    "need": {
+      "icu": "ICU care for {{members}}:",
+      "paeds": "Child care for {{members}}:",
+      "oxygen": "Oxygen care for {{members}}:"
+    },
+    "reason": {
+      "forecastFull": "{{hospital}} may be {{pct}}% full by {{date}} (modelled forecast).",
+      "stale": "{{hospital}} has not updated its beds this shift.",
+      "oxygenLow": "{{hospital}} is low on oxygen now."
+    },
+    "alt": "Next best: {{name}} ({{km}} km).",
+    "noAlt": "No other suitable hospital nearby; call 108 in an emergency.",
+    "seeMap": "See hospitals on the map",
+    "status": {
+      "ok": "OK",
+      "filling": "Filling",
+      "nearFull": "Near full",
+      "stale": "Not updated"
+    },
+    "mapLabel": "Map of nearby hospitals. {{summary}}"
+  },
+  "find": {
+    "title": "Find a hospital",
+    "byHome": "Showing hospitals near your home",
+    "inDistrict": "Hospitals in {{name}}",
+    "search": "Area or district",
+    "searchHint": "Type a district (e.g. Kanpur) or hospital name",
+    "filters": "Filters",
+    "filter": {
+      "icu": "ICU free",
+      "kids": "Children's care",
+      "oxygen": "Oxygen OK",
+      "emergency": "Emergency",
+      "fresh": "SOS-ready (updated)"
+    },
+    "sortBy": "Sort",
+    "sort": {
+      "nearest": "Nearest",
+      "beds": "Most free beds",
+      "status": "Best status"
+    },
+    "count_one": "{{count}} hospital",
+    "count_other": "{{count}} hospitals",
+    "showMap": "Show map",
+    "showList": "Show list",
+    "you": "You are here",
+    "legendBeds": "Number on pin = free beds",
+    "error": "Could not load hospitals. Check your connection.",
+    "retry": "Try again",
+    "loading": "Loading hospitals",
+    "empty": "No hospital matches these filters",
+    "emptyHint": "Remove a filter or search another district. In an emergency call 108.",
+    "clear": "Clear filters",
+    "more": "Show {{count}} more",
+    "updated": "Updated {{ago}}",
+    "outlook": "7-day",
+    "outlookLabel": "7-day modelled outlook, busiest {{pct}}% full on {{date}}",
+    "peak": "peak {{pct}}%",
+    "view": "View",
+    "type": {
+      "government": "Government",
+      "private": "Private",
+      "district_hospital": "District hospital",
+      "medical_college": "Medical college",
+      "chc": "Community health centre",
+      "phc": "Primary health centre"
+    },
+    "back": "All hospitals",
+    "notFound": "This hospital is not in your area list.",
+    "capacityNow": "Free right now",
+    "kidsBeds": "Children's beds",
+    "statusHelp": {
+      "ok": "Has room for the next 3 days (modelled).",
+      "filling": "Getting busy over the next 3 days.",
+      "nearFull": "May be nearly full in the next 3 days. Call before going.",
+      "stale": "Has not updated its beds this shift. Call to check."
+    },
+    "outlookTitle": "Next 7 days: how full",
+    "modelled": "Modelled / Estimated",
+    "outlookHelp": "Share of beds expected to be in use. Red bars (85%+) mean it may be full. This is an estimate, not a booking.",
+    "noOutlook": "No forecast for this hospital yet.",
+    "fitTitle": "Does it suit your family?",
+    "need": {
+      "icu": "Needs ICU",
+      "oxygen": "Needs oxygen",
+      "paeds": "Needs children's care",
+      "general": "General bed"
+    },
+    "fitYes": "Suits now",
+    "fitNo": "May not suit",
+    "fitUnknown": "Unknown",
+    "sosTitle": "Emergency at this hospital?",
+    "sosHelp": "SOS alerts the nearest hospital that can take you. You will confirm before anything is sent.",
+    "sosCta": "Start SOS"
+  },
+  "rise": {
+    "kicker": "Rising around you",
+    "title": {
+      "air": "Air quality worsening",
+      "cold": "Cold getting worse",
+      "fog": "Thick fog coming"
+    },
+    "change": {
+      "air": "AQI {{from}} today → {{to}} on {{day}}",
+      "cold": "Night low {{from}} today → {{to}} on {{day}}",
+      "fog": "Visibility {{from}} today → {{to}} on {{day}}"
+    },
+    "illness": {
+      "air": "Breathing problems and asthma attacks likely to rise.",
+      "cold": "Heart attacks, BP spikes and chills likely to rise.",
+      "fog": "Road accidents and breathing trouble likely to rise."
+    },
+    "who": "Most at risk: {{names}}.",
+    "do": "What to do",
+    "actions": {
+      "air": [
+        "Keep windows shut in the morning and evening.",
+        "Keep inhalers and medicines close.",
+        "Wear a mask (N95) outdoors."
+      ],
+      "cold": [
+        "Keep elderly and babies warm at night.",
+        "Never sleep with an angithi burning in a closed room.",
+        "Take BP medicines on time."
+      ],
+      "fog": [
+        "Avoid travel early morning.",
+        "Keep inhalers close.",
+        "Use lights and drive slowly if you must go."
+      ]
+    },
+    "hospitals": "See hospitals",
+    "ask": "Ask Saathi",
+    "source": "From modelled weather and air-quality data for your district.",
+    "calmTitle": "Nothing rising sharply",
+    "calm": "Air and cold look steady for the next 3 days. AQI today: {{aqi}}."
+  },
+  "tm": {
+    "kicker": "Time Machine",
+    "title": "See how this winter played out before",
+    "body": "Replay past weeks: how pollution and cold filled hospitals, and how early warnings help.",
+    "cta": "Open Time Machine"
+  },
+  "wizard": {
+    "progress": "Step {{n}} of {{total}}",
+    "s1Title": "What Aarohan will do for you",
+    "s1": [
+      "Check air, cold and fog for the next 72 hours, every hour",
+      "Give each family member a simple risk card with what to do",
+      "Show nearby hospitals and whether they have beds and oxygen"
+    ],
+    "s1Privacy": "We do not ask for full names or phone numbers. Your location is optional and rounded to about 1 km.",
+    "start": "Let's start",
+    "s2Title": "Your home",
+    "s2Intro": "This tells us which forecast to use.",
+    "next": "Continue",
+    "s3Title": "Who lives with you?",
+    "s3Intro": "Add each person. A nickname is enough.",
+    "added": "Added so far",
+    "s3Next": "I've added everyone",
+    "s4Title": "You're all set",
+    "s4Intro": "Here is your family's first risk card. We will update it every hour.",
+    "goHome": "Go to my family's home page",
+    "back": "Back"
   }
 }

@@ -1,9 +1,13 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
+import { api } from '../shared/api'
 import { LEVEL_STYLE, btnGhost, focus, hhmm, useRisk, type Hazards, type Household, type Level } from './data'
 import { reasonText } from './i18n'
 import { Status } from './forms'
+import CareBanner from './CareAccess'
+import { RisingCard, TimeMachineTeaser } from './Insights'
 
 export function LevelBadge({ level }: { level: Level }) {
   const { t } = useTranslation('citizen')
@@ -15,8 +19,13 @@ export function LevelBadge({ level }: { level: Level }) {
 }
 
 export default function Home({ household }: { household: Household }) {
-  const { t } = useTranslation('citizen')
+  const { t, i18n } = useTranslation('citizen')
   const risk = useRisk(household.householdId)
+  // R-05 plain-language advice; the card still works without it.
+  const advice = useQuery({
+    queryKey: ['advice', household.householdId, i18n.language],
+    queryFn: () => api<{ members: { memberId: string; advice: string[] }[] }>(`/households/${household.householdId}/advice?lang=${i18n.language}`),
+  })
   if (!risk.data) return <Status q={risk} />
   const ms = risk.data.members
   const atRisk = ms.filter((m) => m.now.level === 'high' || m.now.level === 'danger').length
@@ -30,6 +39,8 @@ export default function Home({ household }: { household: Household }) {
         </div>
         <button className={btnGhost} onClick={() => risk.refetch()} disabled={risk.isFetching}>{t('home.refresh')}</button>
       </div>
+      <CareBanner household={household} />
+      <RisingCard household={household} />
       <Link to="triage" className={`${btnGhost} w-full`}>{t('triage.entry')}</Link>
       {ms.length === 0 && <p>{t('home.noMembers')}</p>}
       {ms.map((m) => (
@@ -39,6 +50,7 @@ export default function Home({ household }: { household: Household }) {
             <LevelBadge level={m.now.level} />
           </div>
           <p className="mt-1 text-sm text-stone-700">{t('home.score', { score: m.now.score })} · {t('home.top', { hazard: t(`hazard.${m.now.top}`) })}</p>
+          {advice.data?.members.find((a) => a.memberId === m.memberId)?.advice.map((a) => <p key={a} className="mt-2 text-stone-800">{a}</p>)}
           {m.actions.length > 0 && (
             <>
               <h3 className="mt-3 font-semibold">{t('home.actions')}</h3>
@@ -59,6 +71,7 @@ export default function Home({ household }: { household: Household }) {
           )}
         </article>
       ))}
+      <TimeMachineTeaser />
     </section>
   )
 }

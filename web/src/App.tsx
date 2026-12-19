@@ -9,6 +9,7 @@ import AdminApp, { Approvals, Signup } from './admin'
 import NotificationsPage from './shared/Notifications'
 import DistrictApp from './district'
 import TimeMachine from './timemachine'
+import Landing from './landing'
 
 const AREAS: Area[] = ['citizen', 'hospital', 'district', 'authority', 'admin']
 
@@ -36,7 +37,7 @@ function SignedIn({ children }: { children: React.ReactNode }) {
 
 function Home() {
   const s = getSession()
-  return <Navigate to={s ? `/${AREA_OF[s.role]}` : '/login'} replace />
+  return <Navigate to={s ? `/${AREA_OF[s.role]}` : '/'} replace />
 }
 
 export default function App() {
@@ -44,6 +45,8 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<Layout />}>
+          <Route path="/" element={getSession() ? <Home /> : <Landing />} />
+          <Route path="/about" element={<Landing />} />
           <Route path="/login" element={<Login />} />
           {AREAS.map((a) => <Route key={a} path={`/${a}/*`} element={<AreaPage area={a} />} />)}
           <Route path="/signup" element={<Signup />} />

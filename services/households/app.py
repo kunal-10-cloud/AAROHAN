@@ -1,9 +1,15 @@
-"""Households: POST /households, GET /households/me, PATCH /households/{id}, member add/edit/delete (owner only)."""
+"""Households: POST /households, GET /households/me, PATCH /households/{id}, member add/edit/delete,
+GET /households/{id}/care-access (owner only)."""
+import json
 import uuid
+from datetime import datetime
+from pathlib import Path
 
-from aarohan_core.adapters.dynamo import delete, get, put, query, table
+from aarohan_core.adapters.dynamo import delete, get, plain, put, query, scan, table
 from aarohan_core.auth import Unauthorized, identity
 from aarohan_core.authz import is_allowed
+from aarohan_core.care_access import care_access
+from aarohan_core.hospitals import nearest
 from aarohan_core.households import (
     MAX_MEMBERS,
     check_household,
@@ -12,10 +18,26 @@ from aarohan_core.households import (
     member_view,
 )
 from aarohan_core.http import body, resp
+from aarohan_core.ingest import IST
+
+HQ = {d["districtId"]: (d["lat"], d["lon"])
+      for d in json.loads((Path(__file__).parent / "districts.json").read_text())["districts"]}
 
 
 def _household(hid: str) -> dict | None:
-    return household_view(query("Households", "householdId", hid))
+    return household_view(plain(query("Households", "householdId", hid)))  # plain: lat/lon come back as Decimal
+
+
+def _care_access(hh: dict, q: dict) -> dict:
+    lat, lon = (float(q["lat"]), float(q["lon"])) if q.get("lat") and q.get("lon") else HQ[hh["districtId"]]
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        raise ValueError("lat/lon out of range")
+    snaps = {s["hospitalId"]: s for s in plain(scan("HospitalSnapshot"))}
+    ranked = nearest(plain(scan("Hospitals")), snaps, lat, lon, limit=20)
+    now = datetime.now(IST)
+    forecasts = {h["hospitalId"]: plain(query("SurgeForecast", "scope", f"hospital#{h['hospitalId']}"))
+                 for h in ranked}
+    return care_access(hh["members"], ranked, snaps, forecasts, now)
 
 
 def handler(event, context):
@@ -52,6 +74,10 @@ def handler(event, context):
         hh = _household(hid)
         if hh is None:
             return resp(404, {"error": "household not found"})
+        if route == "GET /households/{householdId}/care-access":
+            if not is_allowed(user, "readHousehold", "Household", hid, {"ownerId": hh["ownerUserId"]}):
+                return resp(403, {"error": "forbidden"})
+            return resp(200, _care_access(hh, event.get("queryStringParameters") or {}))
         if not is_allowed(user, "writeHousehold", "Household", hid, {"ownerId": hh["ownerUserId"]}):
             return resp(403, {"error": "forbidden"})
 

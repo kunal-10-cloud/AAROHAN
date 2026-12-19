@@ -126,7 +126,13 @@ Resources:
             - Effect: Allow
               Action: [dynamodb:GetItem, dynamodb:UpdateItem]
               Resource: !GetAtt UsersTable.Arn
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalSnapshotTable }
+        - DynamoDBReadPolicy: { TableName: !Ref SurgeForecastTable }
       Events:
+        GetCareAccess:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/households/{householdId}/care-access", Method: GET }
         CreateHousehold:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Path: /households, Method: POST }
@@ -533,6 +539,7 @@ Resources:
         - DynamoDBReadPolicy: { TableName: !Ref ReadingsTable }
         - DynamoDBReadPolicy: { TableName: !Ref HospitalsTable }
         - DynamoDBReadPolicy: { TableName: !Ref HospitalSnapshotTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HouseholdsTable }
         - DynamoDBCrudPolicy: { TableName: !Ref SurgeForecastTable }
         - Statement:
             - Effect: Allow
@@ -548,6 +555,9 @@ Resources:
         DistrictForecast:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Path: "/forecast/districts/{districtId}", Method: GET }
+        HospitalCatchment:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/hospitals/{hospitalId}/catchment", Method: GET }
 
   SurgeForecastTable:  # scope: district#<id> | hospital#<id> | alert#<hospitalId>; sk: date#<YYYY-MM-DD>#<category>[#<createdAt>]
     Type: AWS::DynamoDB::Table
@@ -571,6 +581,7 @@ Resources:
       Policies:
         - DynamoDBReadPolicy: { TableName: !Ref HospitalsTable }
         - DynamoDBReadPolicy: { TableName: !Ref HospitalSnapshotTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalUpdatesTable }
         - DynamoDBCrudPolicy: { TableName: !Ref AmbulancesTable }
         - DynamoDBCrudPolicy: { TableName: !Ref TransfersTable }
         - Statement:
@@ -578,6 +589,9 @@ Resources:
               Action: [dynamodb:PutItem]
               Resource: !GetAtt HospitalSnapshotTable.Arn
       Events:
+        ListShiftUpdates:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/hospitals/{hospitalId}/updates", Method: GET }
         Snapshot:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Path: "/hospitals/{hospitalId}/snapshot", Method: GET }
@@ -641,6 +655,36 @@ Resources:
             - { AttributeName: fromHospitalId, KeyType: HASH }
             - { AttributeName: requestedAt, KeyType: RANGE }
           Projection: { ProjectionType: ALL }
+
+  SaathiFunction:  # Phase 4 Saathi chat + R-05 advice. shortcut: untested on AWS, verify after first deploy
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/saathi/
+      Handler: app.handler
+      Layers: [!Ref CoreLayer]
+      Timeout: 29  # API Gateway HTTP API caps at 30 s
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref ReadingsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HouseholdsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref UsersTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalSnapshotTable }
+        - Statement:
+            - Effect: Allow
+              Action: [bedrock:InvokeModel]  # Converse is authorised as InvokeModel
+              Resource:
+                - !Sub "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-4-5*"
+                - !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/us.anthropic.claude-haiku-4-5*"
+            - Effect: Allow
+              Action: [polly:SynthesizeSpeech]
+              Resource: "*"  # Polly has no resource-level permissions
+      Events:
+        SaathiChat:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /saathi/chat, Method: POST }
+        HouseholdAdvice:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/households/{householdId}/advice", Method: GET }
 
 Outputs:
   ApiUrl:

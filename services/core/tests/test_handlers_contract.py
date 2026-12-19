@@ -59,3 +59,20 @@ def test_create_sos_matches_contract(monkeypatch):
     check("createSos", r)
     assert saved[0]["routedHospitalId"] == "UP-KNP-H01" and saved[0]["createdBy"] == "u1"
     assert app.handler(event("POST /sos", "hospital_staff", "s1", body), None)["statusCode"] == 403
+
+
+def test_care_access_matches_contract(monkeypatch):
+    app = load("households")
+    items = [{"householdId": "h1", "sk": "meta", "ownerUserId": "u1", "districtId": "UP-KNP", "heating": "none"},
+             {"householdId": "h1", "sk": "member#m1", "nickname": "Papa", "relation": "father", "ageBand": "60-74",
+              "conditions": ["copd"]}]
+    o2_low = SNAP | {"oxygen": SNAP["oxygen"] | {"status": "low"}}
+    monkeypatch.setattr(app, "query", lambda name, pk_name, pk: items if name == "Households" else [])
+    monkeypatch.setattr(app, "scan", lambda name: [HOSPITAL] if name == "Hospitals" else [o2_low])
+    route = "GET /households/{householdId}/care-access"
+    ev = event(route, "citizen", "u1") | {"pathParameters": {"householdId": "h1"}}
+    r = app.handler(ev, None)
+    assert r["statusCode"] == 200
+    check("getCareAccess", r)
+    assert json.loads(r["body"])["warnings"][0]["need"] in ("icu", "oxygen")
+    assert app.handler(event(route, "citizen", "u2") | {"pathParameters": {"householdId": "h1"}}, None)["statusCode"] == 403

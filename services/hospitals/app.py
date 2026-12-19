@@ -1,6 +1,6 @@
 """Hospitals: list, shift update, latest snapshot, ambulances, and patient transfers (Phase 11)."""
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from aarohan_core.adapters.dynamo import (
     get,
@@ -38,6 +38,12 @@ def snapshots() -> dict[str, dict]:
 
 def snapshot_view(s: dict) -> dict:
     return {k: s[k] for k in SNAPSHOT_FIELDS if k in s}
+
+
+def update_view(x: dict) -> dict:
+    v = x["values"]
+    out = {"ts": x["ts"].split("#")[1], "shift": x["shift"], "isSynthetic": bool(x.get("isSynthetic"))}
+    return out | {k: v[k] for k in ("beds", "icu", "oxygen", "supplies") if k in v}
 
 
 def transfer_view(t: dict) -> dict:
@@ -137,6 +143,16 @@ def handler(event, context):
                 return resp(403, {"error": "forbidden"})
             snap = get("HospitalSnapshot", {"hospitalId": hid})
             return resp(200, snapshot_view(snap)) if snap else resp(404, {"error": "no shift update yet"})
+
+        if r == "GET /hospitals/{hospitalId}/updates":
+            if not allowed(user, "readCapacity", hid):
+                return resp(403, {"error": "forbidden"})
+            days = int(q.get("days") or 14)
+            if not 1 <= days <= 30:
+                return resp(400, {"error": "days must be 1-30"})
+            since = (datetime.fromisoformat(now_iso()) - timedelta(days=days)).isoformat()
+            rows = query("HospitalUpdates", "hospitalId", hid, ("ts#" + since, "ts#~"))
+            return resp(200, {"items": [update_view(x) for x in plain(rows)]})
 
         if r == "GET /hospitals/{hospitalId}/ambulances":
             if not allowed(user, "readCapacity", hid):

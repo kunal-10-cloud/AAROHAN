@@ -1,0 +1,179 @@
+{
+ "hospitals": [
+  {
+   "districtId": "DL-NDL",
+   "name": "Government District Hospital, Gautam Buddha Nagar",
+   "lat": 28.5770068,
+   "lon": 77.3394731,
+   "osmId": "node/7020925951"
+  },
+  {
+   "districtId": "DL-NDL",
+   "name": "Kailash Hospital & Heart Institute",
+   "lat": 28.577404,
+   "lon": 77.3314139,
+   "osmId": "node/915724540"
+  },
+  {
+   "districtId": "DL-NDL",
+   "name": "Delhi Heart and Lung Institute Super Speciality Hospital",
+   "lat": 28.6416777,
+   "lon": 77.2052683,
+   "osmId": "node/928491343"
+  },
+  {
+   "districtId": "UP-LKO",
+   "name": "Dr.Shyama Prasad Mukherjee (Civil) Hospital",
+   "lat": 26.8446682,
+   "lon": 80.9489809,
+   "osmId": "node/7018564216"
+  },
+  {
+   "districtId": "UP-LKO",
+   "name": "Raj Scanning Ltd and Lucknow Cancer Institute",
+   "lat": 26.8468326,
+   "lon": 80.9612767,
+   "osmId": "node/7025215055"
+  },
+  {
+   "districtId": "UP-LKO",
+   "name": "Eras Lucknow Medical College And Hospital - Lucknow",
+   "lat": 26.8784473,
+   "lon": 80.8726466,
+   "osmId": "node/7037813506"
+  },
+  {
+   "districtId": "BR-PAT",
+   "name": "A.B. Eye Institute",
+   "lat": 25.6038682,
+   "lon": 85.166768,
+   "osmId": "node/6952960342"
+  },
+  {
+   "districtId": "BR-PAT",
+   "name": "Rajendra Memorial Research Institute of Medical Sciences",
+   "lat": 25.5997495,
+   "lon": 85.1975182,
+   "osmId": "node/6953102552"
+  },
+  {
+   "districtId": "BR-PAT",
+   "name": "Max Care Hospital And Research Institute Pvt. Ltd.",
+   "lat": 25.6095814,
+   "lon": 85.0914318,
+   "osmId": "node/6953484250"
+  },
+  {
+   "districtId": "PB-LDH",
+   "name": "Government Dispensary",
+   "lat": 30.8662824,
+   "lon": 75.861816,
+   "osmId": "node/918521096"
+  },
+  {
+   "districtId": "PB-LDH",
+   "name": "Govt.Veternery",
+   "lat": 30.9173817,
+   "lon": 75.7174368,
+   "osmId": "node/935649070"
+  },
+  {
+   "districtId": "PB-LDH",
+   "name": "Dayanand Medical College And Hospital / Dayanad Medcial College and Hospital",
+   "lat": 30.9164669,
+   "lon": 75.8362119,
+   "osmId": "node/7104053331"
+  },
+  {
+   "districtId": "HR-GGN",
+   "name": "SGT Medical College Hospital & Research Institute",
+   "lat": 28.4778041,
+   "lon": 76.9034748,
+   "osmId": "way/1197498942"
+  },
+  {
+   "districtId": "HR-GGN",
+   "name": "Govt Dispensory",
+   "lat": 28.5866431,
+   "lon": 77.0573761,
+   "osmId": "node/995630812"
+  },
+  {
+   "districtId": "HR-GGN",
+   "name": "Metro Hospital and Heart Institute, Gurgaon",
+   "lat": 28.518174,
+   "lon": 77.0388234,
+   "osmId": "node/4212577545"
+  },
+  {
+   "districtId": "HR-HSR",
+   "name": "District Civil Hospital Hisar",
+   "lat": 29.1699202,
+   "lon": 75.7185553,
+   "osmId": "node/7007539171"
+  },
+  {
+   "districtId": "HR-HSR",
+   "name": "Govt. GNM Nursing Training Center, GH, Hisar",
+   "lat": 29.1700175,
+   "lon": 75.7184478,
+   "osmId": "node/13016786285"
+  },
+  {
+   "districtId": "HR-HSR",
+   "name": "Janki Children Hospital",
+   "lat": 29.1641223,
+   "lon": 75.7191226,
+   "osmId": "node/6991321450"
+  },
+  {
+   "districtId": "HR-AMB",
+   "name": "Civil Hospital Ambala City",
+   "lat": 30.3789745,
+   "lon": 76.7797417,
+   "osmId": "node/6991531382"
+  },
+  {
+   "districtId": "HR-AMB",
+   "name": "Civil Hospital Ambala cantt",
+   "lat": 30.3420712,
+   "lon": 76.8467887,
+   "osmId": "node/7168696282"
+  },
+  {
+   "districtId": "HR-AMB",
+   "name": "Trauma Centre Civil Hospital",
+   "lat": 30.378119,
+   "lon": 76.779959,
+   "osmId": "node/7609091963"
+  },
+  {
+   "districtId": "UP-KNP",
+   "name": "Lala Lajpat Rai Hospital (Hallet)",
+   "lat": 26.4845,
+   "lon": 80.3087,
+   "osmId": "fixture"
+  },
+  {
+   "districtId": "UP-KNP",
+   "name": "Ursula Horsman Memorial Hospital",
+   "lat": 26.4705,
+   "lon": 80.3505,
+   "osmId": "fixture"
+  },
+  {
+   "districtId": "UP-KNP",
+   "name": "Kanshiram Combined Hospital",
+   "lat": 26.4129,
+   "lon": 80.3644,
+   "osmId": "fixture"
+  }
+ ],
+ "widenedTo40km": [],
+ "failed": [],
+ "source": "OpenStreetMap via Overpass, © OpenStreetMap contributors (ODbL)",
+ "fetchedAt": "2026-12-19",
+ "notes": [
+  "UP-KNP hospitals taken from contracts/fixtures/listHospitals.json because Overpass returned 502"
+ ]
+}

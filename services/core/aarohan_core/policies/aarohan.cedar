@@ -53,3 +53,9 @@ when { principal.role == "health_authority" && resource has stateId && principal
 permit (principal, action in [Action::"readCapacity", Action::"handleTransfers"], resource is Hospital)
 when { (principal.role == "hospital_staff" || principal.role == "hospital_admin")
        && principal.scopeId == resource.hospitalId };
+
+// Catchment demand: aggregate counts of registered users near a hospital (small counts suppressed in core).
+permit (principal, action == Action::"readCatchment", resource is Hospital)
+when { ((principal.role == "hospital_staff" || principal.role == "hospital_admin") && principal.scopeId == resource.hospitalId)
+       || (principal.role == "district_officer" && principal.scopeId == resource.districtId)
+       || (principal.role == "health_authority" && principal.scopeId == resource.stateId) };
