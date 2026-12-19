@@ -1,0 +1,31 @@
+{
+  "appName": "Aarohan",
+  "tagline": "Winter health for North India",
+  "language": "Language",
+  "signIn": "Sign in",
+  "signOut": "Sign out",
+  "devLogin": "Developer sign-in",
+  "role": "Role",
+  "scopeId": "Scope ID",
+  "scopeHint": "District, hospital or region ID. Leave blank for citizen.",
+  "loginFailed": "Sign-in failed. Please try again.",
+  "signingIn": "Signing in…",
+  "mainNav": "Main navigation",
+  "comingSoon": "Screens for this area are coming soon.",
+  "signedInAs": "Signed in as {{role}}",
+  "roles": {
+    "citizen": "Citizen",
+    "hospital_staff": "Hospital staff",
+    "hospital_admin": "Hospital admin",
+    "district_officer": "District officer",
+    "health_authority": "Health authority",
+    "super_admin": "Super admin"
+  },
+  "areas": {
+    "citizen": "My health",
+    "hospital": "Hospital",
+    "district": "District",
+    "authority": "Health authority",
+    "admin": "Admin"
+  }
+}

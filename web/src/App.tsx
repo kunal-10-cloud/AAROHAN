@@ -1,8 +1,40 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import Layout from './shared/Layout'
+import Login from './shared/Login'
+import { AREA_OF, getSession, type Area } from './shared/auth'
+
+const AREAS: Area[] = ['citizen', 'hospital', 'district', 'authority', 'admin']
+
+function AreaPage({ area }: { area: Area }) {
+  const { t } = useTranslation()
+  const s = getSession()
+  if (!s) return <Navigate to="/login" replace />
+  if (AREA_OF[s.role] !== area) return <Navigate to={`/${AREA_OF[s.role]}`} replace />
+  return (
+    <section>
+      <h1 className="text-2xl font-bold">{t(`areas.${area}`)}</h1>
+      <p className="mt-1 text-sm text-stone-600">{t('signedInAs', { role: t(`roles.${s.role}`) })}</p>
+      <p className="mt-4 text-stone-700">{t('comingSoon')}</p>
+    </section>
+  )
+}
+
+function Home() {
+  const s = getSession()
+  return <Navigate to={s ? `/${AREA_OF[s.role]}` : '/login'} replace />
+}
+
 export default function App() {
   return (
-    <main className="min-h-screen bg-amber-50 p-6 text-stone-900">
-      <h1 className="text-2xl font-bold">Aarohan</h1>
-      <p className="mt-2 text-stone-600">Winter health for North India</p>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/login" element={<Login />} />
+          {AREAS.map((a) => <Route key={a} path={`/${a}/*`} element={<AreaPage area={a} />} />)}
+          <Route path="*" element={<Home />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   )
 }

@@ -1,0 +1,31 @@
+{
+  "appName": "Aarohan",
+  "tagline": "North India ke liye sardiyon ki sehat",
+  "language": "Bhasha",
+  "signIn": "Sign in karein",
+  "signOut": "Sign out",
+  "devLogin": "Developer sign-in",
+  "role": "Role",
+  "scopeId": "Scope ID",
+  "scopeHint": "District, hospital ya region ID. Citizen ke liye khali chhodein.",
+  "loginFailed": "Sign-in nahi ho paya. Phir se try karein.",
+  "signingIn": "Sign in ho raha hai…",
+  "mainNav": "Main navigation",
+  "comingSoon": "Is area ki screens jaldi aa rahi hain.",
+  "signedInAs": "{{role}} ke roop mein sign in",
+  "roles": {
+    "citizen": "Nagrik",
+    "hospital_staff": "Hospital staff",
+    "hospital_admin": "Hospital admin",
+    "district_officer": "District officer",
+    "health_authority": "Health authority",
+    "super_admin": "Super admin"
+  },
+  "areas": {
+    "citizen": "Meri sehat",
+    "hospital": "Hospital",
+    "district": "District",
+    "authority": "Health authority",
+    "admin": "Admin"
+  }
+}
