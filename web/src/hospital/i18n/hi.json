@@ -1,0 +1,16 @@
+{
+  "home": "अस्पताल होम", "capacity": "मौजूदा क्षमता", "bedsFree": "खाली बेड", "icuFree": "खाली ICU", "oxygen": "ऑक्सीजन",
+  "lastUpdate": "पिछला शिफ्ट अपडेट: {{time}}", "never": "अभी तक कोई शिफ्ट अपडेट नहीं", "stale": "पुराना: 8 घंटे से ज़्यादा। कृपया अपडेट करें।",
+  "demo": "डेमो डेटा", "openSos": "खुले SOS", "shiftUpdate": "शिफ्ट अपडेट", "sosInbox": "SOS इनबॉक्स", "back": "होम पर वापस",
+  "loading": "लोड हो रहा है…", "error": "लोड नहीं हुआ।", "retry": "फिर कोशिश करें",
+  "shift": "शिफ्ट", "shift_morning": "सुबह", "shift_evening": "शाम", "shift_night": "रात",
+  "beds": "बेड", "occupied": "भरे", "free": "खाली", "reserved": "आरक्षित", "cat_general": "सामान्य", "cat_paeds": "बच्चों के",
+  "icu": "ICU", "ventilatorsFree": "खाली वेंटिलेटर", "status": "स्थिति", "ok": "ठीक", "low": "कम", "critical": "गंभीर",
+  "cylindersFull": "भरे सिलेंडर", "cylindersEmpty": "खाली सिलेंडर", "concentrators": "चालू कंसन्ट्रेटर",
+  "inc": "{{label}} बढ़ाएँ", "dec": "{{label}} घटाएँ", "errInt": "0 या उससे बड़ी पूरी संख्या डालें", "errReserved": "आरक्षित, खाली से ज़्यादा नहीं हो सकते",
+  "fixErrors": "चिह्नित फ़ील्ड ठीक करें", "submit": "अपडेट भेजें", "submitting": "भेज रहे हैं…", "saved": "अपडेट सेव हुआ", "savedAt": "स्नैपशॉट समय {{time}}",
+  "noSos": "इस अस्पताल के लिए कोई SOS नहीं", "newSos": "नया SOS आया: {{type}}", "age": "उम्र {{band}}", "open": "खुला",
+  "st_sent": "भेजा गया", "st_routed": "भेजा गया अस्पताल को", "st_acknowledged": "स्वीकार किया", "st_escalated": "आगे बढ़ाया", "st_closed": "बंद",
+  "ack": "स्वीकार करें", "acking": "स्वीकार हो रहा है…", "note": "परिवार के लिए नोट (वैकल्पिक)", "notePh": "जैसे एम्बुलेंस भेज दी", "ackFailed": "स्वीकार नहीं हुआ। फिर कोशिश करें।",
+  "type_breathing": "साँस में तकलीफ़", "type_chestPain": "सीने में दर्द", "type_cold": "तेज़ ठंड", "type_other": "अन्य"
+}

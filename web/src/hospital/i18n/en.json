@@ -1,0 +1,16 @@
+{
+  "home": "Hospital home", "capacity": "Current capacity", "bedsFree": "Beds free", "icuFree": "ICU free", "oxygen": "Oxygen",
+  "lastUpdate": "Last shift update: {{time}}", "never": "No shift update yet", "stale": "Stale: older than 8 hours. Please update.",
+  "demo": "Demo data", "openSos": "Open SOS", "shiftUpdate": "Shift update", "sosInbox": "SOS inbox", "back": "Back to home",
+  "loading": "Loading…", "error": "Could not load. Retry.", "retry": "Retry",
+  "shift": "Shift", "shift_morning": "Morning", "shift_evening": "Evening", "shift_night": "Night",
+  "beds": "Beds", "occupied": "Occupied", "free": "Free", "reserved": "Reserved", "cat_general": "General", "cat_paeds": "Paediatric",
+  "icu": "ICU", "ventilatorsFree": "Ventilators free", "status": "Status", "ok": "OK", "low": "Low", "critical": "Critical",
+  "cylindersFull": "Cylinders full", "cylindersEmpty": "Cylinders empty", "concentrators": "Concentrators working",
+  "inc": "Increase {{label}}", "dec": "Decrease {{label}}", "errInt": "Enter a whole number, 0 or more", "errReserved": "Reserved cannot be more than free",
+  "fixErrors": "Fix the highlighted fields", "submit": "Submit update", "submitting": "Submitting…", "saved": "Update saved", "savedAt": "Saved snapshot at {{time}}",
+  "noSos": "No SOS for this hospital", "newSos": "New SOS received: {{type}}", "age": "Age {{band}}", "open": "Open",
+  "st_sent": "Sent", "st_routed": "Routed", "st_acknowledged": "Acknowledged", "st_escalated": "Escalated", "st_closed": "Closed",
+  "ack": "Acknowledge", "acking": "Acknowledging…", "note": "Note to family (optional)", "notePh": "e.g. ambulance dispatched", "ackFailed": "Acknowledge failed. Try again.",
+  "type_breathing": "Breathing trouble", "type_chestPain": "Chest pain", "type_cold": "Severe cold", "type_other": "Other"
+}

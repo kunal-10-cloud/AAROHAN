@@ -1,0 +1,16 @@
+{
+  "home": "Hospital home", "capacity": "Abhi ki capacity", "bedsFree": "Khaali beds", "icuFree": "Khaali ICU", "oxygen": "Oxygen",
+  "lastUpdate": "Pichhla shift update: {{time}}", "never": "Abhi tak koi shift update nahi", "stale": "Purana: 8 ghante se zyada. Update karein.",
+  "demo": "Demo data", "openSos": "Khule SOS", "shiftUpdate": "Shift update", "sosInbox": "SOS inbox", "back": "Home par wapas",
+  "loading": "Load ho raha hai…", "error": "Load nahi hua.", "retry": "Phir try karein",
+  "shift": "Shift", "shift_morning": "Subah", "shift_evening": "Shaam", "shift_night": "Raat",
+  "beds": "Beds", "occupied": "Bhare", "free": "Khaali", "reserved": "Reserved", "cat_general": "General", "cat_paeds": "Bachchon ke",
+  "icu": "ICU", "ventilatorsFree": "Khaali ventilator", "status": "Status", "ok": "Theek", "low": "Kam", "critical": "Critical",
+  "cylindersFull": "Bhare cylinder", "cylindersEmpty": "Khaali cylinder", "concentrators": "Chalu concentrator",
+  "inc": "{{label}} badhayein", "dec": "{{label}} ghatayein", "errInt": "0 ya usse bada poora number daalein", "errReserved": "Reserved, khaali se zyada nahi ho sakte",
+  "fixErrors": "Marked fields theek karein", "submit": "Update bhejein", "submitting": "Bhej rahe hain…", "saved": "Update save hua", "savedAt": "Snapshot time {{time}}",
+  "noSos": "Is hospital ke liye koi SOS nahi", "newSos": "Naya SOS aaya: {{type}}", "age": "Umar {{band}}", "open": "Khula",
+  "st_sent": "Bheja gaya", "st_routed": "Hospital ko bheja", "st_acknowledged": "Acknowledge kiya", "st_escalated": "Escalate hua", "st_closed": "Band",
+  "ack": "Acknowledge karein", "acking": "Acknowledge ho raha hai…", "note": "Family ke liye note (optional)", "notePh": "jaise ambulance bhej di", "ackFailed": "Acknowledge nahi hua. Phir try karein.",
+  "type_breathing": "Saans ki takleef", "type_chestPain": "Seene mein dard", "type_cold": "Tez thand", "type_other": "Anya"
+}
