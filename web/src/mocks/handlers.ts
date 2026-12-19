@@ -32,6 +32,7 @@ import getDistrictTrend from '../../../contracts/fixtures/getDistrictTrend.json'
 import getDistrictForecast from '../../../contracts/fixtures/getDistrictForecast.json'
 import getHospitalForecast from '../../../contracts/fixtures/getHospitalForecast.json'
 import getHospitalCatchment from '../../../contracts/fixtures/getHospitalCatchment.json'
+import listShiftUpdates from '../../../contracts/fixtures/listShiftUpdates.json'
 import updateHousehold from '../../../contracts/fixtures/updateHousehold.json'
 import updateMember from '../../../contracts/fixtures/updateMember.json'
 
@@ -107,6 +108,7 @@ handlers.push(
   http.post('*/transfers/:transferId/reject', json(rejectTransfer)),
   http.post('*/transfers/:transferId/status', json(updateTransferStatus)),
   http.get('*/hospitals/:hospitalId/catchment', json(getHospitalCatchment)),
+  http.get('*/hospitals/:hospitalId/updates', json(listShiftUpdates)),
 )
 
 // C2 Saathi + R-05 advice (contracts/fixtures).

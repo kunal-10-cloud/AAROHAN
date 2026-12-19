@@ -122,6 +122,15 @@ paths:
         '200': {description: The new latest snapshot, content: {application/json: {schema: {$ref: '#/components/schemas/HospitalSnapshot'}}}}
         '400': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
+    get:
+      operationId: listShiftUpdates
+      summary: Shift updates of the last N days (default 14, max 30), oldest first, for infrastructure charts (staff/admin of it, its district officer, its state authority)
+      parameters:
+        - {name: days, in: query, schema: {type: integer, minimum: 1, maximum: 30, default: 14}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/ShiftUpdateList'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
   /hospitals/{hospitalId}/sos:
     parameters: [{$ref: '#/components/parameters/hospitalId'}]
     get:
@@ -659,6 +668,25 @@ components:
         staffOnDuty: {$ref: '#/components/schemas/StaffOnDuty'}
         blood: {$ref: '#/components/schemas/Blood'}
         supplies: {$ref: '#/components/schemas/Supplies'}
+    ShiftUpdateList:
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [ts, shift, beds, icu, oxygen, isSynthetic]
+            additionalProperties: false
+            properties:
+              ts: {$ref: '#/components/schemas/Timestamp'}
+              shift: {$ref: '#/components/schemas/Shift'}
+              beds: {type: object, additionalProperties: {$ref: '#/components/schemas/BedCount'}}
+              icu: {$ref: '#/components/schemas/Icu'}
+              oxygen: {$ref: '#/components/schemas/Oxygen'}
+              supplies: {$ref: '#/components/schemas/Supplies'}
+              isSynthetic: {type: boolean, description: 'true for seeded demo history (D-42 Demo data)'}
     HospitalSnapshot:
       type: object
       required: [hospitalId, beds, icu, oxygen, lastShiftUpdate]

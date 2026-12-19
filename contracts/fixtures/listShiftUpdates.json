@@ -1,0 +1,872 @@
+{
+  "items": [
+    {
+      "ts": "2026-12-06T08:00:00+05:30",
+      "shift": "morning",
+      "beds": {
+        "general": {
+          "occupied": 390,
+          "free": 60
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 14
+        }
+      },
+      "icu": {
+        "free": 10,
+        "ventilatorsFree": 8
+      },
+      "oxygen": {
+        "status": "ok",
+        "cylindersFull": 110,
+        "cylindersEmpty": 20,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 90,
+        "blankets": 140,
+        "fluVaccines": 260
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-06T16:00:00+05:30",
+      "shift": "evening",
+      "beds": {
+        "general": {
+          "occupied": 391,
+          "free": 59
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 14
+        }
+      },
+      "icu": {
+        "free": 10,
+        "ventilatorsFree": 8
+      },
+      "oxygen": {
+        "status": "ok",
+        "cylindersFull": 107,
+        "cylindersEmpty": 21,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 88,
+        "blankets": 140,
+        "fluVaccines": 255
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-07T08:00:00+05:30",
+      "shift": "morning",
+      "beds": {
+        "general": {
+          "occupied": 392,
+          "free": 58
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 13
+        }
+      },
+      "icu": {
+        "free": 10,
+        "ventilatorsFree": 8
+      },
+      "oxygen": {
+        "status": "ok",
+        "cylindersFull": 104,
+        "cylindersEmpty": 22,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 86,
+        "blankets": 140,
+        "fluVaccines": 250
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-07T16:00:00+05:30",
+      "shift": "evening",
+      "beds": {
+        "general": {
+          "occupied": 396,
+          "free": 54
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 13
+        }
+      },
+      "icu": {
+        "free": 9,
+        "ventilatorsFree": 7
+      },
+      "oxygen": {
+        "status": "ok",
+        "cylindersFull": 101,
+        "cylindersEmpty": 23,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 84,
+        "blankets": 140,
+        "fluVaccines": 245
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-08T08:00:00+05:30",
+      "shift": "morning",
+      "beds": {
+        "general": {
+          "occupied": 397,
+          "free": 53
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 12
+        }
+      },
+      "icu": {
+        "free": 9,
+        "ventilatorsFree": 7
+      },
+      "oxygen": {
+        "status": "ok",
+        "cylindersFull": 98,
+        "cylindersEmpty": 24,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 82,
+        "blankets": 140,
+        "fluVaccines": 240
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-08T16:00:00+05:30",
+      "shift": "evening",
+      "beds": {
+        "general": {
+          "occupied": 398,
+          "free": 52
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 12
+        }
+      },
+      "icu": {
+        "free": 9,
+        "ventilatorsFree": 7
+      },
+      "oxygen": {
+        "status": "ok",
+        "cylindersFull": 95,
+        "cylindersEmpty": 25,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 80,
+        "blankets": 140,
+        "fluVaccines": 235
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-09T08:00:00+05:30",
+      "shift": "morning",
+      "beds": {
+        "general": {
+          "occupied": 402,
+          "free": 48
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 11
+        }
+      },
+      "icu": {
+        "free": 8,
+        "ventilatorsFree": 6
+      },
+      "oxygen": {
+        "status": "ok",
+        "cylindersFull": 92,
+        "cylindersEmpty": 26,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 78,
+        "blankets": 140,
+        "fluVaccines": 230
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-09T16:00:00+05:30",
+      "shift": "evening",
+      "beds": {
+        "general": {
+          "occupied": 403,
+          "free": 47
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 11
+        }
+      },
+      "icu": {
+        "free": 8,
+        "ventilatorsFree": 6
+      },
+      "oxygen": {
+        "status": "ok",
+        "cylindersFull": 89,
+        "cylindersEmpty": 27,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 76,
+        "blankets": 140,
+        "fluVaccines": 225
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-10T08:00:00+05:30",
+      "shift": "morning",
+      "beds": {
+        "general": {
+          "occupied": 404,
+          "free": 46
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 10
+        }
+      },
+      "icu": {
+        "free": 8,
+        "ventilatorsFree": 6
+      },
+      "oxygen": {
+        "status": "ok",
+        "cylindersFull": 86,
+        "cylindersEmpty": 28,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 74,
+        "blankets": 140,
+        "fluVaccines": 220
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-10T16:00:00+05:30",
+      "shift": "evening",
+      "beds": {
+        "general": {
+          "occupied": 408,
+          "free": 42
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 10
+        }
+      },
+      "icu": {
+        "free": 7,
+        "ventilatorsFree": 5
+      },
+      "oxygen": {
+        "status": "ok",
+        "cylindersFull": 83,
+        "cylindersEmpty": 29,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 72,
+        "blankets": 140,
+        "fluVaccines": 215
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-11T08:00:00+05:30",
+      "shift": "morning",
+      "beds": {
+        "general": {
+          "occupied": 409,
+          "free": 41
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 9
+        }
+      },
+      "icu": {
+        "free": 7,
+        "ventilatorsFree": 5
+      },
+      "oxygen": {
+        "status": "ok",
+        "cylindersFull": 80,
+        "cylindersEmpty": 30,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 70,
+        "blankets": 140,
+        "fluVaccines": 210
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-11T16:00:00+05:30",
+      "shift": "evening",
+      "beds": {
+        "general": {
+          "occupied": 410,
+          "free": 40
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 9
+        }
+      },
+      "icu": {
+        "free": 7,
+        "ventilatorsFree": 5
+      },
+      "oxygen": {
+        "status": "ok",
+        "cylindersFull": 77,
+        "cylindersEmpty": 31,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 68,
+        "blankets": 140,
+        "fluVaccines": 205
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-12T08:00:00+05:30",
+      "shift": "morning",
+      "beds": {
+        "general": {
+          "occupied": 414,
+          "free": 36
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 8
+        }
+      },
+      "icu": {
+        "free": 6,
+        "ventilatorsFree": 4
+      },
+      "oxygen": {
+        "status": "ok",
+        "cylindersFull": 74,
+        "cylindersEmpty": 32,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 66,
+        "blankets": 140,
+        "fluVaccines": 200
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-12T16:00:00+05:30",
+      "shift": "evening",
+      "beds": {
+        "general": {
+          "occupied": 415,
+          "free": 35
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 8
+        }
+      },
+      "icu": {
+        "free": 6,
+        "ventilatorsFree": 4
+      },
+      "oxygen": {
+        "status": "ok",
+        "cylindersFull": 71,
+        "cylindersEmpty": 33,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 64,
+        "blankets": 140,
+        "fluVaccines": 195
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-13T08:00:00+05:30",
+      "shift": "morning",
+      "beds": {
+        "general": {
+          "occupied": 416,
+          "free": 34
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 7
+        }
+      },
+      "icu": {
+        "free": 6,
+        "ventilatorsFree": 4
+      },
+      "oxygen": {
+        "status": "ok",
+        "cylindersFull": 68,
+        "cylindersEmpty": 34,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 62,
+        "blankets": 140,
+        "fluVaccines": 190
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-13T16:00:00+05:30",
+      "shift": "evening",
+      "beds": {
+        "general": {
+          "occupied": 420,
+          "free": 30
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 7
+        }
+      },
+      "icu": {
+        "free": 5,
+        "ventilatorsFree": 3
+      },
+      "oxygen": {
+        "status": "ok",
+        "cylindersFull": 65,
+        "cylindersEmpty": 35,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 60,
+        "blankets": 140,
+        "fluVaccines": 185
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-14T08:00:00+05:30",
+      "shift": "morning",
+      "beds": {
+        "general": {
+          "occupied": 421,
+          "free": 29
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 6
+        }
+      },
+      "icu": {
+        "free": 5,
+        "ventilatorsFree": 3
+      },
+      "oxygen": {
+        "status": "ok",
+        "cylindersFull": 62,
+        "cylindersEmpty": 36,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 58,
+        "blankets": 140,
+        "fluVaccines": 180
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-14T16:00:00+05:30",
+      "shift": "evening",
+      "beds": {
+        "general": {
+          "occupied": 422,
+          "free": 28
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 6
+        }
+      },
+      "icu": {
+        "free": 5,
+        "ventilatorsFree": 3
+      },
+      "oxygen": {
+        "status": "ok",
+        "cylindersFull": 59,
+        "cylindersEmpty": 37,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 56,
+        "blankets": 140,
+        "fluVaccines": 175
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-15T08:00:00+05:30",
+      "shift": "morning",
+      "beds": {
+        "general": {
+          "occupied": 426,
+          "free": 24
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 5
+        }
+      },
+      "icu": {
+        "free": 4,
+        "ventilatorsFree": 2
+      },
+      "oxygen": {
+        "status": "ok",
+        "cylindersFull": 56,
+        "cylindersEmpty": 38,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 54,
+        "blankets": 140,
+        "fluVaccines": 170
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-15T16:00:00+05:30",
+      "shift": "evening",
+      "beds": {
+        "general": {
+          "occupied": 427,
+          "free": 23
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 5
+        }
+      },
+      "icu": {
+        "free": 4,
+        "ventilatorsFree": 2
+      },
+      "oxygen": {
+        "status": "ok",
+        "cylindersFull": 53,
+        "cylindersEmpty": 39,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 52,
+        "blankets": 140,
+        "fluVaccines": 165
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-16T08:00:00+05:30",
+      "shift": "morning",
+      "beds": {
+        "general": {
+          "occupied": 428,
+          "free": 22
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 4
+        }
+      },
+      "icu": {
+        "free": 4,
+        "ventilatorsFree": 2
+      },
+      "oxygen": {
+        "status": "low",
+        "cylindersFull": 50,
+        "cylindersEmpty": 40,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 50,
+        "blankets": 140,
+        "fluVaccines": 160
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-16T16:00:00+05:30",
+      "shift": "evening",
+      "beds": {
+        "general": {
+          "occupied": 432,
+          "free": 18
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 4
+        }
+      },
+      "icu": {
+        "free": 3,
+        "ventilatorsFree": 1
+      },
+      "oxygen": {
+        "status": "low",
+        "cylindersFull": 47,
+        "cylindersEmpty": 41,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 48,
+        "blankets": 140,
+        "fluVaccines": 155
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-17T08:00:00+05:30",
+      "shift": "morning",
+      "beds": {
+        "general": {
+          "occupied": 433,
+          "free": 17
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 3
+        }
+      },
+      "icu": {
+        "free": 3,
+        "ventilatorsFree": 1
+      },
+      "oxygen": {
+        "status": "low",
+        "cylindersFull": 44,
+        "cylindersEmpty": 42,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 46,
+        "blankets": 140,
+        "fluVaccines": 150
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-17T16:00:00+05:30",
+      "shift": "evening",
+      "beds": {
+        "general": {
+          "occupied": 434,
+          "free": 16
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 3
+        }
+      },
+      "icu": {
+        "free": 3,
+        "ventilatorsFree": 1
+      },
+      "oxygen": {
+        "status": "low",
+        "cylindersFull": 41,
+        "cylindersEmpty": 43,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 44,
+        "blankets": 140,
+        "fluVaccines": 145
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-18T08:00:00+05:30",
+      "shift": "morning",
+      "beds": {
+        "general": {
+          "occupied": 438,
+          "free": 12
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 2
+        }
+      },
+      "icu": {
+        "free": 2,
+        "ventilatorsFree": 0
+      },
+      "oxygen": {
+        "status": "low",
+        "cylindersFull": 38,
+        "cylindersEmpty": 44,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 42,
+        "blankets": 140,
+        "fluVaccines": 140
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-18T16:00:00+05:30",
+      "shift": "evening",
+      "beds": {
+        "general": {
+          "occupied": 439,
+          "free": 11
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 2
+        }
+      },
+      "icu": {
+        "free": 2,
+        "ventilatorsFree": 0
+      },
+      "oxygen": {
+        "status": "low",
+        "cylindersFull": 35,
+        "cylindersEmpty": 45,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 40,
+        "blankets": 140,
+        "fluVaccines": 135
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-19T08:00:00+05:30",
+      "shift": "morning",
+      "beds": {
+        "general": {
+          "occupied": 440,
+          "free": 10
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 2
+        }
+      },
+      "icu": {
+        "free": 2,
+        "ventilatorsFree": 0
+      },
+      "oxygen": {
+        "status": "critical",
+        "cylindersFull": 32,
+        "cylindersEmpty": 46,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 38,
+        "blankets": 140,
+        "fluVaccines": 130
+      },
+      "isSynthetic": true
+    },
+    {
+      "ts": "2026-12-19T16:00:00+05:30",
+      "shift": "evening",
+      "beds": {
+        "general": {
+          "occupied": 444,
+          "free": 6
+        },
+        "paeds": {
+          "occupied": 70,
+          "free": 2
+        }
+      },
+      "icu": {
+        "free": 1,
+        "ventilatorsFree": 0
+      },
+      "oxygen": {
+        "status": "critical",
+        "cylindersFull": 29,
+        "cylindersEmpty": 47,
+        "concentrators": 12
+      },
+      "supplies": {
+        "nebulisers": 14,
+        "inhalers": 36,
+        "blankets": 140,
+        "fluVaccines": 125
+      },
+      "isSynthetic": true
+    }
+  ]
+}

@@ -581,6 +581,7 @@ Resources:
       Policies:
         - DynamoDBReadPolicy: { TableName: !Ref HospitalsTable }
         - DynamoDBReadPolicy: { TableName: !Ref HospitalSnapshotTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalUpdatesTable }
         - DynamoDBCrudPolicy: { TableName: !Ref AmbulancesTable }
         - DynamoDBCrudPolicy: { TableName: !Ref TransfersTable }
         - Statement:
@@ -588,6 +589,9 @@ Resources:
               Action: [dynamodb:PutItem]
               Resource: !GetAtt HospitalSnapshotTable.Arn
       Events:
+        ListShiftUpdates:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/hospitals/{hospitalId}/updates", Method: GET }
         Snapshot:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Path: "/hospitals/{hospitalId}/snapshot", Method: GET }
