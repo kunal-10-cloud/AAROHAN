@@ -1,5 +1,10 @@
 {
-  "nav": { "home": "Home", "help": "Find help", "household": "Family", "saathi": "Saathi" },
+  "nav": {
+    "home": "Home",
+    "help": "Find help",
+    "household": "Family",
+    "saathi": "Saathi"
+  },
   "loading": "Loading…",
   "error": "Something went wrong. Please try again.",
   "retry": "Try again",
@@ -26,9 +31,17 @@
     "members": "Members",
     "addMember": "Add a member",
     "saved": "Saved",
-    "max": "A family can have up to 8 members."
+    "max": "A family can have up to 8 members.",
+    "useLocation": "Use my location (optional)",
+    "locationSet": "Location saved (about 1 km)",
+    "locationHelp": "Helps nearby hospitals prepare. Rounded to about 1 km; never shown to anyone."
   },
-  "heating": { "angithi": "Angithi / coal", "gasGeyser": "Gas geyser", "electric": "Electric heater", "none": "None" },
+  "heating": {
+    "angithi": "Angithi / coal",
+    "gasGeyser": "Gas geyser",
+    "electric": "Electric heater",
+    "none": "None"
+  },
   "member": {
     "nickname": "Nickname",
     "nicknameHint": "Like \"Papa\" or \"Riya\" (1–30 characters)",
@@ -37,15 +50,52 @@
     "conditions": "Health conditions",
     "none": "None"
   },
-  "relation": { "self": "Self", "parent": "Parent", "spouse": "Spouse", "child": "Child", "grandparent": "Grandparent", "other": "Other" },
-  "condition": { "asthma": "Asthma", "copd": "COPD", "cardiac": "Heart condition", "hypertension": "High BP", "diabetes": "Diabetes", "pregnant": "Pregnant" },
-  "age": { "0-4": "0–4 years", "5-17": "5–17 years", "18-59": "18–59 years", "60-74": "60–74 years", "75+": "75+ years" },
-  "level": { "safe": "Safe", "caution": "Caution", "high": "High risk", "danger": "Danger" },
-  "hazard": { "air": "Polluted air", "cold": "Cold", "fog": "Fog", "co": "Smoke / CO from heating", "infection": "Infection" },
+  "relation": {
+    "self": "Self",
+    "parent": "Parent",
+    "spouse": "Spouse",
+    "child": "Child",
+    "grandparent": "Grandparent",
+    "other": "Other"
+  },
+  "condition": {
+    "asthma": "Asthma",
+    "copd": "COPD",
+    "cardiac": "Heart condition",
+    "hypertension": "High BP",
+    "diabetes": "Diabetes",
+    "pregnant": "Pregnant"
+  },
+  "age": {
+    "0-4": "0–4 years",
+    "5-17": "5–17 years",
+    "18-59": "18–59 years",
+    "60-74": "60–74 years",
+    "75+": "75+ years"
+  },
+  "level": {
+    "safe": "Safe",
+    "caution": "Caution",
+    "high": "High risk",
+    "danger": "Danger"
+  },
+  "hazard": {
+    "air": "Polluted air",
+    "cold": "Cold",
+    "fog": "Fog",
+    "co": "Smoke / CO from heating",
+    "infection": "Infection"
+  },
   "reason": {
     "hazardGeneric": "{{hazard}} is a risk today",
     "traitGeneric": "{{trait}} raises the risk from {{hazard}}",
-    "hazard": { "cold": "It is very cold today", "air": "The air is badly polluted", "fog": "Dense fog is expected", "co": "Heating in a closed room can build up deadly smoke (CO)", "infection": "Winter infections are spreading" }
+    "hazard": {
+      "cold": "It is very cold today",
+      "air": "The air is badly polluted",
+      "fog": "Dense fog is expected",
+      "co": "Heating in a closed room can build up deadly smoke (CO)",
+      "infection": "Winter infections are spreading"
+    }
   },
   "home": {
     "title": "Today's risk",
@@ -77,7 +127,11 @@
     "beds": "Free beds",
     "icu": "ICU free",
     "oxygen": "Oxygen",
-    "oxygenStatus": { "ok": "OK", "low": "Low", "critical": "Critical" },
+    "oxygenStatus": {
+      "ok": "OK",
+      "low": "Low",
+      "critical": "Critical"
+    },
     "demo": "Demo data",
     "demoHint": "Capacity numbers are sample data, not live.",
     "noCapacity": "No bed update yet",
@@ -94,14 +148,27 @@
     "alertTitle": "Alert nearest hospital",
     "who": "Who needs help?",
     "type": "What is wrong?",
-    "types": { "chestPain": "Chest pain / breathing", "unconscious": "Unconscious / fall", "childUnwell": "Child very unwell", "cold": "Cold exposure", "co": "Suspected smoke / CO", "other": "Other" },
+    "types": {
+      "chestPain": "Chest pain / breathing",
+      "unconscious": "Unconscious / fall",
+      "childUnwell": "Child very unwell",
+      "cold": "Cold exposure",
+      "co": "Suspected smoke / CO",
+      "other": "Other"
+    },
     "send": "Send alert",
     "confirm": "Send an emergency alert for {{name}} to the nearest hospital?",
     "confirmYes": "Yes, send now",
     "sending": "Sending…",
     "locationNote": "Your location is shared to about 1 km.",
     "statusTitle": "Alert status",
-    "status": { "sent": "Sent, finding nearest hospital…", "routed": "Sent to {{hospital}}, waiting for them to respond", "acknowledged": "Acknowledged by {{hospital}}", "escalated": "No reply yet, sent on to {{hospital}}", "closed": "Closed" },
+    "status": {
+      "sent": "Sent, finding nearest hospital…",
+      "routed": "Sent to {{hospital}}, waiting for them to respond",
+      "acknowledged": "Acknowledged by {{hospital}}",
+      "escalated": "No reply yet, sent on to {{hospital}}",
+      "closed": "Closed"
+    },
     "note": "Message from hospital",
     "checking": "Checking every 5 seconds",
     "history": "Timeline"

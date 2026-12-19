@@ -1,5 +1,10 @@
 {
-  "nav": { "home": "Home", "help": "Madad dhoondhein", "household": "Parivaar", "saathi": "Saathi" },
+  "nav": {
+    "home": "Home",
+    "help": "Madad dhoondhein",
+    "household": "Parivaar",
+    "saathi": "Saathi"
+  },
   "loading": "Load ho raha hai…",
   "error": "Kuch gadbad ho gayi. Dobara koshish karein.",
   "retry": "Dobara koshish karein",
@@ -26,9 +31,17 @@
     "members": "Sadasya",
     "addMember": "Naya sadasya jodein",
     "saved": "Save ho gaya",
-    "max": "Ek parivaar mein 8 tak sadasya ho sakte hain."
+    "max": "Ek parivaar mein 8 tak sadasya ho sakte hain.",
+    "useLocation": "Meri location lo (optional)",
+    "locationSet": "Location save ho gayi (lagbhag 1 km)",
+    "locationHelp": "Paas ke hospitals ko taiyari mein madad milti hai. Lagbhag 1 km tak round hoti hai; kisi ko dikhai nahi jaati."
   },
-  "heating": { "angithi": "Angithi / koyla", "gasGeyser": "Gas geyser", "electric": "Bijli ka heater", "none": "Kuch nahin" },
+  "heating": {
+    "angithi": "Angithi / koyla",
+    "gasGeyser": "Gas geyser",
+    "electric": "Bijli ka heater",
+    "none": "Kuch nahin"
+  },
   "member": {
     "nickname": "Nickname",
     "nicknameHint": "Jaise \"Papa\" ya \"Riya\" (1–30 akshar)",
@@ -37,15 +50,52 @@
     "conditions": "Bimaari",
     "none": "Koi nahin"
   },
-  "relation": { "self": "Khud", "parent": "Mata/Pita", "spouse": "Pati/Patni", "child": "Baccha", "grandparent": "Dada/Dadi/Nana/Nani", "other": "Anya" },
-  "condition": { "asthma": "Asthma", "copd": "COPD", "cardiac": "Dil ki bimaari", "hypertension": "High BP", "diabetes": "Sugar (diabetes)", "pregnant": "Pregnant" },
-  "age": { "0-4": "0–4 saal", "5-17": "5–17 saal", "18-59": "18–59 saal", "60-74": "60–74 saal", "75+": "75+ saal" },
-  "level": { "safe": "Surakshit", "caution": "Saavdhaan", "high": "Zyada khatra", "danger": "Khatra" },
-  "hazard": { "air": "Pradooshit hawa", "cold": "Thand", "fog": "Kohra", "co": "Angithi ka dhuaan / CO", "infection": "Sankraman" },
+  "relation": {
+    "self": "Khud",
+    "parent": "Mata/Pita",
+    "spouse": "Pati/Patni",
+    "child": "Baccha",
+    "grandparent": "Dada/Dadi/Nana/Nani",
+    "other": "Anya"
+  },
+  "condition": {
+    "asthma": "Asthma",
+    "copd": "COPD",
+    "cardiac": "Dil ki bimaari",
+    "hypertension": "High BP",
+    "diabetes": "Sugar (diabetes)",
+    "pregnant": "Pregnant"
+  },
+  "age": {
+    "0-4": "0–4 saal",
+    "5-17": "5–17 saal",
+    "18-59": "18–59 saal",
+    "60-74": "60–74 saal",
+    "75+": "75+ saal"
+  },
+  "level": {
+    "safe": "Surakshit",
+    "caution": "Saavdhaan",
+    "high": "Zyada khatra",
+    "danger": "Khatra"
+  },
+  "hazard": {
+    "air": "Pradooshit hawa",
+    "cold": "Thand",
+    "fog": "Kohra",
+    "co": "Angithi ka dhuaan / CO",
+    "infection": "Sankraman"
+  },
   "reason": {
     "hazardGeneric": "Aaj {{hazard}} ka khatra hai",
     "traitGeneric": "{{trait}} se {{hazard}} ka khatra badhta hai",
-    "hazard": { "cold": "Aaj bahut thand hai", "air": "Hawa bahut pradooshit hai", "fog": "Ghana kohra rahega", "co": "Band kamre mein angithi se jaanleva dhuaan (CO) ban sakta hai", "infection": "Sardi ke sankraman fail rahe hain" }
+    "hazard": {
+      "cold": "Aaj bahut thand hai",
+      "air": "Hawa bahut pradooshit hai",
+      "fog": "Ghana kohra rahega",
+      "co": "Band kamre mein angithi se jaanleva dhuaan (CO) ban sakta hai",
+      "infection": "Sardi ke sankraman fail rahe hain"
+    }
   },
   "home": {
     "title": "Aaj ka khatra",
@@ -77,7 +127,11 @@
     "beds": "Khaali bed",
     "icu": "ICU khaali",
     "oxygen": "Oxygen",
-    "oxygenStatus": { "ok": "Theek", "low": "Kam", "critical": "Bahut kam" },
+    "oxygenStatus": {
+      "ok": "Theek",
+      "low": "Kam",
+      "critical": "Bahut kam"
+    },
     "demo": "Demo data",
     "demoHint": "Bed ke number sample data hain, live nahin.",
     "noCapacity": "Abhi bed update nahin",
@@ -94,14 +148,27 @@
     "alertTitle": "Paas ke aspatal ko alert bhejein",
     "who": "Kisko madad chahiye?",
     "type": "Kya hua hai?",
-    "types": { "chestPain": "Seene mein dard / saans", "unconscious": "Behosh / gir gaye", "childUnwell": "Baccha bahut bimaar", "cold": "Thand lag gayi", "co": "Dhuaan / CO ka shak", "other": "Kuch aur" },
+    "types": {
+      "chestPain": "Seene mein dard / saans",
+      "unconscious": "Behosh / gir gaye",
+      "childUnwell": "Baccha bahut bimaar",
+      "cold": "Thand lag gayi",
+      "co": "Dhuaan / CO ka shak",
+      "other": "Kuch aur"
+    },
     "send": "Alert bhejein",
     "confirm": "{{name}} ke liye paas ke aspatal ko emergency alert bhejein?",
     "confirmYes": "Haan, abhi bhejein",
     "sending": "Bhej rahe hain…",
     "locationNote": "Aapki location lagbhag 1 km tak hi bheji jaati hai.",
     "statusTitle": "Alert ka status",
-    "status": { "sent": "Bhej diya, paas ka aspatal dhoondh rahe hain…", "routed": "{{hospital}} ko bheja, jawaab ka intezaar", "acknowledged": "{{hospital}} ne sweekar kiya", "escalated": "Jawaab nahi aaya, {{hospital}} ko aage bheja", "closed": "Band" },
+    "status": {
+      "sent": "Bhej diya, paas ka aspatal dhoondh rahe hain…",
+      "routed": "{{hospital}} ko bheja, jawaab ka intezaar",
+      "acknowledged": "{{hospital}} ne sweekar kiya",
+      "escalated": "Jawaab nahi aaya, {{hospital}} ko aage bheja",
+      "closed": "Band"
+    },
     "note": "Aspatal ka sandesh",
     "checking": "Har 5 second mein check ho raha hai",
     "history": "Timeline"
