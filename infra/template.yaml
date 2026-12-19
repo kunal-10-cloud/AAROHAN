@@ -300,6 +300,91 @@ Resources:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Path: "/district/{districtId}/overview", Method: GET }
 
+  # ---- C3: SOS re-route + rate limit, child triage ----
+  SosRateLimitPolicy:  # POST /sos increments an hourly counter item in Households
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyName: sos-rate-limit
+      Roles: [!Ref SosFunctionRole]
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action: [dynamodb:UpdateItem]
+            Resource: !GetAtt HouseholdsTable.Arn
+
+  SosEscalateFunction:  # Phase 11 P11-FR15: unacknowledged after 5 min -> next-best hospital
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/sos/
+      Handler: escalate.handler
+      Layers: [!Ref CoreLayer]
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalSnapshotTable }
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:Scan, dynamodb:GetItem, dynamodb:PutItem]
+              Resource: !GetAtt SosTable.Arn
+      Events:
+        EveryMinute:
+          Type: ScheduleV2
+          Properties: { ScheduleExpression: "rate(1 minute)" }
+
+  TriageFunction:  # Phase 8c X-05: child symptom triage, fixed rules, stores nothing
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/triage/
+      Handler: app.handler
+      Layers: [!Ref CoreLayer]
+      Events:
+        PostTriage:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /triage, Method: POST }
+  # ---- C2 surge forecast (Phase 5) ----
+  SurgeFunction:  # daily forecast + alerts (schedule, no routeKey) and the forecast APIs
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/surge/
+      Handler: app.handler
+      Layers: [!Ref CoreLayer]
+      Timeout: 120
+      Environment:
+        Variables:
+          EVENTS_TOPIC_ARN: !Ref EventsTopic
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref ReadingsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalSnapshotTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref SurgeForecastTable }
+        - SNSPublishMessagePolicy: { TopicName: !GetAtt EventsTopic.TopicName }
+      Events:
+        Daily:  # 06:00 IST
+          Type: ScheduleV2
+          Properties: { ScheduleExpression: "cron(30 0 * * ? *)" }
+        HospitalForecast:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/forecast/hospitals/{hospitalId}", Method: GET }
+        DistrictForecast:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/forecast/districts/{districtId}", Method: GET }
+
+  EventsTopic:  # internal events (surge.alert); Phase 7 notify subscribes
+    Type: AWS::SNS::Topic
+
+  SurgeForecastTable:  # scope: district#<id> | hospital#<id> | alert#<hospitalId>; sk: date#<YYYY-MM-DD>#<category>[#<createdAt>]
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "aarohan-${Env}-SurgeForecast"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: scope, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: scope, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+      TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true }
+
 Outputs:
   ApiUrl:
     Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com"

@@ -35,3 +35,13 @@ when { principal.status != "approved" && principal.role != "citizen" };
 permit (principal, action == Action::"readDistrict", resource is District)
 when { (principal.role == "district_officer" && principal.scopeId == resource.districtId)
        || (principal.role == "health_authority" && principal.scopeId == resource.stateId) };
+// Surge forecasts (Phase 5): staff/admin their own hospital; officers their district; authority their state.
+permit (principal, action == Action::"readForecast", resource is Hospital)
+when { (principal.role == "hospital_staff" || principal.role == "hospital_admin")
+       && principal.scopeId == resource.hospitalId };
+
+permit (principal, action == Action::"readForecast", resource)
+when { principal.role == "district_officer" && resource has districtId && principal.scopeId == resource.districtId };
+
+permit (principal, action == Action::"readForecast", resource)
+when { principal.role == "health_authority" && resource has stateId && principal.scopeId == resource.stateId };
