@@ -95,6 +95,93 @@ Resources:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Path: /meta/scoring, Method: GET }
 
+  HouseholdsFunction:  # Phase 3 household + members (owner only)
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/households/
+      Handler: app.handler
+      Layers: [!Ref CoreLayer]
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref HouseholdsTable }
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:UpdateItem]
+              Resource: !GetAtt UsersTable.Arn
+      Events:
+        CreateHousehold:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /households, Method: POST }
+        MyHousehold:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /households/me, Method: GET }
+        UpdateHousehold:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/households/{householdId}", Method: PATCH }
+        AddMember:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/households/{householdId}/members", Method: POST }
+        UpdateMember:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/households/{householdId}/members/{memberId}", Method: PATCH }
+        DeleteMember:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/households/{householdId}/members/{memberId}", Method: DELETE }
+
+  HospitalsFunction:  # Phase 11 hospital list + shift update
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/hospitals/
+      Handler: app.handler
+      Layers: [!Ref CoreLayer]
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalSnapshotTable }
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:PutItem]
+              Resource: [!GetAtt HospitalSnapshotTable.Arn, !GetAtt HospitalUpdatesTable.Arn]
+      Events:
+        ListHospitals:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /hospitals, Method: GET }
+        ShiftUpdate:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/hospitals/{hospitalId}/updates", Method: POST }
+
+  SosFunction:  # Phase 3 SOS + Phase 11 inbox/ack (routing done inline)
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/sos/
+      Handler: app.handler
+      Layers: [!Ref CoreLayer]
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalSnapshotTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HouseholdsTable }
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem]
+              Resource: !GetAtt UsersTable.Arn
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem]
+              Resource: !GetAtt SosTable.Arn
+            - Effect: Allow
+              Action: [dynamodb:Query]
+              Resource: !Sub "${SosTable.Arn}/index/byHospital"
+      Events:
+        CreateSos:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /sos, Method: POST }
+        GetSos:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/sos/{sosId}", Method: GET }
+        AckSos:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/sos/{sosId}/ack", Method: POST }
+        SosInbox:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/hospitals/{hospitalId}/sos", Method: GET }
+
   # ---- C1 tables (keys from docs/02-data-model.md) ----
   ReadingsTable:
     Type: AWS::DynamoDB::Table
