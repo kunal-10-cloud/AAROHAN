@@ -6,6 +6,7 @@ import './i18n'
 import { api } from '../shared/api'
 import { getSession } from '../shared/auth'
 import TrendPanel from './TrendPanel'
+import { Catchment } from './Catchment'
 
 type Oxygen = { status: 'ok' | 'low' | 'critical'; cylindersFull: number; cylindersEmpty: number; concentrators: number }
 type BedCount = { occupied: number; free: number; reserved?: number }
@@ -157,6 +158,7 @@ function Home() {
       </section>
       <Forecast />
       <TrendPanel districtId={district} />
+      <Catchment />
       <div className="grid gap-3">
         <Link to="update" className={`${primary} min-h-14 text-lg`}>{t('shiftUpdate')}</Link>
         <Link to="sos" className={`${btn} min-h-14 border-2 border-amber-700 text-lg text-amber-900`}>{t('sosInbox')}{open ? ` (${open})` : ''}</Link>

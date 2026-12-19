@@ -533,6 +533,7 @@ Resources:
         - DynamoDBReadPolicy: { TableName: !Ref ReadingsTable }
         - DynamoDBReadPolicy: { TableName: !Ref HospitalsTable }
         - DynamoDBReadPolicy: { TableName: !Ref HospitalSnapshotTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HouseholdsTable }
         - DynamoDBCrudPolicy: { TableName: !Ref SurgeForecastTable }
         - Statement:
             - Effect: Allow
@@ -548,6 +549,9 @@ Resources:
         DistrictForecast:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Path: "/forecast/districts/{districtId}", Method: GET }
+        HospitalCatchment:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/hospitals/{hospitalId}/catchment", Method: GET }
 
   SurgeForecastTable:  # scope: district#<id> | hospital#<id> | alert#<hospitalId>; sk: date#<YYYY-MM-DD>#<category>[#<createdAt>]
     Type: AWS::DynamoDB::Table

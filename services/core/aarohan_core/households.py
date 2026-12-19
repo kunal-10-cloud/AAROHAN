@@ -1,7 +1,7 @@
 """Household and member validation plus DynamoDB item <-> API shape mapping."""
-from aarohan_core.validate import AGE_BANDS, CONDITIONS, DISTRICT, HEATING, enum, only, string
+from aarohan_core.validate import AGE_BANDS, CONDITIONS, DISTRICT, HEATING, enum, number, only, string
 
-HOUSEHOLD_FIELDS = {"districtId", "heating", "name"}
+HOUSEHOLD_FIELDS = {"districtId", "heating", "name", "lat", "lon"}
 MEMBER_FIELDS = {"nickname", "relation", "ageBand", "conditions"}
 MAX_MEMBERS = 8
 
@@ -16,6 +16,14 @@ def check_household(data: dict, patch: bool = False) -> dict:
         enum(data["heating"], "heating", HEATING)
     if "name" in data:
         string(data["name"], "name", 60)
+    if ("lat" in data) != ("lon" in data):
+        raise ValueError("give lat and lon together")
+    for k, lo, hi in (("lat", 6, 38), ("lon", 68, 98)):  # India bounding box
+        if k in data:
+            number(data[k], k)
+            if not lo <= data[k] <= hi:
+                raise ValueError(f"{k} must be within India")
+            data[k] = round(data[k], 2)  # ~1 km: enough for catchment counts, not a home address
     return data
 
 
@@ -40,5 +48,5 @@ def household_view(items: list[dict]) -> dict | None:
     meta = next((i for i in items if i["sk"] == "meta"), None)
     if meta is None:
         return None
-    out = {k: meta[k] for k in ("householdId", "ownerUserId", "districtId", "heating", "name") if k in meta}
+    out = {k: meta[k] for k in ("householdId", "ownerUserId", "districtId", "heating", "name", "lat", "lon") if k in meta}
     return out | {"members": [member_view(i) for i in items if i["sk"].startswith("member#")]}

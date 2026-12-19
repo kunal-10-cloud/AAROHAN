@@ -1,0 +1,15 @@
+{
+  "hospitalId": "UP-KNP-H01",
+  "radiusKm": 10.0,
+  "generatedAt": "2026-12-19T20:00:00+05:30",
+  "groups": {
+    "elderly": {"members": 42, "highNow": 11, "dangerNow": 6, "dangerTonight": 9},
+    "children": {"members": 37, "highNow": 8, "dangerNow": "<5", "dangerTonight": 5},
+    "asthmaCopd": {"members": 18, "highNow": 7, "dangerNow": 5, "dangerTonight": 8},
+    "cardiacHypertension": {"members": 26, "highNow": 6, "dangerNow": "<5", "dangerTonight": 6},
+    "pregnant": {"members": "<5", "highNow": "<5", "dangerNow": "<5", "dangerTonight": "<5"}
+  },
+  "total": {"members": 131, "highNow": 24, "dangerNow": 12, "dangerTonight": 21},
+  "surgeWeight": 1.12,
+  "dataLabel": "Estimated"
+}

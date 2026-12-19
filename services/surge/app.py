@@ -1,5 +1,6 @@
 """Phase 5 surge. Scheduled (EventBridge, no routeKey): forecast every district and hospital into SurgeForecast and
-publish surge.alert. API: GET /forecast/hospitals/{hospitalId} and GET /forecast/districts/{districtId}."""
+publish surge.alert. API: GET /forecast/hospitals/{hospitalId}, GET /forecast/districts/{districtId} and
+GET /hospitals/{hospitalId}/catchment."""
 import json
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -8,6 +9,14 @@ from aarohan_core.adapters.dynamo import plain, put, query, scan
 from aarohan_core.adapters.events import event_port
 from aarohan_core.auth import Unauthorized, identity
 from aarohan_core.authz import is_allowed
+from aarohan_core.catchment import (
+    RADIUS_KM,
+    counts,
+    households,
+    members_near,
+    public_counts,
+    weights,
+)
 from aarohan_core.hospitals import attrs
 from aarohan_core.http import resp
 from aarohan_core.ingest import IST
@@ -35,7 +44,7 @@ def _point(item: dict) -> dict:
     return {k: item.get(k) for k in keys if k in item}
 
 
-def run_district(d: dict, snaps: dict[str, dict], now: datetime, events) -> int:
+def run_district(d: dict, snaps: dict[str, dict], now: datetime, events, hhs: list[dict] = ()) -> int:
     """Forecast one district and its hospitals; returns the number of alerts sent."""
     today = now.date()
     span = ((today - timedelta(days=1)).isoformat(), (today + timedelta(days=8)).isoformat())
@@ -44,6 +53,9 @@ def run_district(d: dict, snaps: dict[str, dict], now: datetime, events) -> int:
     hospitals = plain(query("Hospitals", "districtId", d["districtId"]))
     hs = {h["hospitalId"]: snaps.get(h["hospitalId"]) for h in hospitals}
     split = shares(hs)
+    # Estimated: scale each hospital's share by its vulnerable registered users vs the district average (0.8-1.2).
+    w = weights(hospitals, hhs)
+    split = {h: {c: v * w[h] for c, v in s.items()} for h, s in split.items()}
     stamp = {"generatedAt": now.isoformat(timespec="seconds"), "expiresAt": int(now.timestamp()) + TTL_DAYS * 86400}
     for p in points:
         put("SurgeForecast", p | stamp | {"scope": f"district#{d['districtId']}", "sk": f"date#{p['date']}#{p['category']}"})
@@ -68,10 +80,11 @@ def run(now: datetime | None = None, events=None) -> dict:
     now = now or datetime.now(IST)
     events = events or event_port()
     snaps = {s["hospitalId"]: s for s in scan("HospitalSnapshot")}
+    hhs = households(scan("Households"))  # shortcut: full scan; add a byDistrict index past a few thousand households
     alerts, failed = 0, []
     for d in DISTRICTS:
         try:
-            alerts += run_district(d, snaps, now, events)
+            alerts += run_district(d, snaps, now, events, hhs)
         except Exception:  # one district failing must not stop the rest
             logger.exception("surge failed", extra={"districtId": d["districtId"]})
             failed.append(d["districtId"])
@@ -85,6 +98,27 @@ def _window(items: list[dict], days: int) -> list[dict]:
                   key=lambda i: (i["date"], i["category"]))
 
 
+def catchment(user: dict, hid: str) -> dict:
+    a = attrs(hid)
+    if not is_allowed(user, "readCatchment", "Hospital", hid, a):
+        return resp(403, {"error": "forbidden"})
+    hospitals = plain(query("Hospitals", "districtId", a["districtId"]))
+    hospital = next((h for h in hospitals if h["hospitalId"] == hid), None)
+    if hospital is None:
+        return resp(404, {"error": "hospital not found"})
+    hhs = households(scan("Households"))
+    now = datetime.now(IST).replace(minute=0, second=0, microsecond=0)
+    # shortcut: everyone is scored on the hospital district's readings; a 10 km circle rarely crosses a district line.
+    readings = plain(query("Readings", "districtId", a["districtId"],
+                           (now.isoformat(), (now + timedelta(hours=11)).isoformat())))
+    terrain = next((d.get("terrain", "plains") for d in DISTRICTS if d["districtId"] == a["districtId"]), "plains")
+    raw = counts(members_near(hospital, hhs), readings, terrain)
+    total = raw.pop("total")
+    return resp(200, {"hospitalId": hid, "radiusKm": RADIUS_KM, "generatedAt": now.isoformat(timespec="seconds"),
+                      "groups": public_counts(raw), "total": public_counts({"t": total})["t"],
+                      "surgeWeight": weights(hospitals, hhs)[hid], "dataLabel": "Estimated"})
+
+
 def handler(event, context):
     route = event.get("routeKey")
     if not route:
@@ -95,6 +129,8 @@ def handler(event, context):
         return resp(401, {"error": "unauthorized"})
     params = event.get("pathParameters") or {}
     try:
+        if route == "GET /hospitals/{hospitalId}/catchment":
+            return catchment(user, params["hospitalId"])
         days = max(1, min(int((event.get("queryStringParameters") or {}).get("days", 7)), 7))
         if route == "GET /forecast/hospitals/{hospitalId}":
             hid = params["hospitalId"]
