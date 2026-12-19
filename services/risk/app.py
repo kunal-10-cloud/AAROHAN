@@ -1,17 +1,18 @@
-"""GET /households/{id}/risk, GET /meta/scoring and GET /districts/{id}/readings."""
+"""GET /households/{id}/risk, GET /meta/scoring, GET /districts/{id}/readings and GET /districts/{id}/trend."""
 import json
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 
-from aarohan_core.adapters.dynamo import query
+from aarohan_core.adapters.dynamo import get, put, query
 from aarohan_core.auth import Unauthorized, identity
 from aarohan_core.authz import is_allowed
 from aarohan_core.ingest import IST
 from aarohan_core.risk import household_risk, scoring_meta
+from aarohan_core.trend import MAX_DAYS, SOURCE_NOTE, daily, fetch
 
-TERRAIN = {d["districtId"]: d["terrain"]
-           for d in json.loads((Path(__file__).parent / "districts.json").read_text())["districts"]}
+DISTRICTS = {d["districtId"]: d for d in json.loads((Path(__file__).parent / "districts.json").read_text())["districts"]}
+TERRAIN = {k: d["terrain"] for k, d in DISTRICTS.items()}
 
 
 def _resp(code: int, body) -> dict:
@@ -22,6 +23,25 @@ def _resp(code: int, body) -> dict:
 def _readings(district_id: str, start: str, end: str) -> list[dict]:
     items = query("Readings", "districtId", district_id, (start, end))
     return [{k: (float(v) if isinstance(v, Decimal) else v) for k, v in item.items()} for item in items]
+
+
+def _trend(did: str, days: str, now: datetime) -> dict:
+    """Public environmental data, so any signed-in user may read it (no Cedar check, like /readings)."""
+    district = DISTRICTS.get(did)
+    if district is None or not (days or "30").isdigit() or not 1 <= int(days or 30) <= MAX_DAYS:
+        return _resp(400, {"error": "unknown districtId or days not 1..30"})
+    key = {"districtId": did, "ts": f"trend#{now.date().isoformat()}"}  # one cached row per district per IST day
+    cached = get("Readings", key)
+    if cached:
+        points = json.loads(cached["points"])
+    else:
+        try:
+            points = daily(*fetch(district, now.date()), now.date(), MAX_DAYS)
+        except Exception:  # noqa: BLE001 - upstream down and no snapshot
+            return _resp(503, {"error": "trend source unavailable"})
+        put("Readings", key | {"points": json.dumps(points), "expiresAt": int(now.timestamp()) + 2 * 86400})
+    return _resp(200, {"districtId": did, "source": SOURCE_NOTE, "dataKind": "modelled",
+                       "points": points[MAX_DAYS - int(days or 30):]})
 
 
 def handler(event, context):
@@ -40,6 +60,9 @@ def handler(event, context):
         start = q.get("from") or now.isoformat()
         end = q.get("to") or (now + timedelta(hours=72)).isoformat()
         return _resp(200, _readings(params["districtId"], start, end))
+
+    if route == "GET /districts/{districtId}/trend":
+        return _trend(params.get("districtId", ""), (event.get("queryStringParameters") or {}).get("days", ""), now)
 
     hid = params["householdId"]
     items = query("Households", "householdId", hid)

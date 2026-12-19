@@ -77,5 +77,6 @@
   "amb_out": "Kharab/bandh",
   "ambAdd": "Ambulance jodein",
   "regNo": "Registration number",
-  "ambType": "Type"
+  "ambType": "Type",
+  "trend": {"title": "Hawa aur mausam ka trend", "modelled": "Modelled", "lag": "Aaj kharab hawa → 1 din baad zyada saans ke mareez.", "today": "Aaj ka AQI", "aqiChart": "Roz ka AQI, pichhle {{days}} din aur agle 3 din", "bar": "{{day}}: AQI {{aqi}}, {{cat}}", "barForecast": "{{day}} (forecast): AQI {{aqi}}, {{cat}}", "next": "Agle 3 din (forecast)", "past": "Pichhla", "forecast": "Forecast", "minTemp": "Min taapmaan", "minVis": "Min visibility", "lowest": "sabse kam {{v}}, {{day}} ko", "source": "Source: {{src}}. Roz ka 24 ghante ka average.", "noData": "Data nahi", "c_good": "Achha", "c_satisfactory": "Theek", "c_moderate": "Madhyam", "c_poor": "Kharab", "c_veryPoor": "Bahut kharab", "c_severe": "Gambhir"}
 }

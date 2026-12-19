@@ -89,9 +89,17 @@ Resources:
       CodeUri: ../services/risk/
       Handler: app.handler
       Layers: [!Ref CoreLayer]
+      Timeout: 30  # trend cache miss fetches two Open-Meteo series
+      Environment:
+        Variables:
+          SNAPSHOT_DIR: /tmp/snapshots
       Policies:
         - DynamoDBReadPolicy: { TableName: !Ref ReadingsTable }
         - DynamoDBReadPolicy: { TableName: !Ref HouseholdsTable }
+        - Statement:  # trend cache row (ts = trend#<date>) in Readings
+            - Effect: Allow
+              Action: [dynamodb:PutItem]
+              Resource: !GetAtt ReadingsTable.Arn
       Events:
         HouseholdRisk:
           Type: HttpApi
@@ -99,6 +107,9 @@ Resources:
         DistrictReadings:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Path: "/districts/{districtId}/readings", Method: GET }
+        DistrictTrend:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/districts/{districtId}/trend", Method: GET }
         ScoringMeta:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Path: /meta/scoring, Method: GET }

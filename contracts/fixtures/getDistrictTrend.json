@@ -1,0 +1,313 @@
+{
+ "districtId": "UP-KNP",
+ "source": "Open-Meteo air-quality (CAMS) and weather models; modelled, not station readings",
+ "dataKind": "modelled",
+ "points": [
+  {
+   "date": "2026-11-19",
+   "kind": "observed",
+   "pm25": 105.4,
+   "pm10": 112.2,
+   "aqiIn": 250,
+   "minTempC": 14.6,
+   "minVisibilityM": 5100.0
+  },
+  {
+   "date": "2026-11-20",
+   "kind": "observed",
+   "pm25": 97.3,
+   "pm10": 102.2,
+   "aqiIn": 223,
+   "minTempC": 16.0,
+   "minVisibilityM": 4340.0
+  },
+  {
+   "date": "2026-11-21",
+   "kind": "observed",
+   "pm25": 51.9,
+   "pm10": 54.6,
+   "aqiIn": 86,
+   "minTempC": 17.5,
+   "minVisibilityM": 5780.0
+  },
+  {
+   "date": "2026-11-22",
+   "kind": "observed",
+   "pm25": 39.2,
+   "pm10": 42.0,
+   "aqiIn": 65,
+   "minTempC": 19.7,
+   "minVisibilityM": 6400.0
+  },
+  {
+   "date": "2026-11-23",
+   "kind": "observed",
+   "pm25": 93.6,
+   "pm10": 98.6,
+   "aqiIn": 210,
+   "minTempC": 16.6,
+   "minVisibilityM": 5740.0
+  },
+  {
+   "date": "2026-11-24",
+   "kind": "observed",
+   "pm25": 76.5,
+   "pm10": 78.1,
+   "aqiIn": 154,
+   "minTempC": 15.2,
+   "minVisibilityM": 5720.0
+  },
+  {
+   "date": "2026-11-25",
+   "kind": "observed",
+   "pm25": 87.4,
+   "pm10": 90.2,
+   "aqiIn": 191,
+   "minTempC": 14.5,
+   "minVisibilityM": 5020.0
+  },
+  {
+   "date": "2026-11-26",
+   "kind": "observed",
+   "pm25": 110.6,
+   "pm10": 114.8,
+   "aqiIn": 268,
+   "minTempC": 14.3,
+   "minVisibilityM": 5720.0
+  },
+  {
+   "date": "2026-11-27",
+   "kind": "observed",
+   "pm25": 145.7,
+   "pm10": 150.4,
+   "aqiIn": 320,
+   "minTempC": 14.1,
+   "minVisibilityM": 5680.0
+  },
+  {
+   "date": "2026-11-28",
+   "kind": "observed",
+   "pm25": 185.8,
+   "pm10": 189.9,
+   "aqiIn": 351,
+   "minTempC": 14.3,
+   "minVisibilityM": 5000.0
+  },
+  {
+   "date": "2026-11-29",
+   "kind": "observed",
+   "pm25": 150.5,
+   "pm10": 155.0,
+   "aqiIn": 324,
+   "minTempC": 13.9,
+   "minVisibilityM": 4240.0
+  },
+  {
+   "date": "2026-11-30",
+   "kind": "observed",
+   "pm25": 175.9,
+   "pm10": 181.2,
+   "aqiIn": 343,
+   "minTempC": 13.6,
+   "minVisibilityM": 4220.0
+  },
+  {
+   "date": "2026-12-01",
+   "kind": "observed",
+   "pm25": 208.8,
+   "pm10": 215.5,
+   "aqiIn": 368,
+   "minTempC": 13.5,
+   "minVisibilityM": 5620.0
+  },
+  {
+   "date": "2026-12-02",
+   "kind": "observed",
+   "pm25": 220.8,
+   "pm10": 227.8,
+   "aqiIn": 378,
+   "minTempC": 13.7,
+   "minVisibilityM": 4940.0
+  },
+  {
+   "date": "2026-12-03",
+   "kind": "observed",
+   "pm25": 167.0,
+   "pm10": 171.7,
+   "aqiIn": 336,
+   "minTempC": 13.3,
+   "minVisibilityM": 3380.0
+  },
+  {
+   "date": "2026-12-04",
+   "kind": "observed",
+   "pm25": 116.3,
+   "pm10": 117.9,
+   "aqiIn": 287,
+   "minTempC": 13.1,
+   "minVisibilityM": 4200.0
+  },
+  {
+   "date": "2026-12-05",
+   "kind": "observed",
+   "pm25": 132.6,
+   "pm10": 133.8,
+   "aqiIn": 310,
+   "minTempC": 13.4,
+   "minVisibilityM": 5000.0
+  },
+  {
+   "date": "2026-12-06",
+   "kind": "observed",
+   "pm25": 119.3,
+   "pm10": 120.3,
+   "aqiIn": 298,
+   "minTempC": 15.3,
+   "minVisibilityM": 4280.0
+  },
+  {
+   "date": "2026-12-07",
+   "kind": "observed",
+   "pm25": 78.5,
+   "pm10": 81.5,
+   "aqiIn": 161,
+   "minTempC": 16.4,
+   "minVisibilityM": 5020.0
+  },
+  {
+   "date": "2026-12-08",
+   "kind": "observed",
+   "pm25": 30.8,
+   "pm10": 32.2,
+   "aqiIn": 50,
+   "minTempC": 14.8,
+   "minVisibilityM": 6320.0
+  },
+  {
+   "date": "2026-12-09",
+   "kind": "observed",
+   "pm25": 41.1,
+   "pm10": 43.3,
+   "aqiIn": 68,
+   "minTempC": 15.0,
+   "minVisibilityM": 6280.0
+  },
+  {
+   "date": "2026-12-10",
+   "kind": "observed",
+   "pm25": 74.4,
+   "pm10": 81.4,
+   "aqiIn": 147,
+   "minTempC": 15.0,
+   "minVisibilityM": 4940.0
+  },
+  {
+   "date": "2026-12-11",
+   "kind": "observed",
+   "pm25": 95.1,
+   "pm10": 104.1,
+   "aqiIn": 215,
+   "minTempC": 15.9,
+   "minVisibilityM": 4200.0
+  },
+  {
+   "date": "2026-12-12",
+   "kind": "observed",
+   "pm25": 118.7,
+   "pm10": 130.0,
+   "aqiIn": 296,
+   "minTempC": 17.4,
+   "minVisibilityM": 2120.0
+  },
+  {
+   "date": "2026-12-13",
+   "kind": "observed",
+   "pm25": 66.2,
+   "pm10": 74.7,
+   "aqiIn": 119,
+   "minTempC": 14.6,
+   "minVisibilityM": 2180.0
+  },
+  {
+   "date": "2026-12-14",
+   "kind": "observed",
+   "pm25": 49.4,
+   "pm10": 54.2,
+   "aqiIn": 82,
+   "minTempC": 11.3,
+   "minVisibilityM": 4900.0
+  },
+  {
+   "date": "2026-12-15",
+   "kind": "observed",
+   "pm25": 57.0,
+   "pm10": 58.8,
+   "aqiIn": 95,
+   "minTempC": 10.5,
+   "minVisibilityM": 5500.0
+  },
+  {
+   "date": "2026-12-16",
+   "kind": "observed",
+   "pm25": 85.4,
+   "pm10": 87.4,
+   "aqiIn": 184,
+   "minTempC": 9.5,
+   "minVisibilityM": 4820.0
+  },
+  {
+   "date": "2026-12-17",
+   "kind": "observed",
+   "pm25": 132.4,
+   "pm10": 136.6,
+   "aqiIn": 310,
+   "minTempC": 9.4,
+   "minVisibilityM": 2160.0
+  },
+  {
+   "date": "2026-12-18",
+   "kind": "observed",
+   "pm25": 88.0,
+   "pm10": 90.7,
+   "aqiIn": 193,
+   "minTempC": 10.5,
+   "minVisibilityM": 4880.0
+  },
+  {
+   "date": "2026-12-19",
+   "kind": "observed",
+   "pm25": 65.6,
+   "pm10": 68.0,
+   "aqiIn": 117,
+   "minTempC": 9.7,
+   "minVisibilityM": 4840.0
+  },
+  {
+   "date": "2026-12-20",
+   "kind": "forecast",
+   "pm25": 68.6,
+   "pm10": 70.6,
+   "aqiIn": 127,
+   "minTempC": 10.8,
+   "minVisibilityM": 4140.0
+  },
+  {
+   "date": "2026-12-21",
+   "kind": "forecast",
+   "pm25": 93.6,
+   "pm10": 99.2,
+   "aqiIn": 210,
+   "minTempC": 11.3,
+   "minVisibilityM": 3360.0
+  },
+  {
+   "date": "2026-12-22",
+   "kind": "forecast",
+   "pm25": 127.2,
+   "pm10": 143.5,
+   "aqiIn": 306,
+   "minTempC": 12.8,
+   "minVisibilityM": 2200.0
+  }
+ ]
+}
