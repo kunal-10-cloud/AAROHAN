@@ -47,3 +47,11 @@ handlers.push(
 // C3: child triage (contracts/fixtures/postTriage.json)
 import postTriage from '../../../contracts/fixtures/postTriage.json'
 handlers.push(http.post('*/triage', json(postTriage)))
+// C2 surge forecast (Phase 5)
+import getDistrictForecast from '../../../contracts/fixtures/getDistrictForecast.json'
+import getHospitalForecast from '../../../contracts/fixtures/getHospitalForecast.json'
+
+handlers.push(
+  http.get('*/forecast/hospitals/:hospitalId', json(getHospitalForecast)),
+  http.get('*/forecast/districts/:districtId', json(getDistrictForecast)),
+)

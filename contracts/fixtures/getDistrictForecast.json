@@ -1,0 +1,232 @@
+{
+  "districtId": "UP-KNP",
+  "generatedAt": "2026-12-20T06:00:00+05:30",
+  "series": [
+    {
+      "date": "2026-12-20",
+      "category": "cardiac",
+      "expected": 21.6,
+      "low": 21.2,
+      "high": 21.9,
+      "drivers": [
+        "Cold wave - more heart cases"
+      ]
+    },
+    {
+      "date": "2026-12-20",
+      "category": "paeds",
+      "expected": 14.6,
+      "low": 13.6,
+      "high": 15.7,
+      "drivers": [
+        "Severe air pollution (AQI) - more children with asthma",
+        "Flu season - more sick children"
+      ]
+    },
+    {
+      "date": "2026-12-20",
+      "category": "resp",
+      "expected": 37.3,
+      "low": 33.3,
+      "high": 41.4,
+      "drivers": [
+        "Severe air pollution (AQI) - more breathing cases"
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "category": "cardiac",
+      "expected": 21.6,
+      "low": 21.2,
+      "high": 21.9,
+      "drivers": [
+        "Cold wave - more heart cases"
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "category": "paeds",
+      "expected": 15.1,
+      "low": 13.9,
+      "high": 16.3,
+      "drivers": [
+        "Severe air pollution (AQI) - more children with asthma",
+        "Flu season - more sick children"
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "category": "resp",
+      "expected": 39.5,
+      "low": 34.2,
+      "high": 44.7,
+      "drivers": [
+        "Severe air pollution (AQI) - more breathing cases"
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "category": "cardiac",
+      "expected": 21.6,
+      "low": 21.2,
+      "high": 21.9,
+      "drivers": [
+        "Cold wave - more heart cases"
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "category": "paeds",
+      "expected": 15.6,
+      "low": 14.2,
+      "high": 17.0,
+      "drivers": [
+        "Severe air pollution (AQI) - more children with asthma",
+        "Flu season - more sick children"
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "category": "resp",
+      "expected": 41.6,
+      "low": 35.2,
+      "high": 48.1,
+      "drivers": [
+        "Severe air pollution (AQI) - more breathing cases"
+      ]
+    },
+    {
+      "date": "2026-12-23",
+      "category": "cardiac",
+      "expected": 21.6,
+      "low": 21.2,
+      "high": 21.9,
+      "drivers": [
+        "Cold wave - more heart cases"
+      ]
+    },
+    {
+      "date": "2026-12-23",
+      "category": "paeds",
+      "expected": 16.0,
+      "low": 14.5,
+      "high": 17.5,
+      "drivers": [
+        "Severe air pollution (AQI) - more children with asthma",
+        "Flu season - more sick children"
+      ]
+    },
+    {
+      "date": "2026-12-23",
+      "category": "resp",
+      "expected": 43.3,
+      "low": 35.9,
+      "high": 50.8,
+      "drivers": [
+        "Severe air pollution (AQI) - more breathing cases"
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "category": "cardiac",
+      "expected": 21.6,
+      "low": 21.2,
+      "high": 21.9,
+      "drivers": [
+        "Cold wave - more heart cases"
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "category": "paeds",
+      "expected": 16.0,
+      "low": 14.5,
+      "high": 17.6,
+      "drivers": [
+        "Severe air pollution (AQI) - more children with asthma",
+        "Flu season - more sick children"
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "category": "resp",
+      "expected": 43.5,
+      "low": 36.0,
+      "high": 51.0,
+      "drivers": [
+        "Severe air pollution (AQI) - more breathing cases"
+      ]
+    },
+    {
+      "date": "2026-12-25",
+      "category": "cardiac",
+      "expected": 21.6,
+      "low": 21.2,
+      "high": 21.9,
+      "drivers": [
+        "Cold wave - more heart cases"
+      ]
+    },
+    {
+      "date": "2026-12-25",
+      "category": "paeds",
+      "expected": 16.0,
+      "low": 14.5,
+      "high": 17.6,
+      "drivers": [
+        "Severe air pollution (AQI) - more children with asthma",
+        "Flu season - more sick children"
+      ]
+    },
+    {
+      "date": "2026-12-25",
+      "category": "resp",
+      "expected": 43.5,
+      "low": 36.0,
+      "high": 51.0,
+      "drivers": [
+        "Severe air pollution (AQI) - more breathing cases"
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "category": "cardiac",
+      "expected": 21.6,
+      "low": 21.2,
+      "high": 21.9,
+      "drivers": [
+        "Cold wave - more heart cases"
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "category": "paeds",
+      "expected": 16.0,
+      "low": 14.5,
+      "high": 17.6,
+      "drivers": [
+        "Severe air pollution (AQI) - more children with asthma",
+        "Flu season - more sick children"
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "category": "resp",
+      "expected": 43.5,
+      "low": 36.0,
+      "high": 51.0,
+      "drivers": [
+        "Severe air pollution (AQI) - more breathing cases"
+      ]
+    }
+  ],
+  "hospitals": [
+    {
+      "hospitalId": "UP-KNP-H01",
+      "name": "Lala Lajpat Rai Hospital (Hallet)",
+      "peakRatio": 1.1,
+      "peakDate": "2026-12-23",
+      "peakCategory": "paeds"
+    }
+  ]
+}
