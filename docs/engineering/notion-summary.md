@@ -47,7 +47,6 @@ Details and the RACI table: `docs/engineering/ownership.md`.
 - One branch per ticket (`feat/<ticket-id>-slug`) and one PR per branch. **The partner reviews**, and CI must be green before merge.
 - Any change to the API contract needs both people. Fixtures, mocks and contract tests are updated in the same PR.
 - Make the smallest complete change. Commits carry no AI attribution lines.
-- Claude Code skills in the repo (`.claude/skills/`) run the routine steps: implement-ticket, contract-change, add-endpoint, add-screen, review-pr, integrate-and-verify, deploy-aws, demo-prep.
 
 Details: `docs/engineering/workflow.md`.
 
