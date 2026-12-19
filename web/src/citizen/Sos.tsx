@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../shared/api'
 import { DISTRICTS, SOS_TYPES, btn, btnGhost, btnPrimary, getPosition, hhmm, input, type Household, type Sos } from './data'
 import { Status } from './forms'
@@ -9,8 +9,9 @@ import { Status } from './forms'
 export function SosConfirm({ household }: { household: Household }) {
   const { t } = useTranslation('citizen')
   const nav = useNavigate()
-  const [memberId, setMemberId] = useState(household.members[0]?.memberId ?? '')
-  const [type, setType] = useState('')
+  const draft = useLocation().state as { memberId?: string; type?: string } | null  // prefilled by Saathi; still needs confirm
+  const [memberId, setMemberId] = useState(draft?.memberId ?? household.members[0]?.memberId ?? '')
+  const [type, setType] = useState(draft?.type ?? '')
   const [confirming, setConfirming] = useState(false)
   const send = useMutation({
     mutationFn: async () => {

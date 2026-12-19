@@ -1,0 +1,35 @@
+{
+  "householdId": "h_knp_0001",
+  "lang": "en",
+  "source": "templates",
+  "members": [
+    {
+      "memberId": "m_01",
+      "nickname": "Papa",
+      "level": "danger",
+      "advice": [
+        "It is very cold, especially early morning and night.",
+        "A heart condition or high BP makes this riskier."
+      ]
+    },
+    {
+      "memberId": "m_02",
+      "nickname": "Mummy",
+      "level": "danger",
+      "advice": [
+        "It is very cold, especially early morning and night.",
+        "Heating in a closed room can build up deadly gas (CO)."
+      ]
+    },
+    {
+      "memberId": "m_03",
+      "nickname": "Chintu",
+      "level": "danger",
+      "advice": [
+        "The air is badly polluted today.",
+        "Asthma or COPD makes the lungs more sensitive to this.",
+        "Small children feel this more."
+      ]
+    }
+  ]
+}

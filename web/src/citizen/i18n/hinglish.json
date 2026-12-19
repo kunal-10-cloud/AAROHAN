@@ -1,5 +1,5 @@
 {
-  "nav": { "home": "Home", "help": "Madad dhoondhein", "household": "Parivaar" },
+  "nav": { "home": "Home", "help": "Madad dhoondhein", "household": "Parivaar", "saathi": "Saathi" },
   "loading": "Load ho raha hai…",
   "error": "Kuch gadbad ho gayi. Dobara koshish karein.",
   "retry": "Dobara koshish karein",
@@ -105,5 +105,28 @@
     "note": "Aspatal ka sandesh",
     "checking": "Har 5 second mein check ho raha hai",
     "history": "Timeline"
+  },
+  "saathi": {
+    "title": "Sardi Saathi",
+    "intro": "Aaj ka khatra, hospital ya kya karein, poochhiye. Hindi ya English mein likhein ya bolein.",
+    "chips": [
+      "Kya aaj bahar jaana theek hai?",
+      "Sabse paas hospital",
+      "Aaj raat angithi ka khatra"
+    ],
+    "placeholder": "Apna sawaal likhein",
+    "send": "Bhejein",
+    "sending": "Saathi soch raha hai…",
+    "micStart": "Bolein",
+    "micStop": "Sunna band karein",
+    "listening": "Sun raha hai… bhejne se pehle text badal sakte hain.",
+    "noMic": "Is browser mein bol kar likhna nahi chalta.",
+    "speak": "Jawab sunaayein",
+    "you": "Aap",
+    "bot": "Saathi",
+    "emergencyTitle": "Emergency",
+    "alertHospital": "Hospital ko alert",
+    "icu": "ICU khaali {{n}}",
+    "notAdvice": "Saathi general salah deta hai, diagnosis nahi."
   }
 }

@@ -1,5 +1,5 @@
 {
-  "nav": { "home": "Home", "help": "Find help", "household": "Family" },
+  "nav": { "home": "Home", "help": "Find help", "household": "Family", "saathi": "Saathi" },
   "loading": "Loading…",
   "error": "Something went wrong. Please try again.",
   "retry": "Try again",
@@ -105,5 +105,28 @@
     "note": "Message from hospital",
     "checking": "Checking every 5 seconds",
     "history": "Timeline"
+  },
+  "saathi": {
+    "title": "Sardi Saathi",
+    "intro": "Ask about today's risk, hospitals or what to do. Type or speak in Hindi or English.",
+    "chips": [
+      "Is it safe outside today?",
+      "Nearest hospital",
+      "Tonight's angithi risk"
+    ],
+    "placeholder": "Type your question",
+    "send": "Send",
+    "sending": "Saathi is thinking…",
+    "micStart": "Speak",
+    "micStop": "Stop listening",
+    "listening": "Listening… you can edit the text before sending.",
+    "noMic": "Voice input is not supported in this browser.",
+    "speak": "Read replies aloud",
+    "you": "You",
+    "bot": "Saathi",
+    "emergencyTitle": "Emergency",
+    "alertHospital": "Alert hospital",
+    "icu": "ICU free {{n}}",
+    "notAdvice": "Saathi gives general guidance, not a diagnosis."
   }
 }

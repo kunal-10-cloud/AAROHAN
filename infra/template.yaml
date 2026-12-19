@@ -271,6 +271,36 @@ Resources:
           Projection: { ProjectionType: ALL }
       TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true }
 
+  SaathiFunction:  # Phase 4 Saathi chat + R-05 advice. shortcut: untested on AWS, verify after first deploy
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/saathi/
+      Handler: app.handler
+      Layers: [!Ref CoreLayer]
+      Timeout: 29  # API Gateway HTTP API caps at 30 s
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref ReadingsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HouseholdsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref UsersTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalSnapshotTable }
+        - Statement:
+            - Effect: Allow
+              Action: [bedrock:InvokeModel]  # Converse is authorised as InvokeModel
+              Resource:
+                - !Sub "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-4-5*"
+                - !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/us.anthropic.claude-haiku-4-5*"
+            - Effect: Allow
+              Action: [polly:SynthesizeSpeech]
+              Resource: "*"  # Polly has no resource-level permissions
+      Events:
+        SaathiChat:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /saathi/chat, Method: POST }
+        HouseholdAdvice:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/households/{householdId}/advice", Method: GET }
+
 Outputs:
   ApiUrl:
     Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com"
