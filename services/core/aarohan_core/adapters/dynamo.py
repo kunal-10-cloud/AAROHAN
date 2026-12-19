@@ -77,6 +77,13 @@ def put(name: str, item: dict, if_absent: str | None = None) -> bool:
     return True
 
 
+def increment(name: str, key: dict, attr: str, expires_at: int) -> int:
+    """Atomically add 1 to `attr` (creating the item) and return the new value."""
+    r = table(name).update_item(Key=key, UpdateExpression=f"ADD {attr} :one SET expiresAt = :exp",
+                                ExpressionAttributeValues={":one": 1, ":exp": expires_at}, ReturnValues="UPDATED_NEW")
+    return int(r["Attributes"][attr])
+
+
 def delete(name: str, key: dict) -> None:
     table(name).delete_item(Key=key)
 

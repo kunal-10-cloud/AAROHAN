@@ -271,6 +271,48 @@ Resources:
           Projection: { ProjectionType: ALL }
       TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true }
 
+  # ---- C3: SOS re-route + rate limit, child triage ----
+  SosRateLimitPolicy:  # POST /sos increments an hourly counter item in Households
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyName: sos-rate-limit
+      Roles: [!Ref SosFunctionRole]
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action: [dynamodb:UpdateItem]
+            Resource: !GetAtt HouseholdsTable.Arn
+
+  SosEscalateFunction:  # Phase 11 P11-FR15: unacknowledged after 5 min -> next-best hospital
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/sos/
+      Handler: escalate.handler
+      Layers: [!Ref CoreLayer]
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalSnapshotTable }
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:Scan, dynamodb:GetItem, dynamodb:PutItem]
+              Resource: !GetAtt SosTable.Arn
+      Events:
+        EveryMinute:
+          Type: ScheduleV2
+          Properties: { ScheduleExpression: "rate(1 minute)" }
+
+  TriageFunction:  # Phase 8c X-05: child symptom triage, fixed rules, stores nothing
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../services/triage/
+      Handler: app.handler
+      Layers: [!Ref CoreLayer]
+      Events:
+        PostTriage:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /triage, Method: POST }
+
 Outputs:
   ApiUrl:
     Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com"
