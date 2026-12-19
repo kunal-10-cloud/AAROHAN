@@ -27,5 +27,17 @@
     "district": "District",
     "authority": "Health authority",
     "admin": "Admin"
-  }
+  },
+  "notifications": "Notifications",
+  "notificationsUnread": "Notifications, {{count}} unread",
+  "pushOn": "Turn on browser alerts",
+  "pushEnabled": "Browser alerts are on",
+  "pushFailed": "Could not turn on browser alerts",
+  "loadingNotes": "Loading…",
+  "notesError": "Could not load notifications",
+  "noNotes": "No notifications yet",
+  "openNote": "Open",
+  "markRead": "Mark as read",
+  "approvals": "Approvals",
+  "signUpLink": "New here? Sign up"
 }

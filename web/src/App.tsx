@@ -5,6 +5,8 @@ import Login from './shared/Login'
 import { AREA_OF, getSession, type Area } from './shared/auth'
 import CitizenApp from './citizen'
 import HospitalApp from './hospital'
+import AdminApp, { Approvals, Signup } from './admin'
+import NotificationsPage from './shared/Notifications'
 
 const AREAS: Area[] = ['citizen', 'hospital', 'district', 'authority', 'admin']
 
@@ -15,6 +17,7 @@ function AreaPage({ area }: { area: Area }) {
   if (AREA_OF[s.role] !== area) return <Navigate to={`/${AREA_OF[s.role]}`} replace />
   if (area === 'citizen') return <CitizenApp />
   if (area === 'hospital') return <HospitalApp />
+  if (area === 'admin') return <AdminApp />
   return (
     <section>
       <h1 className="text-2xl font-bold">{t(`areas.${area}`)}</h1>
@@ -36,6 +39,9 @@ export default function App() {
         <Route element={<Layout />}>
           <Route path="/login" element={<Login />} />
           {AREAS.map((a) => <Route key={a} path={`/${a}/*`} element={<AreaPage area={a} />} />)}
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/notifications" element={getSession() ? <NotificationsPage /> : <Navigate to="/login" replace />} />
+          <Route path="/approvals" element={getSession()?.role === 'hospital_admin' ? <Approvals /> : <Home />} />
           <Route path="*" element={<Home />} />
         </Route>
       </Routes>

@@ -2,6 +2,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { LANGS } from './i18n'
 import { AREA_OF, clearSession, getSession } from './auth'
+import { Bell } from './Notifications'
 
 const focus = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-amber-600'
 
@@ -31,6 +32,12 @@ export default function Layout() {
               </NavLink>
             </nav>
           )}
+          {session?.role === 'hospital_admin' && (
+            <NavLink to="/approvals" className={`inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-amber-900 hover:bg-amber-100 ${focus}`}>
+              {t('approvals')}
+            </NavLink>
+          )}
+          {session && <Bell />}
           <label className="sr-only" htmlFor="lang">{t('language')}</label>
           <select
             id="lang"
