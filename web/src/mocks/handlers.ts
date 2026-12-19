@@ -29,6 +29,7 @@ import getReplay from '../../../contracts/fixtures/getReplay.json'
 import getDistrictOverview from '../../../contracts/fixtures/getDistrictOverview.json'
 import getDistrictForecast from '../../../contracts/fixtures/getDistrictForecast.json'
 import getHospitalForecast from '../../../contracts/fixtures/getHospitalForecast.json'
+import getHospitalCatchment from '../../../contracts/fixtures/getHospitalCatchment.json'
 import updateHousehold from '../../../contracts/fixtures/updateHousehold.json'
 import updateMember from '../../../contracts/fixtures/updateMember.json'
 
@@ -101,4 +102,5 @@ handlers.push(
   http.post('*/transfers/:transferId/accept', json(acceptTransfer)),
   http.post('*/transfers/:transferId/reject', json(rejectTransfer)),
   http.post('*/transfers/:transferId/status', json(updateTransferStatus)),
+  http.get('*/hospitals/:hospitalId/catchment', json(getHospitalCatchment)),
 )

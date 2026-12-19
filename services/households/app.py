@@ -1,7 +1,7 @@
 """Households: POST /households, GET /households/me, PATCH /households/{id}, member add/edit/delete (owner only)."""
 import uuid
 
-from aarohan_core.adapters.dynamo import delete, get, put, query, table
+from aarohan_core.adapters.dynamo import delete, get, plain, put, query, table
 from aarohan_core.auth import Unauthorized, identity
 from aarohan_core.authz import is_allowed
 from aarohan_core.households import (
@@ -15,7 +15,7 @@ from aarohan_core.http import body, resp
 
 
 def _household(hid: str) -> dict | None:
-    return household_view(query("Households", "householdId", hid))
+    return household_view(plain(query("Households", "householdId", hid)))  # plain: lat/lon come back as Decimal
 
 
 def handler(event, context):

@@ -77,5 +77,18 @@
   "amb_out": "Kharab/bandh",
   "ambAdd": "Ambulance jodein",
   "regNo": "Registration number",
-  "ambType": "Type"
+  "ambType": "Type",
+  "ca_title": "Aapke aas-paas ke log",
+  "ca_help": "{{km}} km ke andar registered Aarohan parivaar sadasya: {{n}}. Yeh ilaake ka ek sample hai, sab log nahi.",
+  "ca_danger": "Aaj raat danger level par",
+  "ca_group": "Samooh",
+  "ca_people": "Log",
+  "ca_dangerCol": "Aaj raat danger",
+  "ca_elderly": "Buzurg (60+)",
+  "ca_children": "Bachche (0-17)",
+  "ca_asthmaCopd": "Asthma / COPD",
+  "ca_cardiacHypertension": "Dil / BP",
+  "ca_pregnant": "Garbhvati",
+  "ca_weight": "Is ilaake ke liye aapka surge anumaan x{{w}} kiya gaya hai (Anumaanit).",
+  "ca_privacy": "Sirf total. Koi naam ya parivaar share nahi hota; 5 se kam number <5 dikhta hai."
 }

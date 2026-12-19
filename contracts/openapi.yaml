@@ -289,6 +289,16 @@ paths:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/HospitalSnapshot'}}}}
         '403': {$ref: '#/components/responses/Error'}
         '404': {$ref: '#/components/responses/Error'}
+  /hospitals/{hospitalId}/catchment:
+    parameters: [{$ref: '#/components/parameters/hospitalId'}]
+    get:
+      operationId: getHospitalCatchment
+      summary: Registered household members within 10 km by vulnerability group and risk now; aggregates only, counts under 5 shown as "<5" (staff/admin of it, its district officer, its state authority)
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/HospitalCatchment'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
   /hospitals/{hospitalId}/ambulances:
     parameters: [{$ref: '#/components/parameters/hospitalId'}]
     get:
@@ -433,6 +443,8 @@ components:
         districtId: {$ref: '#/components/schemas/DistrictId'}
         heating: {$ref: '#/components/schemas/Heating'}
         name: {type: string, maxLength: 60}
+        lat: {type: number, minimum: 6, maximum: 38, description: 'Optional home location, stored rounded to 2 decimals (~1 km); used only for hospital catchment counts'}
+        lon: {type: number, minimum: 68, maximum: 98}
     HouseholdPatch:
       type: object
       minProperties: 1
@@ -441,6 +453,8 @@ components:
         districtId: {$ref: '#/components/schemas/DistrictId'}
         heating: {$ref: '#/components/schemas/Heating'}
         name: {type: string, maxLength: 60}
+        lat: {type: number, minimum: 6, maximum: 38, description: 'Optional home location, stored rounded to 2 decimals (~1 km); used only for hospital catchment counts'}
+        lon: {type: number, minimum: 68, maximum: 98}
     Household:
       type: object
       required: [householdId, ownerUserId, districtId, heating, members]
@@ -451,6 +465,8 @@ components:
         districtId: {$ref: '#/components/schemas/DistrictId'}
         heating: {$ref: '#/components/schemas/Heating'}
         name: {type: string}
+        lat: {type: number, minimum: 6, maximum: 38, description: 'Optional home location, stored rounded to 2 decimals (~1 km); used only for hospital catchment counts'}
+        lon: {type: number, minimum: 68, maximum: 98}
         members: {type: array, maxItems: 8, items: {$ref: '#/components/schemas/Member'}}
     MemberInput:
       type: object
@@ -964,6 +980,40 @@ components:
         capacityRatio: {type: number, minimum: 0.85}
         drivers: {type: array, items: {type: string}}
         createdAt: {$ref: '#/components/schemas/Timestamp'}
+    SuppressedCount:
+      description: A count, or "<5" when below 5 so no household can be singled out
+      oneOf: [{type: integer, minimum: 5}, {type: string, enum: ['<5']}]
+    CatchmentCounts:
+      type: object
+      required: [members, highNow, dangerNow, dangerTonight]
+      additionalProperties: false
+      properties:
+        members: {$ref: '#/components/schemas/SuppressedCount'}
+        highNow: {$ref: '#/components/schemas/SuppressedCount'}
+        dangerNow: {$ref: '#/components/schemas/SuppressedCount'}
+        dangerTonight: {$ref: '#/components/schemas/SuppressedCount'}
+    HospitalCatchment:
+      type: object
+      required: [hospitalId, radiusKm, generatedAt, groups, total, surgeWeight, dataLabel]
+      additionalProperties: false
+      properties:
+        hospitalId: {$ref: '#/components/schemas/HospitalId'}
+        radiusKm: {type: number}
+        generatedAt: {$ref: '#/components/schemas/Timestamp'}
+        groups:
+          type: object
+          description: 'children is 0-17 (age bands cannot split at 12). A member can be in several groups. dangerTonight = danger in any hour of the next 12.'
+          required: [elderly, children, asthmaCopd, cardiacHypertension, pregnant]
+          additionalProperties: false
+          properties:
+            elderly: {$ref: '#/components/schemas/CatchmentCounts'}
+            children: {$ref: '#/components/schemas/CatchmentCounts'}
+            asthmaCopd: {$ref: '#/components/schemas/CatchmentCounts'}
+            cardiacHypertension: {$ref: '#/components/schemas/CatchmentCounts'}
+            pregnant: {$ref: '#/components/schemas/CatchmentCounts'}
+        total: {$ref: '#/components/schemas/CatchmentCounts'}
+        surgeWeight: {type: number, minimum: 0.8, maximum: 1.2, description: 'Estimated factor applied to this hospital share of the district surge forecast'}
+        dataLabel: {type: string, enum: [Estimated]}
     HospitalForecast:
       type: object
       required: [hospitalId, generatedAt, series, alerts]
