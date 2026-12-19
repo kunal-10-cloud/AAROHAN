@@ -1,30 +1,45 @@
-"""EventPort: publish internal events (e.g. surge.alert). Local keeps them in memory; AWS publishes to SNS."""
+"""Internal events. Local: handled in-process. AWS: put on the default EventBridge bus for the notify Lambda."""
 import json
-import os
+import logging
+
+from aarohan_core.config import settings
+from aarohan_core.http import now_iso
+
+log = logging.getLogger(__name__)
+
+
+def publish(type_: str, payload: dict, key: str) -> None:
+    """Fire and forget: a notification failure never fails the request that caused it."""
+    event = {"type": type_, "payload": payload, "ts": now_iso(), "idempotencyKey": key}
+    try:
+        if settings()["EVENT_BUS"] == "eventbridge":
+            import boto3
+
+            boto3.client("events", region_name=settings()["AWS_REGION"]).put_events(
+                Entries=[{"Source": "aarohan", "DetailType": type_, "Detail": json.dumps(event)}])
+        else:
+            from aarohan_core.notify import handle
+
+            handle(event)
+    except Exception:
+        log.exception("publish %s failed", type_)
 
 
 class LocalEvents:
+    """Records events instead of sending them (tests)."""
+
     def __init__(self):
         self.published: list[tuple[str, dict]] = []
 
     def publish(self, event_type: str, detail: dict) -> None:
         self.published.append((event_type, detail))
-        print("event", event_type, json.dumps(detail))
 
 
-class SnsEvents:
-    """# shortcut: untested (no AWS account yet, D-35); verify on first deploy."""
-
-    def __init__(self, topic_arn: str):
-        import boto3
-
-        self.topic_arn, self.sns = topic_arn, boto3.client("sns")
-
+class BusEvents:
     def publish(self, event_type: str, detail: dict) -> None:
-        self.sns.publish(TopicArn=self.topic_arn, Message=json.dumps(detail),
-                         MessageAttributes={"type": {"DataType": "String", "StringValue": event_type}})
+        key = ":".join([event_type] + [str(detail.get(k, "")) for k in ("hospitalId", "date", "category")])
+        publish(event_type, detail, key)
 
 
 def event_port():
-    arn = os.environ.get("EVENTS_TOPIC_ARN")
-    return SnsEvents(arn) if arn else LocalEvents()
+    return BusEvents()

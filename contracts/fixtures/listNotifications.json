@@ -1,0 +1,4 @@
+{"unread": 1, "items": [
+  {"notificationId": "a1b2c3d4e5f6", "type": "sos.created", "title": "SOS raised", "body": "An SOS (chestPain) needs a response.", "link": "/hospital/sos", "read": false, "createdAt": "2026-12-19T22:41:07+05:30"},
+  {"notificationId": "f6e5d4c3b2a1", "type": "surge.alert", "title": "Surge alert", "body": "Expected demand at UP-KNP-H01 is near capacity.", "link": "/hospital", "read": true, "createdAt": "2026-12-19T08:00:00+05:30"}
+]}

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api } from './api'
 import { AREA_OF, ROLES, saveSession, type Role } from './auth'
@@ -52,6 +52,7 @@ export default function Login() {
       >
         {busy ? t('signingIn') : t('signIn')}
       </button>
+      <Link to="/signup" className="block text-center text-amber-900 underline">{t('signUpLink')}</Link>
     </form>
   )
 }

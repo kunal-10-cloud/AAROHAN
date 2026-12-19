@@ -27,5 +27,17 @@
     "district": "ज़िला",
     "authority": "स्वास्थ्य प्राधिकरण",
     "admin": "एडमिन"
-  }
+  },
+  "notifications": "सूचनाएँ",
+  "notificationsUnread": "सूचनाएँ, {{count}} अपठित",
+  "pushOn": "ब्राउज़र अलर्ट चालू करें",
+  "pushEnabled": "ब्राउज़र अलर्ट चालू हैं",
+  "pushFailed": "ब्राउज़र अलर्ट चालू नहीं हो सके",
+  "loadingNotes": "लोड हो रहा है…",
+  "notesError": "सूचनाएँ लोड नहीं हो सकीं",
+  "noNotes": "अभी कोई सूचना नहीं",
+  "openNote": "खोलें",
+  "markRead": "पढ़ा हुआ करें",
+  "approvals": "मंज़ूरियाँ",
+  "signUpLink": "नए हैं? साइन अप करें"
 }

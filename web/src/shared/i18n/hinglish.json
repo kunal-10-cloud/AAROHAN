@@ -27,5 +27,17 @@
     "district": "District",
     "authority": "Health authority",
     "admin": "Admin"
-  }
+  },
+  "notifications": "Notifications",
+  "notificationsUnread": "Notifications, {{count}} unread",
+  "pushOn": "Browser alerts chalu karein",
+  "pushEnabled": "Browser alerts chalu hain",
+  "pushFailed": "Browser alerts chalu nahi ho sake",
+  "loadingNotes": "Load ho raha hai…",
+  "notesError": "Notifications load nahi ho sake",
+  "noNotes": "Abhi koi notification nahi",
+  "openNote": "Kholein",
+  "markRead": "Padha hua karein",
+  "approvals": "Manzooriyan",
+  "signUpLink": "Naye hain? Sign up karein"
 }

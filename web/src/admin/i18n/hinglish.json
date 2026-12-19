@@ -1,0 +1,9 @@
+{
+  "approvals": "Manzoori ke liye baaki", "none": "Koi manzoori ka intezaar nahi kar raha", "loading": "Load ho raha hai…", "error": "Load nahi hua. Phir koshish karein.",
+  "scope": "Daayra: {{scope}}", "since": "Aavedan {{time}}", "approve": "Manzoor karein", "reject": "Asvikaar karein",
+  "reason": "{{name}} ko asvikaar karne ka kaaran (optional)", "failed": "Yeh nahi ho paaya. Phir koshish karein.", "done": "{{name}}: {{status}}",
+  "approved": "manzoor", "rejected": "asvikaar",
+  "signUp": "Sign up", "name": "Aapka naam", "role": "Main hoon", "scopeId": "Hospital, zila ya rajya ID", "scopeHint": "Hospital ID (UP-KNP-H01), zila ID (UP-KNP) ya rajya (UP). Citizen khaali chhodein.",
+  "submit": "Sign up karein", "submitting": "Sign up ho raha hai…", "signupFailed": "Sign up nahi hua. Jaankari jaanchein aur phir koshish karein.",
+  "pending": "Dhanyavaad. Aapka account manzoori ka intezaar kar raha hai. Manzoor hone par hum aapko batayenge.", "welcome": "Aapka sign up ho gaya.", "continue": "Aage badhein"
+}

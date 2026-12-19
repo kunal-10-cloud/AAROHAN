@@ -4,6 +4,7 @@ import uuid
 from datetime import datetime
 
 from aarohan_core.adapters.dynamo import get, increment, put, query_index, scan
+from aarohan_core.adapters.events import publish
 from aarohan_core.auth import Unauthorized, identity
 from aarohan_core.authz import is_allowed
 from aarohan_core.hospitals import attrs
@@ -56,6 +57,8 @@ def handler(event, context):
             hospital = route(scan("Hospitals"), snaps, data["lat"], data["lon"])
             sos = new_sos("sos_" + uuid.uuid4().hex[:12], hid, member, data, hospital, now_iso())
             _save(sos, user["sub"])
+            publish("sos.created", {"sosId": sos["sosId"], "householdId": hid, "hospitalId": sos.get("routedHospitalId"),
+                                    "createdBy": user["sub"], "type": sos["type"]}, f"sos.created#{sos['sosId']}")
             return resp(201, view(sos))
 
         if r == "GET /hospitals/{hospitalId}/sos":
@@ -86,6 +89,8 @@ def handler(event, context):
             return resp(409, {"error": str(e)})
         if updated is not current:
             _save(updated, item["createdBy"])
+            publish("sos.acknowledged", {"sosId": item["sosId"], "householdId": item["householdId"],
+                                         "createdBy": item["createdBy"], "note": note or ""}, f"sos.ack#{item['sosId']}")
         return resp(200, view(updated))
     except ValueError as e:
         return resp(400, {"error": str(e)})

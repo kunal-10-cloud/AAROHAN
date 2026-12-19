@@ -60,6 +60,25 @@ handlers.push(
   http.post('*/sos/:sosId/ack', json(ackSos)),
 )
 
+// C2: accounts, approvals, notifications.
+import approveAccount from '../../../contracts/fixtures/approveAccount.json'
+import getMe from '../../../contracts/fixtures/getMe.json'
+import listNotifications from '../../../contracts/fixtures/listNotifications.json'
+import listPendingAccounts from '../../../contracts/fixtures/listPendingAccounts.json'
+import rejectAccount from '../../../contracts/fixtures/rejectAccount.json'
+import signUp from '../../../contracts/fixtures/signUp.json'
+
+handlers.push(
+  http.post('*/accounts/signup', json(signUp, 201)),
+  http.get('*/me', json(getMe)),
+  http.get('*/accounts/pending', json(listPendingAccounts)),
+  http.post('*/accounts/:userId/approve', json(approveAccount)),
+  http.post('*/accounts/:userId/reject', json(rejectAccount)),
+  http.get('*/notifications', json(listNotifications)),
+  http.post('*/notifications/:notificationId/read', () => new HttpResponse(null, { status: 204 })),
+  http.post('*/me/push-subscriptions', () => new HttpResponse(null, { status: 204 })),
+)
+
 handlers.push(
   http.get('*/replay/events', json(listReplayEvents)),
   http.get('*/replay', json(getReplay)),

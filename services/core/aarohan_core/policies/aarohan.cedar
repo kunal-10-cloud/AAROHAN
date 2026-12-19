@@ -31,6 +31,9 @@ when { principal.role == "super_admin" };
 forbid (principal, action, resource)
 when { principal.status != "approved" && principal.role != "citizen" };
 
+// Hospital admins approve or reject staff sign-ups for their own hospital (D-13). Super-admin is covered above.
+permit (principal, action == Action::"approveAccount", resource is Account)
+when { principal.role == "hospital_admin" && resource.role == "hospital_staff" && principal.scopeId == resource.scopeId };
 // District overview (read-only): officers for their own district, health authority for its state.
 permit (principal, action == Action::"readDistrict", resource is District)
 when { (principal.role == "district_officer" && principal.scopeId == resource.districtId)

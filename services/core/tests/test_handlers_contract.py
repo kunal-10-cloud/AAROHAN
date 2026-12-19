@@ -51,6 +51,7 @@ def test_create_sos_matches_contract(monkeypatch):
     monkeypatch.setattr(app, "get", lambda name, key: {"userId": "u1", "householdId": "h1"} if name == "Users" else member)
     monkeypatch.setattr(app, "scan", lambda name: [HOSPITAL] if name == "Hospitals" else [SNAP])
     monkeypatch.setattr(app, "put", lambda name, item, **kw: saved.append(item))
+    monkeypatch.setattr(app, "publish", lambda *a: None)
     monkeypatch.setattr(app, "increment", lambda *a: 1)
     body = {"memberId": "M1", "type": "chestPain", "lat": 26.47, "lon": 80.32, "preciseLocation": False}
     r = app.handler(event("POST /sos", "citizen", "u1", body), None)
