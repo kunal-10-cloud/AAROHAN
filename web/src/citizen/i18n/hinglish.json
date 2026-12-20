@@ -822,5 +822,49 @@
       "sos": "Emergency madad maangein",
       "sosText": "Zaroorat ho to turant madad paayein."
     }
+  },
+  "ua": {
+    "fc": {
+      "back": "Health forecast",
+      "title": "{{name}}: Health forecast (agle 72 ghante)",
+      "titlePlain": "Health forecast (agle 72 ghante)",
+      "sub": "Aapke ilaake mein hawa, thand, kohre aur ghar ki angithi se khatra",
+      "members": "Parivaar ka sadasya chunein",
+      "overall": "Kul khatra",
+      "mainCause": "Mukhya kaaran: {{hazard}}",
+      "highest": "Sabse zyada khatra",
+      "score": "Khatra score {{score}}",
+      "slots": "Zyada khatre wale ghante",
+      "slotsValue": "{{total}} mein se {{n}}",
+      "slotsPct": "Aage ke {{pct}}% ghante",
+      "range": "Samay avadhi",
+      "rangeValue": "Agle {{n}} ghante",
+      "trend": "Khatre ka trend",
+      "view": "Chart view",
+      "hourly": "Har ghante",
+      "daily": "Har din",
+      "chartLabel": "{{name}} ke liye samay ke hisaab se khatra. Bar badalne ke liye left aur right arrow keys dabayein.",
+      "chartCaption": "{{name}} ke liye samay ke hisaab se khatre ka level aur score",
+      "time": "Samay",
+      "level": "Level",
+      "scoreCol": "Score",
+      "means": "Iska matlab",
+      "periods": "Zyada khatre ka samay",
+      "periodsValue": "{{n}} ghante ({{pct}}%)",
+      "critical": "Sabse gambhir samay",
+      "criticalValue": "{{day}}, {{time}} baje",
+      "suggestion": "Sehat ki salaah",
+      "noSuggestion": "Abhi kuch khaas karne ki zaroorat nahi. Forecast dekhte rahein.",
+      "summary": "Din ka saaraansh",
+      "peakScore": "Sabse ooncha score {{score}}",
+      "legendLabel": "Levels ka matlab",
+      "empty": "Abhi forecast nahi hai",
+      "legend": {
+        "safe": "Sehat ko kam khatra",
+        "caution": "Sensitive log dhyaan rakhein",
+        "high": "Bahar zyada der na rahein",
+        "danger": "Gambhir khatra, ghar ke andar rahein"
+      }
+    }
   }
 }
