@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { api } from './api'
 import { AREA_OF, saveSession, type Role } from './auth'
@@ -21,6 +22,7 @@ const DEMOS: Demo[] = [
 export default function Login() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const qc = useQueryClient()
   const [params] = useSearchParams()
   const [busy, setBusy] = useState('')
   const [error, setError] = useState(false)
@@ -38,6 +40,7 @@ export default function Login() {
       const r = await api<{ token: string; signedUp?: boolean }>(mode === 'create' ? '/auth/register' : '/auth/login',
         { method: 'POST', body: JSON.stringify({ email, password }) })
       const s = saveSession(r.token)
+      qc.clear()  // no cached data from whoever used this device before
       // New staff and staff still awaiting approval go to the access request / status page.
       navigate(mode === 'create' ? (staff ? '/signup' : '/citizen') : s.role === 'citizen' && r.signedUp ? '/signup' : `/${AREA_OF[s.role]}`, { replace: true })
     } catch (err) {
@@ -54,6 +57,7 @@ export default function Login() {
     try {
       const q = new URLSearchParams({ role: d.role, scopeId: d.scopeId ?? '', sub: d.sub })
       const s = saveSession((await api<{ token: string }>(`/dev/login?${q}`)).token)
+      qc.clear()
       navigate(`/${AREA_OF[s.role]}`, { replace: true })
     } catch {
       setError(true)
@@ -67,9 +71,9 @@ export default function Login() {
       <section className="rounded-card border border-line bg-white p-6 shadow-card">
         <h1 className="text-2xl font-bold">{t('login.title')}</h1>
         <p className="mt-1 text-muted">{t('login.sub')}</p>
-        <div role="tablist" aria-label={t('login.title')} className="mt-5 grid grid-cols-2 gap-1 rounded-xl bg-stone-100 p-1">
+        <div role="group" aria-label={t('login.title')} className="mt-5 grid grid-cols-2 gap-1 rounded-xl bg-stone-100 p-1">
           {(['signin', 'create'] as const).map((m) => (
-            <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setFormError('') }}
+            <button key={m} type="button" aria-pressed={mode === m} onClick={() => { setMode(m); setFormError('') }}
               className={`min-h-11 rounded-lg font-semibold ${mode === m ? 'bg-white shadow-card' : 'text-muted'} ${focus}`}>
               {t(m === 'signin' ? 'login.signIn' : 'login.create')}
             </button>
@@ -98,6 +102,7 @@ export default function Login() {
             </fieldset>
           )}
           {formError && <p role="alert" className="text-red-800">{formError}</p>}
+          {mode === 'signin' && <Link to="/signup" className={`block text-center text-brand-dark underline ${focus}`}>{t('login.staffSignup')}</Link>}
           <button type="submit" disabled={!!busy} className={`${btn} bg-brand text-white hover:bg-brand-dark disabled:opacity-60`}>
             {busy === 'form' ? t('signingIn') : t(mode === 'create' ? 'login.createSubmit' : 'login.signIn')}
           </button>

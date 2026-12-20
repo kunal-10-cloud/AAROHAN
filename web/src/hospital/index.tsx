@@ -270,9 +270,12 @@ function ShiftUpdate() {
   // P11-FR9: pre-fill from the latest snapshot and ask before saving a >50% change.
   const last = useQuery({ queryKey: ['snapshot', hospitalId()], queryFn: () => api<Snapshot>(`/hospitals/${hospitalId()}/snapshot`), retry: false })
   const prev = last.data ? formFrom(last.data) : {}
+  // Once: a later refetch (window focus, another staff save) must not wipe values typed or uploaded since.
+  const prefilled = useRef(false)
   useEffect(() => {
-    if (!last.data) return
-    setF(formFrom(last.data))
+    if (!last.data || prefilled.current) return
+    prefilled.current = true
+    setF((p) => ({ ...formFrom(last.data!), ...p }))
     setOxStatus(last.data.oxygen.status)
   }, [last.data])
   const v = (k: string) => f[k] ?? '0'
@@ -302,8 +305,10 @@ function ShiftUpdate() {
     const rows = csvKeys.map((k) => ({ key: k, label: labelOf(k), value: k === 'ox.status' ? oxStatus : v(k) }))
     const url = URL.createObjectURL(new Blob([csvTemplate(rows)], { type: 'text/csv' }))
     const a = Object.assign(document.createElement('a'), { href: url, download: `${hospitalId()}-shift-update.csv` })
+    document.body.append(a)  // Safari drops downloads from detached links or URLs revoked straight away
     a.click()
-    URL.revokeObjectURL(url)
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 0)
   }
   async function readCsv(file: File) {
     if (file.size > 1_000_000) return setCsv({ name: file.name, filled: 0, errors: [], fileError: t('csvTooBig') })

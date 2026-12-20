@@ -114,7 +114,7 @@ paths:
         '403': {$ref: '#/components/responses/Error'}
     post:
       operationId: uploadDocument
-      summary: Keep a member's report or prescription (PDF, JPEG or PNG, at most 350 KB). Not read by Saathi.
+      summary: Keep a member's report or prescription (PDF, JPEG or PNG, at most 290 KB). Not read by Saathi.
       requestBody:
         required: true
         content:

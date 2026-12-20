@@ -15,7 +15,8 @@ the data and runs the first ingest and forecast.
    website and API URLs.
 
 The deploy role `aarohan-github-deploy` can be assumed only by this repo's `main` and `deploy` branches. It has
-PowerUserAccess plus IAM on the stack's own `aarohan-demo-*` roles.
+PowerUserAccess plus IAM on the stack's own `aarohan-demo-*` roles, and it can only create roles that carry the
+`aarohan-boundary` permissions boundary (no IAM, Organizations or account actions), so a push cannot mint an admin role.
 
 ## By hand
 

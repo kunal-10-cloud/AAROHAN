@@ -28,17 +28,23 @@ def test_check_signup_new_hospital_only_for_admins():
 def fake_tables(monkeypatch, app, hospitals):
     users = {}
 
-    def put(name, item, if_absent=None):
+    def put(name, item, if_absent=None, only_if=None):
         if name == "Users":
-            users[item["userId"]] = item
+            if only_if and users.get(item["userId"], {}).get(only_if[0]) != only_if[1]:
+                return False
+            users[item["userId"]] = dict(item)
             return True
         if if_absent and item["hospitalId"] in hospitals:
             return False
         hospitals[item["hospitalId"]] = item
         return True
 
-    monkeypatch.setattr(app, "get", lambda name, key: users.get(key["userId"]) if name == "Users"
-                        else hospitals.get(key["hospitalId"]))
+    def get(name, key):  # copies, like DynamoDB
+        if name == "Users":
+            return dict(users[key["userId"]]) if key["userId"] in users else None
+        return hospitals.get(key["hospitalId"])
+
+    monkeypatch.setattr(app, "get", get)
     monkeypatch.setattr(app, "put", put)
     monkeypatch.setattr(app, "query", lambda name, key, value, *a: [h for h in hospitals.values()
                                                                     if h["districtId"] == value])
@@ -64,6 +70,29 @@ def test_new_hospital_is_created_with_the_next_free_id_on_approval(monkeypatch):
     h = hospitals["UP-KNP-H03"]
     assert h["name"] == NEW["name"] and (h["lat"], h["lon"]) == (26.45, 80.33) and h["type"] == "hospital"
     assert users["a9"]["scopeId"] == "UP-KNP-H03" and "newHospital" not in users["a9"]
+
+
+def test_a_second_approval_of_the_same_sign_up_creates_no_second_hospital(monkeypatch):
+    """Double click / two admins at once: both read 'pending', only the first decision may create the hospital."""
+    app = load("accounts")
+    hospitals = {}
+    users = fake_tables(monkeypatch, app, hospitals)
+    app.handler(ev("POST /accounts/signup", "citizen", "a9", status="new",
+                   body={"role": "hospital_admin", "scopeId": "", "name": "Asha", "newHospital": NEW}), None)
+    stale = dict(users["a9"])  # what the second request read before the first one wrote
+    approve = ev("POST /accounts/{userId}/approve", "super_admin", "sa", path={"userId": "a9"})
+    assert app.handler(approve, None)["statusCode"] == 200
+    get = app.get
+    app.get = lambda name, key: dict(stale) if name == "Users" else get(name, key)
+    assert app.handler(approve, None)["statusCode"] == 409
+    assert list(hospitals) == ["UP-KNP-H01"] and users["a9"]["scopeId"] == "UP-KNP-H01"
+
+
+def test_new_hospital_in_an_unknown_district_is_refused(monkeypatch):
+    app = load("accounts")
+    fake_tables(monkeypatch, app, {})
+    body = {"role": "hospital_admin", "scopeId": "", "name": "Asha", "newHospital": NEW | {"districtId": "ZZ-ZZZ"}}
+    assert app.handler(ev("POST /accounts/signup", "citizen", "a9", status="new", body=body), None)["statusCode"] == 400
 
 
 def test_rejecting_creates_nothing(monkeypatch):

@@ -29,13 +29,21 @@ if aws iam get-role --role-name "$ROLE" >/dev/null 2>&1; then
 else
   aws iam create-role --role-name "$ROLE" --assume-role-policy-document "$TRUST" --max-session-duration 3600 >/dev/null
 fi
-# Everything except IAM (PowerUser), plus IAM only on the stack's own roles (CAPABILITY_IAM names them aarohan-demo-*).
+# Roles the stack creates must carry this boundary: everything except IAM, Organizations and account settings.
+BOUNDARY=arn:aws:iam::$ACCOUNT:policy/aarohan-boundary
+aws iam get-policy --policy-arn "$BOUNDARY" >/dev/null 2>&1 || aws iam create-policy --policy-name aarohan-boundary \
+  --policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","NotAction":["iam:*","organizations:*","account:*"],"Resource":"*"}]}' >/dev/null
+# Deploy role: everything except IAM (PowerUser), plus IAM only on the stack's own roles, and only roles with the
+# boundary. Without the boundary condition a push to `deploy` could create an admin role and run code as it.
 aws iam attach-role-policy --role-name "$ROLE" --policy-arn arn:aws:iam::aws:policy/PowerUserAccess
 aws iam put-role-policy --role-name "$ROLE" --policy-name stack-roles --policy-document "$(cat <<JSON
-{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["iam:CreateRole","iam:DeleteRole","iam:GetRole",
- "iam:PassRole","iam:TagRole","iam:UntagRole","iam:AttachRolePolicy","iam:DetachRolePolicy","iam:PutRolePolicy",
- "iam:DeleteRolePolicy","iam:GetRolePolicy","iam:UpdateAssumeRolePolicy"],
- "Resource":"arn:aws:iam::$ACCOUNT:role/aarohan-demo-*"}]}
+{"Version":"2012-10-17","Statement":[
+ {"Effect":"Allow","Action":["iam:CreateRole","iam:PutRolePermissionsBoundary","iam:AttachRolePolicy","iam:DetachRolePolicy",
+  "iam:PutRolePolicy","iam:DeleteRolePolicy"],"Resource":"arn:aws:iam::$ACCOUNT:role/aarohan-demo-*",
+  "Condition":{"StringEquals":{"iam:PermissionsBoundary":"$BOUNDARY"}}},
+ {"Effect":"Allow","Action":["iam:GetRole","iam:DeleteRole","iam:PassRole","iam:TagRole","iam:UntagRole",
+  "iam:GetRolePolicy","iam:UpdateAssumeRolePolicy","iam:ListRolePolicies","iam:ListAttachedRolePolicies","iam:ListRoleTags"],
+  "Resource":"arn:aws:iam::$ACCOUNT:role/aarohan-demo-*"}]}
 JSON
 )"
 

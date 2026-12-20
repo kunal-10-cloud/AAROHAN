@@ -1,9 +1,14 @@
 """POST /accounts/signup, GET /me, GET /accounts/pending, POST /accounts/{userId}/approve|reject."""
+import json
+from pathlib import Path
+
 from aarohan_core.accounts import check_signup, new_user, view
 from aarohan_core.adapters.dynamo import get, put, query, scan
 from aarohan_core.auth import Unauthorized, identity
 from aarohan_core.authz import is_allowed
 from aarohan_core.http import body, now_iso, resp
+
+DISTRICTS = {d["districtId"] for d in json.loads((Path(__file__).parent / "districts.json").read_text())["districts"]}
 
 
 def _can_decide(user: dict, target: dict) -> bool:
@@ -32,6 +37,8 @@ def handler(event, context):
     try:
         if r == "POST /accounts/signup":
             data = check_signup(body(event))
+            if data.get("newHospital") and data["newHospital"]["districtId"] not in DISTRICTS:
+                return resp(400, {"error": "unknown district"})
             hid = data["scopeId"] if data["role"] in ("hospital_staff", "hospital_admin", "ambulance_crew") else ""
             if hid and get("Hospitals", {"districtId": hid[:6], "hospitalId": hid}) is None:
                 return resp(400, {"error": f"hospital {hid} not found"})
@@ -68,12 +75,16 @@ def handler(event, context):
         # shortcut: decision kept on the Users item (decidedBy/decidedAt/reason); no separate AuditLog table yet.
         target |= {"status": "approved" if r.endswith("/approve") else "rejected",
                    "decidedBy": user["sub"], "decidedAt": now_iso(), "reason": reason}
+        # Only the request that moves the account out of "pending" decides (double clicks, two admins at once).
+        if not put("Users", {k: v for k, v in target.items() if v is not None}, only_if=("status", "pending")):
+            return resp(409, {"error": "account was already decided"})
         if target["status"] == "approved" and target.get("newHospital"):
             hid = create_hospital(target.pop("newHospital"), target["userId"])
             if hid is None:
+                put("Users", target | {"status": "pending", "decidedBy": None, "decidedAt": None})  # undo: retry later
                 return resp(409, {"error": "this district has no free hospital id left"})
             target["scopeId"] = hid
-        put("Users", {k: v for k, v in target.items() if v is not None})
+            put("Users", {k: v for k, v in target.items() if v is not None})
         return resp(200, view(target))
     except ValueError as e:
         return resp(400, {"error": str(e)})

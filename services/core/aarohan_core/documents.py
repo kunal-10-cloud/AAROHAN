@@ -1,12 +1,12 @@
 """Medical documents a family keeps per member (reports, prescriptions). Stored for their records; never read by Saathi.
-shortcut: files live in DynamoDB (<= 350 KB each, photos are shrunk in the browser); move to S3 with presigned
-URLs if families need bigger files."""
+shortcut: files live in DynamoDB as base64 (<= 290 KB raw, about 387 KB stored, under the 400 KB item limit; photos
+are shrunk in the browser); move to S3 with presigned URLs if families need bigger files."""
 import base64
 import binascii
 
 from aarohan_core.validate import only, string
 
-MAX_BYTES = 350_000
+MAX_BYTES = 290_000
 MAX_PER_MEMBER = 10
 MAGIC = {"application/pdf": b"%PDF", "image/jpeg": b"\xff\xd8\xff", "image/png": b"\x89PNG"}
 FIELDS = {"memberId", "name", "contentType", "data"}
