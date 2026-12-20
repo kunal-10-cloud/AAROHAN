@@ -1,5 +1,6 @@
 """POST /saathi/chat (Phase 4 agent) and GET /households/{id}/advice (R-05 plain-language advice)."""
 import json
+import re
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -43,8 +44,22 @@ def _risk(meta: dict, members: list[dict]) -> dict:
     return household_risk(meta, members, readings, TERRAIN.get(meta["districtId"], "plains"), now)
 
 
+# Words people use for a family member -> the relation values households store.
+RELATION_WORDS = {
+    ("father", "parent"): r"\b(papa|papaji|father|dad|daddy|pitaji|pita)\b|पापा|पिता",
+    ("mother", "parent"): r"\b(mummy|mumma|mom|mother|maa|mata|mataji)\b|मम्मी|माँ|माता",
+    ("grandparent",): r"\b(dada|dadi|nana|nani|grandpa|grandma|grandfather|grandmother)\b|दादा|दादी|नाना|नानी",
+    ("child",): r"\b(beta|beti|bachcha|bachche|child|kid|son|daughter)\b|बच्च|बेटा|बेटी",
+    ("spouse",): r"\b(husband|wife|pati|patni)\b|पति|पत्नी",
+}
+
+
 def _pick(members: list[dict], hint: str) -> list[dict]:
-    hit = [m for m in members if m.get("nickname") and m["nickname"].lower() in (hint or "").lower()]
+    low = (hint or "").lower()
+    hit = [m for m in members if m.get("nickname") and m["nickname"].lower() in low]
+    if not hit:
+        rels = {r for rs, pat in RELATION_WORDS.items() if re.search(pat, low) for r in rs}
+        hit = [m for m in members if m.get("relation") in rels]
     return hit or members
 
 
@@ -57,6 +72,7 @@ def _tools(user: dict, meta: dict, members: list[dict], data: dict, lang: str) -
         wanted = {m["memberId"] for m in _pick(members, args.get("member", ""))}
         return {"members": [
             {"nickname": m["nickname"], "level": m["now"]["level"], "score": m["now"]["score"], "top": m["now"]["top"],
+             "peak": m["peak"],
              "advice": template_advice(m["why"], lang),
              "actions": [a["text"] for a in actions(raw[m["memberId"]], m["timeline"], "en" if lang == "en" else "hi")]}
             for m in risk["members"] if m["memberId"] in wanted]}

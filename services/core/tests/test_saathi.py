@@ -308,3 +308,22 @@ def test_red_flag_catches_natural_phrasing():
         assert red_flag(text), text
     for text in ["Is it safe to go out today?", "blue sweater for the cold?"]:
         assert not red_flag(text), text
+
+
+def test_template_reply_mentions_coming_peak():
+    from aarohan_core.saathi import _render
+    out = {"members": [{"nickname": "Ramesh", "level": "high", "score": 60, "top": "infection", "advice": [],
+                        "actions": ["Skip the early walk; go after 11 AM."],
+                        "peak": {"ts": "2026-12-21T07:00:00+05:30", "level": "danger", "top": "cold"}}]}
+    reply = _render("get_my_risk", out, "en")
+    assert "danger" in reply and "7 AM" in reply and "Skip the early walk" in reply
+
+
+def test_pick_member_by_relation_word():
+    pick = load("saathi")._pick
+    fam = [{"nickname": "Sunita", "relation": "self"}, {"nickname": "Ramesh", "relation": "father"},
+           {"nickname": "Riya", "relation": "child"}]
+    assert [m["nickname"] for m in pick(fam, "Papa ko subah walk pe jaana chahiye kya?")] == ["Ramesh"]
+    assert [m["nickname"] for m in pick(fam, "क्या पापा को टहलना चाहिए?")] == ["Ramesh"]
+    assert [m["nickname"] for m in pick(fam, "can my daughter play outside")] == ["Riya"]
+    assert len(pick(fam, "is it safe today?")) == 3
