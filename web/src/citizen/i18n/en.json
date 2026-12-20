@@ -336,6 +336,7 @@
     "type": {
       "government": "Government",
       "private": "Private",
+      "hospital": "Hospital",
       "district_hospital": "District hospital",
       "medical_college": "Medical college",
       "chc": "Community health centre",

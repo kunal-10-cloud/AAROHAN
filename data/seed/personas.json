@@ -1,7 +1,7 @@
 {
  "note": "The 4 demo households from the Phase 2 and Phase 3 PRDs. Nicknames only (privacy rule). isSynthetic.",
  "households": [
-  {"householdId": "HH-SUNITA", "name": "Sunita's family", "districtId": "UP-KNP", "heating": "none",
+  {"householdId": "HH-SUNITA", "name": "Sunita's family", "districtId": "UP-KNP", "heating": "none", "lat": 26.48, "lon": 80.31,
    "owner": {"userId": "demo-sunita", "name": "Sunita", "lang": "hi"},
    "members": [
     {"memberId": "M1", "nickname": "Sunita", "relation": "self", "ageBand": "18-59", "conditions": [], "linkedUserId": "demo-sunita", "lang": "hi"},
