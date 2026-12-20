@@ -609,5 +609,47 @@
     "update": "Update",
     "close": "Close"
   },
-  "optional": "optional"
+  "optional": "optional",
+  "near": {
+    "title": "Within {{km}} km of you",
+    "about": "About these numbers",
+    "help": "People in families registered on Aarohan whose homes are within 5 km, scored with today's air and weather. 'At high risk' means high or danger level right now. SOS counts help requests in the last 24 hours.",
+    "privacy": "Only totals are shown. Any number below 5 shows as 'fewer than 5' so no family can be identified.",
+    "estimated": "Estimated",
+    "few": "Fewer than 5",
+    "atRisk_one": "person near you is at high risk today",
+    "atRisk_other": "people near you are at high risk today",
+    "danger": "In danger now",
+    "soon": "Danger in 12 h",
+    "sos": "SOS, last 24 h",
+    "hospitals": "Hospitals"
+  },
+  "cond": {
+    "title": "Right now",
+    "about": "About these readings",
+    "aqi": "Air quality",
+    "feels": "Feels like",
+    "vis": "Visibility",
+    "worst": "Worst air, {{day}}",
+    "cold": {
+      "safe": "Mild",
+      "caution": "Cold",
+      "high": "Very cold",
+      "danger": "Severe cold"
+    },
+    "fog": {
+      "safe": "Clear",
+      "caution": "Hazy",
+      "high": "Fog",
+      "danger": "Dense fog"
+    }
+  },
+  "hero": {
+    "safe": "Your family is safe today",
+    "caution": "Take some care today",
+    "high": "High risk for your family today",
+    "danger": "Danger for your family today",
+    "main": "Main worry: {{hazard}} for {{name}}",
+    "what": "What to do"
+  }
 }
