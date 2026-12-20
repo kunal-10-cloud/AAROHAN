@@ -49,10 +49,10 @@
     "nicknameHint": "Like \"Papa\" or \"Riya\" (1–30 characters)",
     "relation": "Relation",
     "ageBand": "Age",
-    "conditions": "Health conditions",
+    "conditions": "Health history",
     "none": "None",
     "ageHelp": "Small children and people over 60 feel cold and smoke sooner, so their warnings come earlier.",
-    "conditionsHelp": "Optional. Asthma, heart or other long-term illness raises risk. Tick any that apply; you can change this later."
+    "conditionsHelp": "Does this person have any of these? Tick all that apply, or leave all unticked if none. Saathi uses this for advice; you can change it any time."
   },
   "relation": {
     "self": "Self",
@@ -299,8 +299,8 @@
     "title": "Find a hospital",
     "byHome": "Showing hospitals near your home",
     "inDistrict": "Hospitals in {{name}}",
-    "search": "Area or district",
-    "searchHint": "Type a district (e.g. Kanpur) or hospital name",
+    "search": "Hospital name",
+    "searchHint": "e.g. Civil Hospital",
     "filters": "Filters",
     "filter": {
       "icu": "ICU free",
@@ -368,7 +368,12 @@
     "fitUnknown": "Unknown",
     "sosTitle": "Emergency at this hospital?",
     "sosHelp": "SOS goes to this hospital if it has free beds; otherwise to the best hospital nearby. You will confirm before anything is sent.",
-    "sosCta": "Start SOS"
+    "sosCta": "Start SOS",
+    "near": "Show hospitals near",
+    "nearGps": "Where I am now",
+    "nearHome": "My home ({{name}})",
+    "otherDistrict": "Another district",
+    "byHomeIn": "Showing hospitals near your home in {{name}}"
   },
   "rise": {
     "kicker": "Rising around you",
@@ -431,14 +436,19 @@
     "s2Title": "Your home",
     "s2Intro": "This tells us which forecast to use.",
     "next": "Continue",
-    "s3Title": "Who lives with you?",
-    "s3Intro": "Add each person. A nickname is enough.",
+    "s3Title": "About you",
+    "s3Intro": "Your age and health history let Saathi give advice that fits you.",
     "added": "Added so far",
-    "s3Next": "I've added everyone",
-    "s4Title": "You're all set",
-    "s4Intro": "Here is your family's first risk card. We will update it every hour.",
+    "s4Title": "Anyone else at home?",
+    "s4Intro": "Optional. Add family members you look after, or skip if it's just you.",
     "goHome": "Go to my family's home page",
-    "back": "Back"
+    "back": "Back",
+    "me": "Me",
+    "s4Done": "That's everyone",
+    "s4Skip": "Skip, it's just me",
+    "s4Add": "Add a family member",
+    "s5Title": "Saathi's advice for today",
+    "s5Intro": "From your area's air, cold and fog forecast and the health history you gave. Updated every hour."
   },
   "tonight": {
     "kicker": "Tonight",
@@ -450,5 +460,25 @@
       "Keep a window or door slightly open if any fire or gas heater is on.",
       "Headache, dizziness or vomiting at night: get everyone into fresh air and call 108."
     ]
+  },
+  "saathiAdvice": {
+    "area": "Today in {{name}}",
+    "aqi": "Worst AQI (24 h)",
+    "aqiNow": "now {{n}}",
+    "coldest": "Coldest (24 h)",
+    "visibility": "Lowest visibility",
+    "noReadings": "No readings for your district yet.",
+    "band": {
+      "good": "Good",
+      "satisfactory": "Satisfactory",
+      "moderate": "Moderate",
+      "poor": "Poor",
+      "veryPoor": "Very poor",
+      "severe": "Severe"
+    },
+    "basedOn": "Advice uses health history: {{list}}",
+    "general": "No health history added: general advice for this age",
+    "disclaimer": "General guidance from the forecast and the details you gave, not a diagnosis. In an emergency call 112.",
+    "updateHistory": "Update health history"
   }
 }

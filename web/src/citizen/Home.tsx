@@ -8,6 +8,7 @@ import { reasonText } from './i18n'
 import { Status } from './forms'
 import CareBanner from './CareAccess'
 import { RisingCard, TimeMachineTeaser } from './Insights'
+import { AreaToday, HistoryLine } from './SaathiAdvice'
 
 const RANK: Record<Level, number> = { safe: 0, caution: 1, high: 2, danger: 3 }
 const dayHour = (ts: string, lang: string) =>
@@ -61,6 +62,7 @@ export default function Home({ household }: { household: Household }) {
         </div>
         <button className={btnGhost} onClick={() => risk.refetch()} disabled={risk.isFetching}>{t('home.refresh')}</button>
       </div>
+      <AreaToday districtId={household.districtId} />
       <CareBanner household={household} />
       <RisingCard household={household} />
       <TonightCard members={ms} />
@@ -72,6 +74,7 @@ export default function Home({ household }: { household: Household }) {
             <h2 id={`m-${m.memberId}`} className="text-xl font-bold">{m.nickname}</h2>
             <LevelBadge level={m.now.level} />
           </div>
+          <HistoryLine member={household.members.find((x) => x.memberId === m.memberId)} />
           <p className="mt-1 text-sm text-stone-700">{t('home.score', { score: m.now.score })}{!(m.peak.level && RANK[m.peak.level] > RANK[m.now.level]) && <> · {t('home.top', { hazard: t(`hazard.${m.now.top}`) })}</>}</p>
           {m.peak.level && m.peak.top && RANK[m.peak.level] > RANK[m.now.level] && (
             <p className={`mt-2 rounded-lg border-2 px-3 py-2 font-semibold ${LEVEL_STYLE[m.peak.level].box}`}>

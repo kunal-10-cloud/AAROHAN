@@ -49,10 +49,10 @@
     "nicknameHint": "Jaise \"Papa\" ya \"Riya\" (1–30 akshar)",
     "relation": "Rishta",
     "ageBand": "Umar",
-    "conditions": "Bimaari",
+    "conditions": "Health history",
     "none": "Koi nahin",
     "ageHelp": "Chhote bachchon aur 60 se upar ke logon par thand aur dhuein ka asar jaldi hota hai, isliye unhe warning pehle milti hai.",
-    "conditionsHelp": "Optional. Asthma, dil ya koi purani bimari risk badhati hai. Jo laagu ho tick karein; baad mein badal sakte hain."
+    "conditionsHelp": "Kya is vyakti ko inmein se kuch hai? Jo laagu ho tick karein; kuch nahi to khaali chhodein. Saathi isi se salah deta hai; aap kabhi bhi badal sakte hain."
   },
   "relation": {
     "self": "Khud",
@@ -299,8 +299,8 @@
     "title": "Aspatal dhoondhein",
     "byHome": "Aapke ghar ke paas ke aspatal",
     "inDistrict": "{{name}} ke aspatal",
-    "search": "Ilaaka ya zila",
-    "searchHint": "Zila (jaise Kanpur) ya aspatal ka naam likhein",
+    "search": "Hospital ka naam",
+    "searchHint": "jaise Civil Hospital",
     "filters": "Filters",
     "filter": {
       "icu": "ICU khaali",
@@ -368,7 +368,12 @@
     "fitUnknown": "Pata nahin",
     "sosTitle": "Is aspatal ke liye emergency?",
     "sosHelp": "SOS is hospital ko jaayega agar yahan bed khaali hain; nahi to paas ke sabse sahi hospital ko. Bhejne se pehle aapse poocha jaayega.",
-    "sosCta": "SOS shuru karein"
+    "sosCta": "SOS shuru karein",
+    "near": "Inke paas ke hospital dikhayein",
+    "nearGps": "Jahan main abhi hoon",
+    "nearHome": "Mera ghar ({{name}})",
+    "otherDistrict": "Doosra district",
+    "byHomeIn": "{{name}} mein aapke ghar ke paas ke hospital"
   },
   "rise": {
     "kicker": "Aapke aas-paas badh raha hai",
@@ -431,14 +436,19 @@
     "s2Title": "Aapka ghar",
     "s2Intro": "Isse pata chalta hai kaunsa forecast dekhna hai.",
     "next": "Aage badhein",
-    "s3Title": "Aapke saath kaun rehta hai?",
-    "s3Intro": "Har insaan ko jodein. Nickname kaafi hai.",
+    "s3Title": "Aapke baare mein",
+    "s3Intro": "Aapki umar aur health history se Saathi aapke hisaab se salah deta hai.",
     "added": "Ab tak jode gaye",
-    "s3Next": "Sabko jod diya",
-    "s4Title": "Sab ready hai",
-    "s4Intro": "Yeh aapki family ka pehla risk card hai. Hum ise har ghante update karenge.",
+    "s4Title": "Ghar mein aur koi?",
+    "s4Intro": "Optional. Jinki aap dekhbhaal karte hain unhe jodein, ya akele hain to skip karein.",
     "goHome": "Family ke home page par jaayein",
-    "back": "Peeche"
+    "back": "Peeche",
+    "me": "Main",
+    "s4Done": "Sab jud gaye",
+    "s4Skip": "Skip, sirf main hoon",
+    "s4Add": "Family member jodein",
+    "s5Title": "Aaj ke liye Saathi ki salah",
+    "s5Intro": "Aapke ilaake ki hawa, thand aur kohre ke forecast aur aapki health history se. Har ghante update."
   },
   "tonight": {
     "kicker": "Aaj raat",
@@ -450,5 +460,25 @@
       "Aag ya gas heater jal raha ho to khidki ya darwaza thoda khula rakhein.",
       "Raat mein sir dard, chakkar ya ulti ho to sabko khuli hawa mein le jaayein aur 108 par call karein."
     ]
+  },
+  "saathiAdvice": {
+    "area": "Aaj {{name}} mein",
+    "aqi": "Sabse kharaab AQI (24 ghante)",
+    "aqiNow": "abhi {{n}}",
+    "coldest": "Sabse thanda (24 ghante)",
+    "visibility": "Sabse kam visibility",
+    "noReadings": "Aapke district ki readings abhi nahi hain.",
+    "band": {
+      "good": "Achha",
+      "satisfactory": "Theek",
+      "moderate": "Madhyam",
+      "poor": "Kharaab",
+      "veryPoor": "Bahut kharaab",
+      "severe": "Gambhir"
+    },
+    "basedOn": "Salah mein health history shaamil: {{list}}",
+    "general": "Health history nahi jodi: is umar ke liye general salah",
+    "disclaimer": "Yeh forecast aur aapki di jaankari par general salah hai, diagnosis nahi. Emergency mein 112 call karein.",
+    "updateHistory": "Health history update karein"
   }
 }
