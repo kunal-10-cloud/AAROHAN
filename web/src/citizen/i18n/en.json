@@ -822,5 +822,49 @@
       "sos": "Request emergency help",
       "sosText": "Get help right away if needed."
     }
+  },
+  "ua": {
+    "fc": {
+      "back": "Health forecast",
+      "title": "{{name}}: Health forecast (next 72 hours)",
+      "titlePlain": "Health forecast (next 72 hours)",
+      "sub": "Risk from air quality, cold, fog and home heating where you live",
+      "members": "Choose a family member",
+      "overall": "Overall risk",
+      "mainCause": "Main cause: {{hazard}}",
+      "highest": "Highest risk",
+      "score": "Risk score {{score}}",
+      "slots": "High-risk hours",
+      "slotsValue": "{{n}} of {{total}}",
+      "slotsPct": "{{pct}}% of the hours ahead",
+      "range": "Time range",
+      "rangeValue": "Next {{n}} hours",
+      "trend": "Risk trend",
+      "view": "Chart view",
+      "hourly": "Hourly",
+      "daily": "Daily",
+      "chartLabel": "Risk by time for {{name}}. Use the left and right arrow keys to move between bars.",
+      "chartCaption": "Risk level and score by time for {{name}}",
+      "time": "Time",
+      "level": "Level",
+      "scoreCol": "Score",
+      "means": "What this means",
+      "periods": "High-risk periods",
+      "periodsValue": "{{n}} hours ({{pct}}%)",
+      "critical": "Most critical time",
+      "criticalValue": "{{day}} at {{time}}",
+      "suggestion": "Health suggestion",
+      "noSuggestion": "Nothing special to do right now. Keep checking the forecast.",
+      "summary": "Daily summary",
+      "peakScore": "Highest score {{score}}",
+      "legendLabel": "What the levels mean",
+      "empty": "No forecast yet",
+      "legend": {
+        "safe": "Low health risk",
+        "caution": "Sensitive people take care",
+        "high": "Avoid long time outdoors",
+        "danger": "Serious risk, stay indoors"
+      }
+    }
   }
 }
