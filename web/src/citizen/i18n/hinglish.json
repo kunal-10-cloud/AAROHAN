@@ -615,5 +615,87 @@
     "update": "Update karein",
     "close": "Band karein"
   },
-  "optional": "optional"
+  "optional": "optional",
+  "q": {
+    "skipped": "Chhoda",
+    "years": "{{n}} saal",
+    "yearsUnit": "saal",
+    "dontKnow": "Pata nahi",
+    "yes": "Haan",
+    "no": "Nahi",
+    "reviewTitle": "{{name}} ke jawab dekhein",
+    "edit": "Badlein",
+    "editOne": "{{q}} badlein",
+    "back": "Peeche",
+    "skip": "Chhodein",
+    "next": "Aage",
+    "review": "Jawab dekhein",
+    "less": "Kam karein",
+    "more": "Badhayein",
+    "unit": "Lambai ki unit",
+    "ftIn": "Feet aur inch",
+    "ft": "Feet",
+    "in": "Inch",
+    "progress": "Sawalon ki progress",
+    "of": "{{total}} mein se {{n}}",
+    "why": "Hum kyon poochte hain",
+    "tellMore": "Aur batayein",
+    "tellHelp": "Zaroori nahi, apne shabdon mein.",
+    "age": {
+      "short": "Umar",
+      "title": "{{name}} ki umar kitni hai?",
+      "why": "Thand aur dhuen ka khatra umar ke saath bahut badalta hai."
+    },
+    "height": {
+      "short": "Lambai",
+      "title": "{{name}} ki lambai kitni hai?",
+      "why": "Wazan ke saath yeh batata hai ki kharab hawa mein saans lena mushkil ho sakta hai ya nahi."
+    },
+    "weight": {
+      "short": "Wazan",
+      "title": "{{name}} ka wazan kitna hai?",
+      "why": "Lambai ke saath yeh batata hai ki kharab hawa mein saans lena mushkil ho sakta hai ya nahi."
+    },
+    "bloodGroup": {
+      "short": "Blood group",
+      "title": "{{name}} ka blood group kya hai?",
+      "why": "Emergency mein hospital ko chahiye ho to time bachta hai."
+    },
+    "conditions": {
+      "short": "Lambi bimariyan",
+      "title": "Kya {{name}} ko inmein se kuch hai?",
+      "why": "Inse thand, dhuan aur kohra zyada khatarnak hote hain, isliye salah badalti hai."
+    },
+    "injury": {
+      "short": "Accident, chot ya operation",
+      "title": "Kya {{name}} ka kabhi accident, chot ya operation hua hai?",
+      "why": "Purani chot thand mein dard de sakti hai."
+    },
+    "medicines": {
+      "short": "Roz ki dawaiyan",
+      "title": "Kya {{name}} regular dawaiyan lete hain?",
+      "why": "Thand se pehle ghar mein dawa rakhne ki yaad dilane mein Saathi ko madad milti hai.",
+      "hint": "Bas haan ya nahi. Hum kabhi dawa nahi sujhate."
+    },
+    "allergies": {
+      "short": "Allergy",
+      "title": "Kya {{name}} ko koi allergy hai?",
+      "why": "Sardi mein dhool aur dhuan allergy badha sakte hain."
+    },
+    "smoker": {
+      "short": "Ghar mein smoking",
+      "title": "Kya ghar mein koi smoke karta hai?",
+      "why": "Ghar ke andar ka dhuan bahar ke pollution mein jud jata hai."
+    },
+    "outdoor": {
+      "short": "Bahar ka kaam",
+      "title": "Kya {{name}} bahar kaam karte hain ya two-wheeler se kaam par jaate hain?",
+      "why": "Bahar zyada time matlab zyada thand aur dhuan."
+    },
+    "hospital": {
+      "short": "Haal mein hospital",
+      "title": "Kya {{name}} pichhle 3 mahinon mein hospital mein bharti the?",
+      "why": "Hospital se laute logon ko thand mein zyada dekhbhal chahiye."
+    }
+  }
 }

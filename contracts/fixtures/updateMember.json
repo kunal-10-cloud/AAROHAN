@@ -6,5 +6,26 @@
   "conditions": [
     "cardiac"
   ],
-  "linkedUserId": null
+  "linkedUserId": null,
+  "history": {
+    "answered": true,
+    "sources": [
+      "questions"
+    ],
+    "smokerAtHome": false,
+    "outdoorWork": false,
+    "recentHospitalStay": false,
+    "ageYears": 64,
+    "heightCm": 168,
+    "weightKg": 72,
+    "bloodGroup": "B+",
+    "injuryHistory": true,
+    "regularMedicines": true,
+    "allergies": false,
+    "notes": {
+      "injury": "Knee surgery in 2019",
+      "medicines": "Takes a daily tablet for the heart"
+    },
+    "updatedAt": "2026-12-19T10:00:00+05:30"
+  }
 }

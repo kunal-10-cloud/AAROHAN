@@ -116,3 +116,14 @@ def test_new_sos_and_ack():
 def test_view_fills_nullables_and_drops_internal():
     v = view({"sosId": "s", "createdBy": "u", "expiresAt": 1, "status": "sent"})
     assert v["routedHospitalId"] is None and v["note"] is None and "createdBy" not in v
+
+
+def test_history_questionnaire_fields():
+    from aarohan_core.households import check_history
+    ok = {"answered": True, "ageYears": 64, "heightCm": 168, "weightKg": 72.5, "bloodGroup": "B+", "injuryHistory": True,
+          "regularMedicines": False, "allergies": True, "notes": {"injury": "Knee surgery", "allergies": "Dust"}}
+    assert check_history(dict(ok))["bloodGroup"] == "B+"
+    for bad in ({"ageYears": 121}, {"ageYears": 30.5}, {"heightCm": 30}, {"weightKg": 301}, {"bloodGroup": "C+"},
+                {"allergies": "yes"}, {"notes": {"diagnosis": "x"}}, {"notes": {"age": "x" * 201}}, {"notes": "x"}):
+        with pytest.raises(ValueError):
+            check_history(ok | bad)

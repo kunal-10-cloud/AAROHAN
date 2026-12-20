@@ -81,6 +81,27 @@ def _pick(members: list[dict], hint: str) -> list[dict]:
     return hit or members
 
 
+def _family_history(m: dict) -> dict | None:
+    """What the family told us about one member, for the model to read as context, never as a diagnosis."""
+    h = m.get("history") or {}
+    if not h.get("answered"):
+        return None
+    out = {"source": "family-provided answers, not a diagnosis", "conditions": m.get("conditions", [])}
+    if "ageYears" in h:
+        out["ageYears"] = int(h["ageYears"])
+    if h.get("heightCm") and h.get("weightKg") and int(h.get("ageYears", 18)) >= 18:  # adult BMI bands only
+        bmi = float(h["weightKg"]) / (float(h["heightCm"]) / 100) ** 2
+        out["bmiCategory"] = "underweight" if bmi < 18.5 else "normal" if bmi < 25 else "overweight" if bmi < 30 else "obese"
+    if h.get("bloodGroup"):
+        out["bloodGroup"] = h["bloodGroup"]
+    for k in ("injuryHistory", "regularMedicines", "allergies", "smokerAtHome", "outdoorWork", "recentHospitalStay"):
+        if k in h:
+            out[k] = bool(h[k])
+    if h.get("notes"):
+        out["familyNotes"] = dict(h["notes"])
+    return out
+
+
 def _tools(user: dict, meta: dict, members: list[dict], data: dict, lang: str) -> dict:
     lat, lon = data.get("lat"), data.get("lon")
 
@@ -89,10 +110,12 @@ def _tools(user: dict, meta: dict, members: list[dict], data: dict, lang: str) -
         risk, recs = _risk(meta, members), _recommendations(meta, members, lang)
         items = {r["memberId"]: [i["text"] for i in r["items"]] for r in recs["members"]}
         wanted = {m["memberId"] for m in _pick(members, args.get("member", ""))}
+        hist = {m["memberId"]: _family_history(m) for m in members}
         return {"general": recs["general"], "members": [
             {"nickname": m["nickname"], "level": m["now"]["level"], "score": m["now"]["score"], "top": m["now"]["top"],
              "peak": m["peak"],
-             "advice": template_advice(m["why"], lang), "actions": items[m["memberId"]]}
+             "advice": template_advice(m["why"], lang), "actions": items[m["memberId"]],
+             "history": hist.get(m["memberId"])}
             for m in risk["members"] if m["memberId"] in wanted]}
 
     def find_hospitals(args):

@@ -8,6 +8,8 @@ export type Heating = 'angithi' | 'gasGeyser' | 'electric' | 'none'
 export type MedicalHistory = {
   answered: boolean; sources?: ('questions' | 'records')[]; smokerAtHome?: boolean; outdoorWork?: boolean
   recentHospitalStay?: boolean; otherNote?: string; updatedAt?: string
+  ageYears?: number; heightCm?: number; weightKg?: number; bloodGroup?: string
+  injuryHistory?: boolean; regularMedicines?: boolean; allergies?: boolean; notes?: Record<string, string>
 }
 export type MemberInput = { nickname: string; relation: string; ageBand: string; conditions: string[]; history?: MedicalHistory }
 export type Member = MemberInput & { memberId: string; linkedUserId?: string | null; recordCount?: number }

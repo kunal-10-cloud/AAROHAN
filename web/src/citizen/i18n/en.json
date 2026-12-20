@@ -615,5 +615,87 @@
     "update": "Update",
     "close": "Close"
   },
-  "optional": "optional"
+  "optional": "optional",
+  "q": {
+    "skipped": "Skipped",
+    "years": "{{n}} years",
+    "yearsUnit": "years",
+    "dontKnow": "Don't know",
+    "yes": "Yes",
+    "no": "No",
+    "reviewTitle": "Check {{name}}'s answers",
+    "edit": "Edit",
+    "editOne": "Edit {{q}}",
+    "back": "Back",
+    "skip": "Skip",
+    "next": "Next",
+    "review": "Review",
+    "less": "Decrease",
+    "more": "Increase",
+    "unit": "Height unit",
+    "ftIn": "ft and in",
+    "ft": "Feet",
+    "in": "Inches",
+    "progress": "Question progress",
+    "of": "{{n}} of {{total}}",
+    "why": "Why we ask",
+    "tellMore": "Tell us more",
+    "tellHelp": "Optional, in your own words.",
+    "age": {
+      "short": "Age",
+      "title": "How old is {{name}}?",
+      "why": "Risk from cold and smoke changes a lot with age."
+    },
+    "height": {
+      "short": "Height",
+      "title": "How tall is {{name}}?",
+      "why": "With weight, it tells us if breathing may get harder in bad air."
+    },
+    "weight": {
+      "short": "Weight",
+      "title": "How much does {{name}} weigh?",
+      "why": "With height, it tells us if breathing may get harder in bad air."
+    },
+    "bloodGroup": {
+      "short": "Blood group",
+      "title": "What is {{name}}'s blood group?",
+      "why": "Saves time if a hospital needs it in an emergency."
+    },
+    "conditions": {
+      "short": "Long-term conditions",
+      "title": "Does {{name}} have any of these?",
+      "why": "These make cold, smoke and fog more dangerous, so advice changes."
+    },
+    "injury": {
+      "short": "Accident, injury or surgery",
+      "title": "Has {{name}} had an accident, injury or surgery?",
+      "why": "Old injuries can ache or slow someone down in the cold."
+    },
+    "medicines": {
+      "short": "Regular medicines",
+      "title": "Does {{name}} take medicines regularly?",
+      "why": "Helps Saathi remind you to keep enough at home before a cold spell.",
+      "hint": "Just yes or no. We never suggest medicines."
+    },
+    "allergies": {
+      "short": "Allergies",
+      "title": "Does {{name}} have any allergies?",
+      "why": "Dust and smoke can set off allergies in winter."
+    },
+    "smoker": {
+      "short": "Smoking at home",
+      "title": "Does anyone smoke at home?",
+      "why": "Smoke indoors adds to outdoor pollution."
+    },
+    "outdoor": {
+      "short": "Outdoor work",
+      "title": "Does {{name}} work outdoors or ride a two-wheeler to work?",
+      "why": "More time outside means more cold and smoke."
+    },
+    "hospital": {
+      "short": "Recent hospital stay",
+      "title": "Was {{name}} in hospital in the last 3 months?",
+      "why": "People just out of hospital need extra care in the cold."
+    }
+  }
 }
