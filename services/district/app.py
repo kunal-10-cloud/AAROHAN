@@ -6,6 +6,7 @@ from aarohan_core.auth import Unauthorized, identity
 from aarohan_core.authz import is_allowed
 from aarohan_core.http import resp
 from aarohan_core.ingest import IST
+from aarohan_core.uplifts import THRESHOLD
 from aarohan_core.validate import DISTRICT
 
 OPEN = ("sent", "routed", "escalated")
@@ -27,11 +28,13 @@ def alerts(hospitals: list[dict], snaps: dict[str, dict], now: datetime) -> list
 
 
 def surge_alerts(hospitals: list[dict], today: str) -> list[dict]:
-    """Phase 5 forecast alerts: per hospital the highest-ratio alert still ahead (same rows its own staff see)."""
+    """Phase 5 forecast alerts: per hospital the highest capacity ratio at or over the alert line still ahead, from its
+    latest forecast (hospital# rows are rewritten every run; alert# rows are only added, so they can be out of date)."""
     out = []
     for h in hospitals:
         # shortcut: one query per hospital; fine for a district's few dozen hospitals.
-        ahead = [a for a in plain(query("SurgeForecast", "scope", f"alert#{h['hospitalId']}")) if a["date"] >= today]
+        ahead = [a for a in plain(query("SurgeForecast", "scope", f"hospital#{h['hospitalId']}"))
+                 if a["date"] >= today and (a.get("capacityRatio") or 0) >= THRESHOLD]
         if ahead:
             a = max(ahead, key=lambda a: a["capacityRatio"])
             out.append({"hospitalId": h["hospitalId"], "hospitalName": h["name"], "kind": "surgeForecast",

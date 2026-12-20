@@ -84,15 +84,20 @@ def test_district_overview_matches_contract_and_is_scoped(monkeypatch):
 
 
 def test_district_overview_includes_surge_alerts(monkeypatch):
-    """A hospital forecast at/over 85% must be an alert on the district view too (not only stale/oxygen/ICU)."""
+    """A hospital whose latest forecast is at/over 85% is an alert on the district view; an older alert row whose day was
+    since forecast lower is not (alert rows are only ever added)."""
     app = load("district")
     now = app.datetime.now(app.IST)
     ok = SNAP | {"lastShiftUpdate": now.isoformat()}
     today = now.date().isoformat()
-    def a(r, d=today):
-        return {"hospitalId": "UP-KNP-H01", "districtId": "UP-KNP", "date": d, "category": "resp",
-                "capacityRatio": r, "drivers": [], "createdAt": now.isoformat()}
-    rows = {"alert#UP-KNP-H01": [a(0.86), a(0.91), a(0.95, "2020-01-01")]}  # peak of current alerts only
+
+    def row(r, d=today, cat="resp"):
+        return {"hospitalId": "UP-KNP-H01", "districtId": "UP-KNP", "date": d, "category": cat, "capacityRatio": r,
+                "drivers": [], "createdAt": now.isoformat()}
+
+    stale_alert = {"alert#UP-KNP-H01": [row(0.97)]}
+    latest = [row(0.86), row(0.91, cat="cardio"), row(0.95, "2020-01-01"), row(None, cat="x")]  # past day, no data
+    rows = stale_alert | {"hospital#UP-KNP-H01": latest}
     monkeypatch.setattr(app, "query", lambda name, k, v: [HOSPITAL] if name == "Hospitals" else rows.get(v, []))
     monkeypatch.setattr(app, "scan", lambda name: {"HospitalSnapshot": [ok], "Sos": [], "Transfers": []}[name])
     from aarohan_core.auth import issue_dev_token
@@ -102,6 +107,9 @@ def test_district_overview_includes_surge_alerts(monkeypatch):
     check("getDistrictOverview", r)
     surge = [x for x in json.loads(r["body"])["alerts"] if x["kind"] == "surgeForecast"]
     assert len(surge) == 1 and surge[0]["capacityRatio"] == 0.91 and surge[0]["hospitalId"] == "UP-KNP-H01"
+
+    rows = stale_alert | {"hospital#UP-KNP-H01": [row(0.70)]}  # the day was re-forecast lower: no alert
+    assert not [x for x in json.loads(app.handler(e, None)["body"])["alerts"] if x["kind"] == "surgeForecast"]
 
 
 def test_documented_onset_warned():
