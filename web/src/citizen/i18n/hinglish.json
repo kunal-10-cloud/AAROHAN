@@ -254,12 +254,7 @@
   },
   "saathi": {
     "title": "Sardi Saathi",
-    "intro": "Aaj ka khatra, hospital ya kya karein, poochhiye. Hindi ya English mein likhein ya bolein.",
-    "chips": [
-      "Kya aaj bahar jaana theek hai?",
-      "Sabse paas hospital",
-      "Aaj raat angithi ka khatra"
-    ],
+    "intro": "Saans, bukhaar, ghar mein dhuan, thand ya kis hospital jaayein, yeh poochhein. Hindi ya English mein likhein ya bolein.",
     "placeholder": "Apna sawaal likhein",
     "send": "Bhejein",
     "sending": "Saathi soch raha hai…",
@@ -273,7 +268,45 @@
     "emergencyTitle": "Emergency",
     "alertHospital": "Hospital ko alert",
     "icu": "ICU khaali {{n}}",
-    "notAdvice": "Saathi general salah deta hai, diagnosis nahi."
+    "notAdvice": "Saathi general salah deta hai, diagnosis nahi.",
+    "hello": "Namaste, aaj aapke parivaar ki kya madad karun?",
+    "topics": [
+      "Saans lene mein takleef",
+      "Bachche ko bukhaar hai",
+      "Aaj raat ghar mein dhuan",
+      "Paas ke kis hospital mein bed hain?",
+      "Dadi aaj kya karein?",
+      "Kya aaj bahar jaana theek hai?"
+    ],
+    "topicsLabel": "Sujhaaye gaye sawaal",
+    "follow": {
+      "hospitals": [
+        "Kismein ICU khaali hai?",
+        "Aaj raat hum kya karein?"
+      ],
+      "risk": [
+        "Bed wala sabse paas ka hospital",
+        "Kya aaj raat angithi theek hai?"
+      ]
+    },
+    "home": "Ghar ({{place}}) ke paas ke hospital aur hawa jaanta hai",
+    "away": "{{place}} aur aapka ghar dekh raha hai",
+    "about": "Saathi ke baare mein",
+    "aboutText": "Saathi aapke parivaar ki jaankari, ghar (aur jo ilaaka aap dekh rahe hain) ke paas ke hospital aur unke aakhri bataaye bed, ICU aur oxygen, aur aaj ki hawa aur thand dekhta hai. Salaah sirf tay health niyamon se aati hai. Emergency mein pehle 108 par call karne ko kehta hai.",
+    "settings": "Options",
+    "speakOn": "Jawaab padhkar sunaayein",
+    "speakOff": "Jawaab padhna band karein",
+    "clear": "Nayi baatcheet",
+    "failed": "Saathi jawaab nahi de paaya. Apna internet dekhein.",
+    "emergencyText": "Yeh gambhir ho sakta hai. Abhi 108 par ambulance ke liye call karein.",
+    "beds": "{{n}} bed khaali",
+    "oxygen": {
+      "ok": "oxygen theek",
+      "low": "oxygen kam",
+      "critical": "oxygen bahut kam"
+    },
+    "updated": "{{ago}} update",
+    "staleAt": "Is shift mein update nahi (aakhri {{ago}})"
   },
   "care": {
     "title": "Hospital warning",
@@ -481,19 +514,26 @@
     "needPlace": "Aage badhne ke liye jagah chunein."
   },
   "loc": {
-    "why": "Aapki location sirf ghar ki hawa aur paas ke hospital dikhane ke liye hai. Ise lagbhag 1 km tak round kiya jaata hai aur kisi ko nahi dikhaya jaata.",
+    "why": "Hum aapki location sirf aapke ilaake ki hawa aur paas ke hospital dikhane ke liye use karte hain. Ise lagbhag 1 km tak round karke rakhte hain aur kisi ko nahi dikhate.",
     "gps": "Meri abhi ki location lein",
     "denied": "Location band hai. Apna ilaaka search karein ya map par chunein.",
-    "search": "Ilaaka ya zila search karein",
+    "search": "Apna ilaaka, shehar ya zila search karein",
     "searchHelp": "Shehar ya zile ka naam likhein.",
-    "searchPlaceholder": "Jaise, Kanpur",
+    "searchPlaceholder": "Jaise, Govind Nagar Kanpur",
     "noMatch": "Koi ilaaka nahi mila",
     "pickOnMap": "Map par chunein",
     "hideMap": "Map chhupayein",
     "mapHelp": "Map par wahan dabayein jahan aap rehte hain. Hum ise lagbhag 1 km tak round karte hain.",
     "mapLabel": "Map. Jagah chunne ke liye dabayein.",
     "chosenPoint": "Chuna gaya: {{district}} ke paas ({{lat}}, {{lon}})",
-    "chosenDistrict": "Chuna gaya: {{district}} zila"
+    "chosenDistrict": "Chuna gaya: {{district}} zila",
+    "whyLabel": "Hum location kyun poochte hain",
+    "results": "Jagahen",
+    "searchFailed": "Abhi search available nahi hai. Apni location use karein ya pin khiskaayein.",
+    "finding": "Jagah ka naam dhoondh rahe hain…",
+    "accuracy": "lagbhag {{m}} m tak sahi",
+    "dragHelp": "Theek nahi hai? Pin ko khiskaayein ya map par apne ghar par tap karein.",
+    "pickFirst": "Map par dekhne ke liye apni location use karein ya apna ilaaka search karein."
   },
   "hist": {
     "how": "{{name}} ki health history kaise jodein",
@@ -657,5 +697,119 @@
     "danger": "Aaj aapke parivar ke liye danger",
     "main": "Mukhya chinta: {{name}} ke liye {{hazard}}",
     "what": "Kya karein"
+  },
+  "hp": {
+    "title": "{{names}} ki health history jodein",
+    "text": "Jab tak Saathi ko purani bimaariyon ke baare mein nahi pata, woh general salaah deta hai. Report upload karein ya kuch aasaan sawaalon ke jawab dein; lagbhag ek minute lagta hai.",
+    "upload": "Report upload karein",
+    "questions": "Sawaalon ke jawab dein"
+  },
+  "q": {
+    "skipped": "Chhoda",
+    "years": "{{n}} saal",
+    "yearsUnit": "saal",
+    "dontKnow": "Pata nahi",
+    "yes": "Haan",
+    "no": "Nahi",
+    "reviewTitle": "{{name}} ke jawab dekhein",
+    "edit": "Badlein",
+    "editOne": "{{q}} badlein",
+    "back": "Peeche",
+    "skip": "Chhodein",
+    "next": "Aage",
+    "review": "Jawab dekhein",
+    "less": "Kam karein",
+    "more": "Badhayein",
+    "unit": "Lambai ki unit",
+    "ftIn": "Feet aur inch",
+    "ft": "Feet",
+    "in": "Inch",
+    "progress": "Sawalon ki progress",
+    "of": "{{total}} mein se {{n}}",
+    "why": "Hum kyon poochte hain",
+    "tellMore": "Aur batayein",
+    "tellHelp": "Zaroori nahi, apne shabdon mein.",
+    "age": {
+      "short": "Umar",
+      "title": "{{name}} ki umar kitni hai?",
+      "why": "Thand aur dhuen ka khatra umar ke saath bahut badalta hai."
+    },
+    "height": {
+      "short": "Lambai",
+      "title": "{{name}} ki lambai kitni hai?",
+      "why": "Wazan ke saath yeh batata hai ki kharab hawa mein saans lena mushkil ho sakta hai ya nahi."
+    },
+    "weight": {
+      "short": "Wazan",
+      "title": "{{name}} ka wazan kitna hai?",
+      "why": "Lambai ke saath yeh batata hai ki kharab hawa mein saans lena mushkil ho sakta hai ya nahi."
+    },
+    "bloodGroup": {
+      "short": "Blood group",
+      "title": "{{name}} ka blood group kya hai?",
+      "why": "Emergency mein hospital ko chahiye ho to time bachta hai."
+    },
+    "conditions": {
+      "short": "Lambi bimariyan",
+      "title": "Kya {{name}} ko inmein se kuch hai?",
+      "why": "Inse thand, dhuan aur kohra zyada khatarnak hote hain, isliye salah badalti hai."
+    },
+    "injury": {
+      "short": "Accident, chot ya operation",
+      "title": "Kya {{name}} ka kabhi accident, chot ya operation hua hai?",
+      "why": "Purani chot thand mein dard de sakti hai."
+    },
+    "medicines": {
+      "short": "Roz ki dawaiyan",
+      "title": "Kya {{name}} regular dawaiyan lete hain?",
+      "why": "Thand se pehle ghar mein dawa rakhne ki yaad dilane mein Saathi ko madad milti hai.",
+      "hint": "Bas haan ya nahi. Hum kabhi dawa nahi sujhate."
+    },
+    "allergies": {
+      "short": "Allergy",
+      "title": "Kya {{name}} ko koi allergy hai?",
+      "why": "Sardi mein dhool aur dhuan allergy badha sakte hain."
+    },
+    "smoker": {
+      "short": "Ghar mein smoking",
+      "title": "Kya ghar mein koi smoke karta hai?",
+      "why": "Ghar ke andar ka dhuan bahar ke pollution mein jud jata hai."
+    },
+    "outdoor": {
+      "short": "Bahar ka kaam",
+      "title": "Kya {{name}} bahar kaam karte hain ya two-wheeler se kaam par jaate hain?",
+      "why": "Bahar zyada time matlab zyada thand aur dhuan."
+    },
+    "hospital": {
+      "short": "Haal mein hospital",
+      "title": "Kya {{name}} pichhle 3 mahinon mein hospital mein bharti the?",
+      "why": "Hospital se laute logon ko thand mein zyada dekhbhal chahiye."
+    }
+  },
+  "home2": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening",
+    "sub": "Jaankari rakhein, taiyaar rahein, is sardi garm rahein.",
+    "viewForecast": "Forecast dekhein",
+    "nearby": "Paas ke hospital dekhein",
+    "next72": "Agle 72 ghante",
+    "fog": "Kohra",
+    "fcTitle": "Parivaar ka health risk forecast",
+    "fcAbout": "Is forecast ke baare mein",
+    "fcNote": "Har din parivaar mein kisi ka bhi sabse ooncha risk, hawa, thand, kohre aur heating se. Hawa ki range us din ka anumaanit AQI hai.",
+    "today": "Aaj",
+    "advTitle": "Sardi health advisory",
+    "qaTitle": "Jaldi pahunchein",
+    "qa": {
+      "family": "Parivaar ka risk dekhein",
+      "familyText": "Har member ke liye salah.",
+      "hosp": "Paas ke hospital khojein",
+      "hospText": "Aapke paas bed aur emergency care.",
+      "plan": "Agle 72 ghanton ki planning",
+      "planText": "Ghante-ghante ka forecast aur kya karein.",
+      "sos": "Emergency madad maangein",
+      "sosText": "Zaroorat ho to turant madad paayein."
+    }
   }
 }

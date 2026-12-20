@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../shared/api'
 import { btn, btnGhost, btnPrimary, input, type Household } from './data'
+import PageAbout from '../shared/PageAbout'
 
 type Answers = {
   ageMonths: number; feverDays: number; breathsPerMinute?: number; chestIndrawing: boolean
@@ -62,7 +63,7 @@ export default function Triage({ household }: { household: Household }) {
   return (
     <section className="space-y-4">
       <Link to="/citizen" className={btnGhost}>← {t('back')}</Link>
-      <h1 className="text-2xl font-bold">{member ? t('triage.titleFor', { name: member.nickname }) : t('triage.title')}</h1>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 className="text-2xl font-bold">{member ? t('triage.titleFor', { name: member.nickname }) : t('triage.title')}</h1><PageAbout /></div>
       <p role="note" className="rounded-xl border-2 border-red-700 bg-red-50 p-3 font-medium text-red-900">{t('triage.disclaimer')}</p>
 
       {r ? (

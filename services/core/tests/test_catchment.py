@@ -61,7 +61,8 @@ def test_weights_bounded_and_neutral_without_users():
 
 def test_household_location_validated_and_rounded():
     assert check_household({"districtId": "UP-KNP", "heating": "none", "lat": 26.48456, "lon": 80.30871})["lat"] == 26.48
-    for bad in ({"lat": 26.4}, {"lat": 51.5, "lon": 0.1}, {"lat": "26", "lon": 80}):
+    assert check_household({"districtId": "UP-KNP", "heating": "none", "placeName": "Govind Nagar, Kanpur"})["placeName"]
+    for bad in ({"lat": 26.4}, {"lat": 51.5, "lon": 0.1}, {"lat": "26", "lon": 80}, {"placeName": "x" * 81}):
         try:
             check_household({"districtId": "UP-KNP", "heating": "none"} | bad)
             raise AssertionError(bad)

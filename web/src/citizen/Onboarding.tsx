@@ -6,7 +6,7 @@ import { Button } from '@/components/arc/button/button'
 import { Input } from '@/components/arc/input/input'
 import { Stepper } from '@/components/arc/stepper/stepper'
 import { Select } from '@/components/arc/select/select'
-import { StatusMark, cx, s, icon } from '@/theme/kit'
+import { InfoTip, StatusMark, cx, s, icon } from '@/theme/kit'
 import { api } from '../shared/api'
 import { districtOf, useSetHousehold, type Heating, type Household, type Member, type MemberInput } from './data'
 import { HeatingField, MemberForm } from './forms'
@@ -87,14 +87,14 @@ export default function Onboarding({ household, onDone }: { household: Household
   const { t } = useTranslation('citizen')
   const qc = useQueryClient()
   const [step, setStep] = useState(household ? 1 : 0)
-  const [spot, setSpot] = useState<Spot>({ districtId: household?.districtId ?? '', lat: household?.lat, lon: household?.lon })
+  const [spot, setSpot] = useState<Spot>({ districtId: household?.districtId ?? '', lat: household?.lat, lon: household?.lon, placeName: household?.placeName })
   const [heating, setHeating] = useState<Heating>(household?.heating ?? 'none')
   const [name, setName] = useState(household?.name ?? '')
   const [who, setWho] = useState('')
   const create = useMutation({
     mutationFn: () => api<Household>(household ? `/households/${household.householdId}` : '/households', {
       method: household ? 'PATCH' : 'POST',
-      body: JSON.stringify({ districtId: spot.districtId, heating, name: name.trim() || undefined, lat: spot.lat, lon: spot.lon }),
+      body: JSON.stringify({ districtId: spot.districtId, heating, name: name.trim() || undefined, lat: spot.lat, lon: spot.lon, placeName: spot.placeName }),
     }),
     onSuccess: (h) => { qc.setQueryData<Household | null>(['household'], (x) => ({ ...h, members: x?.members ?? h.members ?? [] })); setStep(1) },
   })
@@ -112,8 +112,7 @@ export default function Onboarding({ household, onDone }: { household: Household
     <section className={cx(s.page, s.narrow)} aria-labelledby="ob-h">
       {step < 4 && <Stepper steps={steps} current={step} compact label={t('ob.progress')} onStepSelect={(i) => (i === 0 || household) && setStep(i)} />}
       <header className={s.stackSm}>
-        <h1 id="ob-h" className={s.h1} tabIndex={-1}>{titles[step]}</h1>
-        <p className={s.body} style={{ color: 'var(--text-secondary)' }}>{intros[step]}</p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 id="ob-h" className={s.h1} tabIndex={-1}>{titles[step]}</h1><InfoTip label={t('pageAbout.label', { ns: 'translation' })}><p>{intros[step]}</p></InfoTip></div>
       </header>
 
       {step === 0 && (

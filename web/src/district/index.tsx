@@ -6,6 +6,7 @@ import './i18n'
 import { api } from '../shared/api'
 import { getSession } from '../shared/auth'
 import TrendPanel from '../hospital/TrendPanel'
+import PageAbout from '../shared/PageAbout'
 
 type Hospital = {
   hospitalId: string; name: string; isDemoData: boolean
@@ -38,7 +39,7 @@ export default function DistrictApp() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">{t('title')} · {DISTRICTS.find((d) => d.districtId === did)?.name ?? did}</h1>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 className="text-2xl font-bold">{t('title')} · {DISTRICTS.find((d) => d.districtId === did)?.name ?? did}</h1><PageAbout /></div>
       {(hq.isLoading || oq.isLoading) && <p role="status">{t('loading')}</p>}
       {failed && <p role="alert" className="text-red-800">{t('error')} <button className="underline" onClick={() => { hq.refetch(); oq.refetch() }}>{t('retry')}</button></p>}
       {oq.data && (

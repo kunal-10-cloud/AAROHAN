@@ -8,10 +8,11 @@ from pathlib import Path
 
 from aarohan_core.adapters.dynamo import get, plain, query, scan
 from aarohan_core.advice import advice, template_advice
-from aarohan_core.air import place_readings
+from aarohan_core.air import air_at_point, place_readings
 from aarohan_core.auth import Unauthorized, identity
 from aarohan_core.authz import is_allowed
-from aarohan_core.hospitals import nearest, public
+from aarohan_core.care_access import status
+from aarohan_core.hospitals import haversine_km, nearest
 from aarohan_core.http import body, resp
 from aarohan_core.ingest import IST
 from aarohan_core.llm import get_llm, speak
@@ -81,6 +82,27 @@ def _pick(members: list[dict], hint: str) -> list[dict]:
     return hit or members
 
 
+def _family_history(m: dict) -> dict | None:
+    """What the family told us about one member, for the model to read as context, never as a diagnosis."""
+    h = m.get("history") or {}
+    if not h.get("answered"):
+        return None
+    out = {"source": "family-provided answers, not a diagnosis", "conditions": m.get("conditions", [])}
+    if "ageYears" in h:
+        out["ageYears"] = int(h["ageYears"])
+    if h.get("heightCm") and h.get("weightKg") and int(h.get("ageYears", 18)) >= 18:  # adult BMI bands only
+        bmi = float(h["weightKg"]) / (float(h["heightCm"]) / 100) ** 2
+        out["bmiCategory"] = "underweight" if bmi < 18.5 else "normal" if bmi < 25 else "overweight" if bmi < 30 else "obese"
+    if h.get("bloodGroup"):
+        out["bloodGroup"] = h["bloodGroup"]
+    for k in ("injuryHistory", "regularMedicines", "allergies", "smokerAtHome", "outdoorWork", "recentHospitalStay"):
+        if k in h:
+            out[k] = bool(h[k])
+    if h.get("notes"):
+        out["familyNotes"] = dict(h["notes"])
+    return out
+
+
 def _tools(user: dict, meta: dict, members: list[dict], data: dict, lang: str) -> dict:
     lat, lon = data.get("lat"), data.get("lon")
 
@@ -89,20 +111,33 @@ def _tools(user: dict, meta: dict, members: list[dict], data: dict, lang: str) -
         risk, recs = _risk(meta, members), _recommendations(meta, members, lang)
         items = {r["memberId"]: [i["text"] for i in r["items"]] for r in recs["members"]}
         wanted = {m["memberId"] for m in _pick(members, args.get("member", ""))}
+        hist = {m["memberId"]: _family_history(m) for m in members}
         return {"general": recs["general"], "members": [
             {"nickname": m["nickname"], "level": m["now"]["level"], "score": m["now"]["score"], "top": m["now"]["top"],
              "peak": m["peak"],
-             "advice": template_advice(m["why"], lang), "actions": items[m["memberId"]]}
+             "advice": template_advice(m["why"], lang), "actions": items[m["memberId"]],
+             "history": hist.get(m["memberId"])}
             for m in risk["members"] if m["memberId"] in wanted]}
 
     def find_hospitals(args):
-        snaps = {s["hospitalId"]: s for s in scan("HospitalSnapshot")}
-        hs = nearest(scan("Hospitals"), snaps, lat, lon) if lat is not None and lon is not None else []
-        if not hs or hs[0]["distanceKm"] > 100:  # phone far from home (travelling, VPN): use the home district
-            hs = [public(h, snaps.get(h["hospitalId"])) for h in plain(query("Hospitals", "districtId", meta["districtId"]))]
+        """Hospitals and air/weather around home and, when the user is looking at another area, around that area."""
+        now = _now()
+        snaps = {s["hospitalId"]: s for s in plain(scan("HospitalSnapshot"))}
+        hospitals = plain(scan("Hospitals"))
+        d = DISTRICTS.get(meta["districtId"], {})
+        home = (float(meta["lat"]), float(meta["lon"])) if meta.get("lat") is not None else (d.get("lat"), d.get("lon"))
+        places = {}
+        if home[0] is not None:
+            readings, _ = _readings(meta, now)
+            places["home"] = _place(home, hospitals, snaps, now, readings[0] if readings else None)
+        if lat is not None and lon is not None and (home[0] is None or haversine_km(*home, lat, lon) > 2):
+            area = _place((lat, lon), hospitals, snaps, now, None)
+            if area["hospitals"] and area["hospitals"][0]["distanceKm"] <= 100:  # far away (travel, VPN): ignore
+                places["area"] = area
+        hs = list((places.get("area") or places.get("home") or {"hospitals": []})["hospitals"])
         if args.get("need") == "icu":
             hs.sort(key=lambda h: not (h["capacity"] or {}).get("icuFree"))  # stable: keeps distance order within
-        return {"hospitals": hs[:3]}
+        return {"hospitals": hs[:3], "places": places}
 
     def start_sos(args):
         if not is_allowed(user, "createSos", "Sos", "new", {}):
@@ -112,6 +147,25 @@ def _tools(user: dict, meta: dict, members: list[dict], data: dict, lang: str) -
         return {"memberId": member["memberId"], "nickname": member["nickname"], "type": kind}
 
     return {"get_my_risk": get_my_risk, "find_hospitals": find_hospitals, "start_sos": start_sos}
+
+
+AIR_FIELDS = ("aqiIn", "pm25", "tempC", "windChillC", "visibilityM")
+
+
+def _place(origin: tuple[float, float], hospitals: list[dict], snaps: dict, now: datetime, reading: dict | None) -> dict:
+    """Nearest 5 hospitals (distance, phone, capacity with lastShiftUpdate, care-access status) and the air there.
+    Capacity is only ever what the hospital last reported; status 'stale' means no update this shift."""
+    rows = nearest(hospitals, snaps, *origin, limit=5)
+    for h in rows:
+        h["status"] = status(snaps.get(h["hospitalId"]),
+                             plain(query("SurgeForecast", "scope", f"hospital#{h['hospitalId']}")), now)
+    if reading is None:
+        try:
+            reading = air_at_point(*origin, now)["hours"][0]
+        except Exception:  # noqa: BLE001 - Open-Meteo down: the model says it has no air data
+            reading = None
+    return {"lat": origin[0], "lon": origin[1], "hospitals": rows,
+            "airNow": {k: reading.get(k) for k in AIR_FIELDS} if reading else None}
 
 
 def _check_chat(data: dict) -> dict:

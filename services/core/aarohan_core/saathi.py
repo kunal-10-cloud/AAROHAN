@@ -140,7 +140,8 @@ TOOL_SPECS = [
     {
         "name": "get_my_risk",
         "description": "Today's risk level, score and reasons for the user's family members, plus the rules-based "
-        "recommended actions (from air, cold, fog and their confirmed medical history). Advise only from these.",
+        "recommended actions (from air, cold, fog and their confirmed medical history), and each member's "
+        "family-provided history (age, BMI category, blood group, flags, short notes). Advise only from these.",
         "inputSchema": {
             "json": {
                 "type": "object",
@@ -152,7 +153,9 @@ TOOL_SPECS = [
     },
     {
         "name": "find_hospitals",
-        "description": "Nearest 3 hospitals with free beds, ICU and oxygen status.",
+        "description": "Hospitals near the family's home and near the area the user is viewing: name, distance, phone, "
+        "free beds/ICU/oxygen as last reported (lastShiftUpdate), status (ok/filling/nearFull/stale) and the air and "
+        "weather now at each place.",
         "inputSchema": {"json": {"type": "object", "properties": {"need": {"type": "string", "enum": ["icu", "any"]}}}},
     },
     {
@@ -175,9 +178,11 @@ SYSTEM = (
     "1) If someone may have chest pain, trouble breathing, a stroke, a seizure, blue lips, is unconscious, or a "
     "child is unusually drowsy, the first line is 'Call 112 / 108 now', then the nearest hospital. "
     "2) No diagnosis and no medicine doses; send them to a doctor. For advice, only repeat the recommended actions "
-    "from get_my_risk; never add your own. "
+    "from get_my_risk; never add your own. A member's 'history' is what the family told us, not a diagnosis: use it "
+    "to understand them and say it is from their answers. "
     "3) Base every claim on tool output; if a tool fails, say so plainly. "
-    "4) At most 80 words. 5) Reply in {language}."
+    "4) Capacity numbers are only what find_hospitals returned; never guess them, and if a hospital's status is "
+    "stale say its numbers may be out of date. 5) At most 80 words. 6) Reply in {language}."
 )
 LANG_NAME = {"en": "English", "hi": "Hindi in Devanagari script", "hinglish": "Hindi in Roman script (Hinglish)"}
 
@@ -199,6 +204,7 @@ T = {  # (en, hi, hinglish)
         "{n}. {name}, {km} किमी, ICU खाली {icu}",
         "{n}. {name}, {km} km, ICU khaali {icu}",
     ),
+    "stale": (" (not updated this shift)", " (इस शिफ़्ट में अपडेट नहीं)", " (is shift mein update nahi)"),
     "noHospitals": (
         "I could not find hospitals near you right now.",
         "अभी आपके पास कोई अस्पताल नहीं मिला।",
@@ -283,6 +289,7 @@ def _render(name: str, out: dict, lang: str) -> str:
                     km=h.get("distanceKm", "?"),
                     icu=(h.get("capacity") or {}).get("icuFree", "?"),
                 )
+                + (t("stale", lang) if h.get("status") == "stale" else "")
                 for i, h in enumerate(hs)
             ]
         )

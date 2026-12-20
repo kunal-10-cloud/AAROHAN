@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ChevronDown, ChevronUp } from 'lucide-react'
@@ -11,25 +12,27 @@ import { HeatingField } from './forms'
 import HistoryEditor from './History'
 import LocationPicker, { type Spot } from './LocationPicker'
 import { HistoryMark, MembersEditor } from './Onboarding'
+import PageAbout from '../shared/PageAbout'
 
 /** Profile: home location, members and each member's medical history, editable any time. */
 export default function HouseholdPage({ household: h }: { household: Household }) {
   const { t } = useTranslation('citizen')
+  const { hash } = useLocation()
+  useEffect(() => { if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' }) }, [hash])
   const set = useSetHousehold()
-  const [spot, setSpot] = useState<Spot>({ districtId: h.districtId, lat: h.lat, lon: h.lon })
+  const [spot, setSpot] = useState<Spot>({ districtId: h.districtId, lat: h.lat, lon: h.lon, placeName: h.placeName })
   const [heating, setHeating] = useState<Heating>(h.heating)
   const [name, setName] = useState(h.name ?? '')
   const [open, setOpen] = useState<string | null>(null)
   const save = useMutation({
     mutationFn: () => api<Household>(`/households/${h.householdId}`, { method: 'PATCH',
-      body: JSON.stringify({ districtId: spot.districtId, heating, name: name.trim() || undefined, lat: spot.lat, lon: spot.lon }) }),
-    onSuccess: () => set((x) => ({ ...x, districtId: spot.districtId, heating, name: name.trim() || x.name, lat: spot.lat ?? x.lat, lon: spot.lon ?? x.lon })),
+      body: JSON.stringify({ districtId: spot.districtId, heating, name: name.trim() || undefined, lat: spot.lat, lon: spot.lon, placeName: spot.placeName }) }),
+    onSuccess: () => set((x) => ({ ...x, districtId: spot.districtId, heating, name: name.trim() || x.name, lat: spot.lat ?? x.lat, lon: spot.lon ?? x.lon, placeName: spot.placeName ?? x.placeName })),
   })
   return (
     <div className={cx(s.page)} style={{ maxInlineSize: '48rem' }}>
       <header className={s.stackSm}>
-        <h1 className={s.h1}>{t('household.title')}</h1>
-        <p className={s.body} style={{ color: 'var(--text-secondary)' }}>{t('profile.intro')}</p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 className={s.h1}>{t('household.title')}</h1><PageAbout /></div>
       </header>
 
       <section className={s.card} aria-labelledby="home-h">

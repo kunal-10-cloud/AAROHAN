@@ -636,6 +636,7 @@ components:
         districtId: {$ref: '#/components/schemas/DistrictId'}
         heating: {$ref: '#/components/schemas/Heating'}
         name: {type: string, maxLength: 60}
+        placeName: {type: string, maxLength: 80, description: Locality name for home as the family chose or confirmed it}
         lat: {type: number, minimum: 6, maximum: 38, description: 'Optional home location, stored rounded to 2 decimals (~1 km); used only for hospital catchment counts'}
         lon: {type: number, minimum: 68, maximum: 98}
     HouseholdPatch:
@@ -646,6 +647,7 @@ components:
         districtId: {$ref: '#/components/schemas/DistrictId'}
         heating: {$ref: '#/components/schemas/Heating'}
         name: {type: string, maxLength: 60}
+        placeName: {type: string, maxLength: 80, description: Locality name for home as the family chose or confirmed it}
         lat: {type: number, minimum: 6, maximum: 38, description: 'Optional home location, stored rounded to 2 decimals (~1 km); used only for hospital catchment counts'}
         lon: {type: number, minimum: 68, maximum: 98}
     Household:
@@ -658,6 +660,7 @@ components:
         districtId: {$ref: '#/components/schemas/DistrictId'}
         heating: {$ref: '#/components/schemas/Heating'}
         name: {type: string}
+        placeName: {type: string}
         lat: {type: number, minimum: 6, maximum: 38, description: 'Optional home location, stored rounded to 2 decimals (~1 km); used only for hospital catchment counts'}
         lon: {type: number, minimum: 68, maximum: 98}
         members: {type: array, maxItems: 8, items: {$ref: '#/components/schemas/Member'}}
@@ -686,6 +689,29 @@ components:
         outdoorWork: {type: boolean, description: Works outdoors or commutes on a two-wheeler}
         recentHospitalStay: {type: boolean, description: Admitted to hospital in the last 3 months}
         otherNote: {type: string, maxLength: 120, description: "Family's own words; shown back, never interpreted by the model"}
+        ageYears: {type: integer, minimum: 0, maximum: 120, description: Exact age; ageBand is derived from it by the client}
+        heightCm: {type: number, minimum: 40, maximum: 250}
+        weightKg: {type: number, minimum: 2, maximum: 300}
+        bloodGroup: {type: string, enum: [A+, A-, B+, B-, AB+, AB-, O+, O-, unknown]}
+        injuryHistory: {type: boolean, description: Past accident, injury or surgery}
+        regularMedicines: {type: boolean}
+        allergies: {type: boolean}
+        notes:
+          type: object
+          description: "Family's own short explanation per question; given to Saathi labelled as family-provided, never as diagnosis"
+          additionalProperties: false
+          properties:
+            age: {type: string, maxLength: 200}
+            height: {type: string, maxLength: 200}
+            weight: {type: string, maxLength: 200}
+            bloodGroup: {type: string, maxLength: 200}
+            conditions: {type: string, maxLength: 200}
+            injury: {type: string, maxLength: 200}
+            medicines: {type: string, maxLength: 200}
+            allergies: {type: string, maxLength: 200}
+            smoker: {type: string, maxLength: 200}
+            outdoor: {type: string, maxLength: 200}
+            hospital: {type: string, maxLength: 200}
         updatedAt: {$ref: '#/components/schemas/Timestamp'}
     Member:
       type: object

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -6,9 +6,12 @@ import { Activity, AlertTriangle, ArrowLeftRight, ArrowRight, BedDouble, Clipboa
 import { api } from '../shared/api'
 import {
   ALERT_AT, Chip, DataBadge, Empty, Head, NEED_ICON, Panel, QueryState, STALE_MS, Wait, districtOf, hid, isOpenSos, oxTone, useFmt, useForecast,
-  useHospital, useSos, useTransfers, useUpdates, type Cat, type FPoint, type ShiftRow, type Tone,
+  useHospital, useSos, useTransfers, useUpdates, type Cat, type Hospital, type FPoint, type ShiftRow, type Tone,
 } from './ui'
 import { useAckSos } from './Queues'
+import HospMap from './HospMap'
+import { aqiBand } from './Overview'
+import './overview.css'
 
 const DRIVERS = [['air', /air|aqi|pollution/i], ['cold', /cold/i], ['flu', /flu/i]] as const
 const driverKeys = (ds: string[]) => DRIVERS.filter(([, re]) => ds.some((d) => re.test(d))).map(([k]) => k)
@@ -120,6 +123,7 @@ function Cards({ rows, loading, daily }: { rows: ShiftRow[]; loading: boolean; d
   const { t } = useTranslation('hospital')
   const [prev, now] = rows.length >= 2 ? rows.slice(-2) : [undefined, rows.at(-1)]
   const bed = (r: ShiftRow | undefined, c: string) => r?.beds[c]?.free
+  const g = now?.beds.general, gTotal = g ? g.free + g.occupied : 0
   const week = Math.round(daily.reduce((s, d) => s + d.total, 0))
   const first = daily[0]?.total, last = daily.at(-1)?.total
   const pct = first && last ? Math.round(((last - first) / first) * 100) : null
@@ -129,7 +133,7 @@ function Cards({ rows, loading, daily }: { rows: ShiftRow[]; loading: boolean; d
   }
   return (
     <dl className="hx-cards" aria-label={t('b_now')}>
-      {card(BedDouble, t('b_beds'), bed(now, 'general') ?? '–', <Trend a={bed(now, 'general')} b={bed(prev, 'general')} />)}
+      {card(BedDouble, t('b_beds'), bed(now, 'general') ?? '–', <>{gTotal > 0 && <span className="hx-trend">{t('ov.ofTotal', { n: gTotal })}</span>}<Trend a={bed(now, 'general')} b={bed(prev, 'general')} /></>)}
       {card(Activity, t('b_icu'), now?.icu.free ?? '–', <span className="hx-trend">{now ? t('b_vent', { count: now.icu.ventilatorsFree }) : ''}</span>, now?.icu.free === 0 ? 'crit' : undefined)}
       {card(Wind, t('oxygen'), now ? <Chip tone={oxTone(now.oxygen.status)}>{t(now.oxygen.status)}</Chip> : '–', <Trend a={now?.oxygen.cylindersFull} b={prev?.oxygen.cylindersFull} />)}
       {card(UserPlus, t('x.admissions'), daily.length ? week : '–',
@@ -245,12 +249,18 @@ function Outside() {
   const cq = useQuery({ queryKey: ['catchment', hid()], queryFn: () => api<{ radiusKm: number; total: { dangerTonight: number | '<5' } }>(`/hospitals/${hid()}/catchment`) })
   const obs = (tq.data?.points ?? []).filter((p) => p.kind === 'observed' && p.aqiIn != null)
   const aqi = obs.at(-1)?.aqiIn ?? null, week = obs.at(-8)?.aqiIn ?? null
+  const hq = useHospital()
+  const me = hq.data?.hospitals.find((h) => h.hospitalId === hid()) as (Hospital & { lat?: number; lon?: number }) | undefined
+  const others = hq.data?.hospitals as (Hospital & { lat: number; lon: number })[] | undefined
+  const pins = useMemo(() => (others ?? []).map((h) => ({ id: h.hospitalId, name: h.name, lat: h.lat, lon: h.lon, status: h.capacity?.oxygenStatus ?? ('none' as const), me: h.hospitalId === hid() })), [others])
   return (
     <Panel id="out-h" title={t('x.outside')} meta={<DataBadge kind="modelled" />}>
+      <div className="hx-outside">
       <dl style={{ display: 'grid' }}>
         <div className="hx-kpi" style={{ borderInlineEnd: 0 }}>
           <dt>{t('kpi_aqi')}</dt>
-          <dd><span className="hx-fig" style={{ fontSize: '1.75rem' }}>{aqi ?? <span className="hx-muted" style={{ fontSize: '1rem', fontWeight: 500 }}>{t('trend.noData')}</span>}</span>
+          <dd><span className="hx-figrow"><span className="hx-fig" style={{ fontSize: '1.75rem' }}>{aqi ?? <span className="hx-muted" style={{ fontSize: '1rem', fontWeight: 500 }}>{t('trend.noData')}</span>}</span>
+            {aqi != null && <span className="hx-lvl" data-tone={aqiBand(aqi)[2]}>{t(`trend.c_${aqiBand(aqi)[1]}`)}</span>}</span>
             <span className="hx-delta">{aqi != null && week != null ? (aqi === week ? t('b_aqiSame') : t(aqi > week ? 'b_aqiUp' : 'b_aqiDown', { n: Math.abs(aqi - week) })) : ''}{' '}
               <Link to="/timemachine" className="hx-link">{t('b_lastWinter')}</Link></span></dd>
         </div>
@@ -260,6 +270,9 @@ function Outside() {
             <span className="hx-delta">{cq.data ? t('b_withinKm', { km: cq.data.radiusKm }) : ''} <Link to="/hospital/nearby" className="hx-link">{t('x.seeGroups')}</Link></span></dd>
         </div>
       </dl>
+      {me?.lat != null && me.lon != null && <div className="hx-map--sm" style={{ overflow: 'hidden' }}>
+        <HospMap center={{ lat: me.lat, lon: me.lon }} hospitals={pins} km={cq.data?.radiusKm ?? 10} label={t('ov.ringLabel', { km: cq.data?.radiusKm ?? 10 })} /></div>}
+      </div>
     </Panel>
   )
 }
@@ -295,7 +308,7 @@ function History({ rows, demo }: { rows: ShiftRow[]; demo: boolean }) {
   )
 }
 
-export default function Today() {
+export default function Infrastructure() {
   const { t } = useTranslation('hospital')
   const fmt = useFmt()
   const hq = useHospital()
@@ -317,7 +330,7 @@ export default function Today() {
     <div className="hx-page">
       <Head
         title={h?.name ?? (hq.isLoading ? t('loading') : hid())}
-        sub={<span className="hx-fresh" data-stale={stale || !c || undefined}>{c ? t('x.updated', { ago: fmt.ago(c.lastShiftUpdate) }) : hq.isSuccess ? t('never') : ''}</span>}
+        sub={<span className="hx-fresh" data-stale={stale || !c || undefined}>{c && !stale ? `${t('ov.online')} · ` : ''}{c ? t('x.updated', { ago: fmt.ago(c.lastShiftUpdate) }) : hq.isSuccess ? t('never') : ''}</span>}
         actions={<>
           <Link to="/hospital/transfers/new" className="hx-btn"><Plus size={18} aria-hidden />{t('x.newTransfer')}</Link>
           <Link to="/hospital/update" className="hx-btn hx-btn--primary"><ClipboardList size={18} aria-hidden />{t('shiftUpdate')}</Link>

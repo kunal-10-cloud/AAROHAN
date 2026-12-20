@@ -8,6 +8,7 @@ import { Input } from '@/components/arc/input/input'
 import { s, cx, icon } from '@/theme/kit'
 import { api } from './api'
 import { AREA_OF, saveSession, type Role } from './auth'
+import PageAbout from './PageAbout'
 
 type Demo = { key: string; role: Role; sub: string; scopeId?: string }
 const DEMOS: Demo[] = [
@@ -77,8 +78,7 @@ export default function Login() {
     <div className={s.grid2} style={{ maxInlineSize: '60rem', marginInline: 'auto' }}>
       <section className={s.card} aria-labelledby="login-h">
         <div className={s.stackSm}>
-          <h1 id="login-h" className={s.h1}>{t('login.title')}</h1>
-          <p className={s.small}>{t('login.sub')}</p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 id="login-h" className={s.h1}>{t('login.title')}</h1><PageAbout page="login" /></div>
         </div>
         <div role="group" aria-label={t('login.title')} className={s.row}>
           {(['signin', 'create'] as const).map((m) => (

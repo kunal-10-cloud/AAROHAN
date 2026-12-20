@@ -7,6 +7,7 @@ import { api } from '../shared/api'
 import { ApprovalStatus, Approvals, type Account } from './Approval'
 import { AREA_OF, ROLES, getSession, saveSession, type Role } from '../shared/auth'
 import districtsFile from '../../../contracts/districts.json'
+import PageAbout from '../shared/PageAbout'
 
 type NewHospital = { name: string; districtId: string; lat: number; lon: number }
 const NOT_LISTED = '__new'
@@ -170,7 +171,7 @@ function SignupForm() {
   }
   return (
     <form onSubmit={submit} className="mx-auto max-w-sm space-y-4 rounded-2xl border border-amber-200 bg-white p-6">
-      <h1 className="text-2xl font-bold">{t('signUp')}</h1>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 className="text-2xl font-bold">{t('signUp')}</h1><PageAbout page="signup" /></div>
       <div>
         <label htmlFor="su-name" className="font-medium">{t('name')}</label>
         <input id="su-name" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} className={field} />

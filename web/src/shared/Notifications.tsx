@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { api } from './api'
+import PageAbout from './PageAbout'
 
 type Note = { notificationId: string; type: string; title: string; body: string; link?: string; read: boolean; createdAt: string }
 type NoteList = { items: Note[]; unread: number }
@@ -47,7 +48,7 @@ export default function NotificationsPage() {
 
   return (
     <section className="space-y-4">
-      <h1 className="text-2xl font-bold">{t('notifications')}</h1>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 className="text-2xl font-bold">{t('notifications')}</h1><PageAbout /></div>
       {VAPID && 'PushManager' in window && push !== 'on' && (
         <button type="button" className={`min-h-11 rounded-xl border border-amber-700 px-4 font-semibold text-amber-900 ${focus}`}
           onClick={() => enablePush().then(() => setPush('on'), () => setPush('failed'))}>{t('pushOn')}</button>

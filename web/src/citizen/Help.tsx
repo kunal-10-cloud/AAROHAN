@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { DISTRICTS, ago, btn, btnGhost, btnPrimary, focus, getPosition, input, type Household } from './data'
 import { useCareAccess, type CareHospital, type CareStatus } from './CareAccess'
 import HospitalMap, { StatusPill } from './HospitalMap'
+import PageAbout from '../shared/PageAbout'
 
 type Pos = { lat: number; lon: number }
 const FILTERS = ['icu', 'kids', 'oxygen', 'emergency', 'fresh'] as const
@@ -79,7 +80,7 @@ export default function Help({ household }: { household: Household }) {
   return (
     <section className="space-y-4">
       <header>
-        <h1 className="text-2xl font-bold">{t('find.title')}</h1>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 className="text-2xl font-bold">{t('find.title')}</h1><PageAbout /></div>
         <p className="text-sm text-stone-700" role="status">
           {district ? t('find.inDistrict', { name: district.name }) : place === 'gps' && geo ? t('help.byLocation') : t('find.byHomeIn', { name: homeDistrict?.name ?? household.districtId })}
         </p>

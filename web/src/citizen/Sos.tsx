@@ -6,6 +6,7 @@ import { api } from '../shared/api'
 import { DISTRICTS, SOS_TYPES, btn, btnGhost, btnPrimary, getPosition, hhmm, input, kmBetween, type Household, type Sos } from './data'
 import { Status } from './forms'
 import type { CareAccess } from './CareAccess'
+import PageAbout from '../shared/PageAbout'
 
 export function SosConfirm({ household }: { household: Household }) {
   const { t } = useTranslation('citizen')
@@ -34,7 +35,7 @@ export function SosConfirm({ household }: { household: Household }) {
   const big = `${btn} min-h-16 w-full text-xl`
   return (
     <section className="space-y-4">
-      <h1 className="text-2xl font-bold text-red-800">{t('sos.title')}</h1>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 className="text-2xl font-bold text-red-800">{t('sos.title')}</h1><PageAbout /></div>
       {from && (
         <p className="rounded-xl border border-stone-300 bg-white p-3 text-sm">
           {t('sos.fromHospital', { name: from.name })}{' '}
@@ -94,7 +95,7 @@ export function SosStatus({ household }: { household: Household }) {
   const member = household.members.find((m) => m.memberId === s?.memberId)?.nickname
   return (
     <section className="space-y-4">
-      <h1 className="text-2xl font-bold">{t('sos.statusTitle')}</h1>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 className="text-2xl font-bold">{t('sos.statusTitle')}</h1><PageAbout page="sosStatus" /></div>
       <a href="tel:108" className={`${btn} w-full bg-red-700 text-white`}>🚑 {t('sos.call108')}</a>
       {!s ? <Status q={q} /> : (
         <div className="space-y-3 rounded-2xl border border-amber-200 bg-white p-4">

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { InfoTip } from '@/theme/kit'
 import { Link, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -186,15 +187,12 @@ export default function ShiftUpdate() {
           })}
         </ol>
       </Panel>
-      <details className="hx-panel">
-        <summary className="hx-task" style={{ cursor: 'pointer', listStyle: 'none' }}>
-          <span style={{ display: 'grid', gap: 2 }}><b>{t('csvTitle')}</b><span className="hx-small hx-muted">{t('x.csvShort')}</span></span><ChevronRight size={18} aria-hidden />
-        </summary>
+      <section className="hx-panel" aria-labelledby="csv-h">
+        <header style={{ display: 'flex', alignItems: 'center', gap: 8 }}><h2 id="csv-h">{t('csvTitle')}</h2><InfoTip label={t('csvTitle')}><p>{t('csvHelp')}</p></InfoTip></header>
         <div className="hx-pad" style={{ display: 'grid', gap: 12, borderBlockStart: '1px solid var(--hx-rule-2)' }}>
-          <p className="hx-small hx-muted">{t('csvHelp')}</p>
           <div className="hx-actions">
             <button type="button" onClick={downloadTemplate} className="hx-btn"><Download size={16} aria-hidden />{t('csvTemplate')}</button>
-            <label className="hx-btn" style={{ cursor: 'pointer' }}><Upload size={16} aria-hidden />{t('csvUpload')}
+            <label className="hx-btn hx-btn--primary" style={{ cursor: 'pointer' }}><Upload size={16} aria-hidden />{t('csvUpload')}
               <input type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="hx-sr"
                 onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) readCsv(file) }} />
             </label>
@@ -207,7 +205,7 @@ export default function ShiftUpdate() {
             </div>
           )}
         </div>
-      </details>
+      </section>
       <div className="hx-bar">
         <p><b>{t('x.checkedOf', { n: checked.length, total: SECTION_IDS.length })}</b> <span className="hx-muted">· {t('x.nChanged', { count: nChanged })}</span></p>
         <div className="hx-actions">
