@@ -1,3 +1,4 @@
+import PhoneFrame from './shared/PhoneFrame'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import Layout from './shared/Layout'
@@ -44,6 +45,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/phone/*" element={<PhoneFrame />} />
         <Route element={<Layout />}>
           <Route path="/" element={getSession() ? <Home /> : <Landing />} />
           <Route path="/about" element={<Landing />} />
