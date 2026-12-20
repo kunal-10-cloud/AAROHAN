@@ -575,7 +575,8 @@ Resources:
       Layers: [!Ref CoreLayer]
       Timeout: 120
       Policies:
-        - DynamoDBReadPolicy: { TableName: !Ref ReadingsTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref ReadingsTable }  # nearby caches the 0.1° cell
+        - DynamoDBReadPolicy: { TableName: !Ref SosTable }
         - DynamoDBReadPolicy: { TableName: !Ref HospitalsTable }
         - DynamoDBReadPolicy: { TableName: !Ref HospitalSnapshotTable }
         - DynamoDBReadPolicy: { TableName: !Ref HouseholdsTable }
@@ -597,6 +598,9 @@ Resources:
         HospitalCatchment:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Path: "/hospitals/{hospitalId}/catchment", Method: GET }
+        HouseholdNearby:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/households/{householdId}/nearby", Method: GET }
 
   SurgeForecastTable:  # scope: district#<id> | hospital#<id> | alert#<hospitalId>; sk: date#<YYYY-MM-DD>#<category>[#<createdAt>]
     Type: AWS::DynamoDB::Table
