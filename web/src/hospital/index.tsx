@@ -8,7 +8,7 @@ import { getSession } from '../shared/auth'
 import TrendPanel from './TrendPanel'
 import { Catchment } from './Catchment'
 import { IllnessRising, Infrastructure, SummaryStrip } from './Dashboard'
-import { csvTemplate, parseCsv } from './csv'
+import { csvTemplate, parseCsv, parseRows } from './csv'
 
 type Oxygen = { status: 'ok' | 'low' | 'critical'; cylindersFull: number; cylindersEmpty: number; concentrators: number }
 type BedCount = { occupied: number; free: number; reserved?: number }
@@ -297,7 +297,7 @@ function ShiftUpdate() {
     if (a === 'blood') return t('bloodUnits', { group: b })
     return t(`sup_${b}`)
   }
-  const [csv, setCsv] = useState<{ name: string; filled: number; errors: string[] } | null>(null)
+  const [csv, setCsv] = useState<{ name: string; filled: number; errors: string[]; fileError?: string } | null>(null)
   function downloadTemplate() {
     const rows = csvKeys.map((k) => ({ key: k, label: labelOf(k), value: k === 'ox.status' ? oxStatus : v(k) }))
     const url = URL.createObjectURL(new Blob([csvTemplate(rows)], { type: 'text/csv' }))
@@ -306,8 +306,21 @@ function ShiftUpdate() {
     URL.revokeObjectURL(url)
   }
   async function readCsv(file: File) {
-    if (file.size > 100_000) return setCsv({ name: file.name, filled: 0, errors: [t('csvTooBig')] })
-    const { values, errors } = parseCsv(await file.text(), new Set(csvKeys))
+    if (file.size > 1_000_000) return setCsv({ name: file.name, filled: 0, errors: [], fileError: t('csvTooBig') })
+    const allowed = new Set(csvKeys)
+    let parsed
+    if (/\.xlsx$/i.test(file.name)) {
+      try {
+        const { readSheet } = await import('read-excel-file/browser') // loaded only when an Excel file is chosen
+        const cell = (x: unknown) => (x == null ? '' : x instanceof Date ? x.toISOString() : String(x))
+        parsed = parseRows((await readSheet(file)).map((row) => row.map(cell)), allowed)
+      } catch {
+        return setCsv({ name: file.name, filled: 0, errors: [], fileError: t('csvBadFile') })
+      }
+    } else {
+      parsed = parseCsv(await file.text(), allowed)
+    }
+    const { values, errors } = parsed
     const { 'ox.status': ox, ...counts } = values
     if (ox !== undefined) {
       if (ox === 'ok' || ox === 'low' || ox === 'critical') setOxStatus(ox)
@@ -382,11 +395,12 @@ function ShiftUpdate() {
           <button type="button" onClick={downloadTemplate} className={outline}>{t('csvTemplate')}</button>
           <label className={`${primary} cursor-pointer has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-amber-600`}>
             {t('csvUpload')}
-            <input type="file" accept=".csv,text/csv" className="sr-only"
+            <input type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="sr-only"
               onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) readCsv(file) }} />
           </label>
         </div>
-        {csv && (
+        {csv?.fileError && <p role="alert" className="font-semibold text-red-800">{csv.fileError}</p>}
+        {csv && !csv.fileError && (
           <div role="status" className="space-y-1">
             <p className="font-semibold">{t('csvFilled', { n: csv.filled, name: csv.name })}</p>
             {csv.errors.length > 0 && (

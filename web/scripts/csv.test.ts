@@ -1,7 +1,7 @@
 // Run: node --test web/scripts/ (Node 24 runs TypeScript directly; no test framework needed)
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { csvTemplate, parseCsv } from '../src/hospital/csv.ts'
+import { csvTemplate, parseCsv, parseRows } from '../src/hospital/csv.ts'
 
 const KEYS = new Set(['general.free', 'icu.free', 'ox.status'])
 
@@ -31,4 +31,9 @@ test('unknown, repeated and empty rows are reported with line numbers and not ap
     'line 5: "icu.free" has no value',
     'line 6: unknown key "solo"',
   ])
+})
+
+test('Excel sheet rows: extra empty columns, blank rows, an empty value cell', () => {
+  const rows = [['key', 'label', 'value', ''], ['general.free', 'General · Free', '14', ''], ['', '', '', ''], ['icu.free', 'ICU', '', '']]
+  assert.deepEqual(parseRows(rows, KEYS), { values: { 'general.free': '14' }, errors: ['line 4: "icu.free" has no value'] })
 })
