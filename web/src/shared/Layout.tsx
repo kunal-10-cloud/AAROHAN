@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { DropdownMenu } from '@/components/arc/dropdown-menu/dropdown-menu'
 import { THEME_KEY } from '@/theme/kit'
 import { LANGS } from './i18n'
+import '../citizen/i18n' // tab labels live in the citizen namespace; load it on every page that shows the tabs
 import { AREA_OF, clearSession, getSession } from './auth'
 import { useNoteCount } from './Notifications'
 import l from './Layout.module.css'
