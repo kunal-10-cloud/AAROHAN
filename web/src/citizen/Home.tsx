@@ -11,7 +11,7 @@ import { RisingCard, TimeMachineTeaser } from './Insights'
 
 const RANK: Record<Level, number> = { safe: 0, caution: 1, high: 2, danger: 3 }
 const dayHour = (ts: string, lang: string) =>
-  new Date(ts).toLocaleString(lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'short', hour: 'numeric' })
+  new Date(ts).toLocaleString(lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'short', hour: 'numeric', timeZone: 'Asia/Kolkata' })
 
 export function LevelBadge({ level }: { level: Level }) {
   const { t } = useTranslation('citizen')

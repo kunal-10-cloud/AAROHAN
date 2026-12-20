@@ -12,6 +12,7 @@
   "signingIn": "Signing in…",
   "mainNav": "Main navigation",
   "comingSoon": "Screens for this area are coming soon.",
+  "loading": "Loading…",
   "signedInAs": "Signed in as {{role}}",
   "roles": {
     "citizen": "Citizen",

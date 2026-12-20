@@ -27,12 +27,15 @@ function useToday(id: string) {
   return useQuery({
     queryKey: ['landing-readings', id],
     queryFn: async () => {
-      const rs = (await api<Reading[]>(`/districts/${id}/readings`)).slice(0, 24)
+      const to = new Date(Date.now() + 24 * 3600_000).toISOString()
+      const rs = (await api<Reading[]>(`/districts/${id}/readings?to=${encodeURIComponent(to)}`)).slice(0, 24)
       const nums = (k: keyof Reading) => rs.map((r) => r[k]).filter((v): v is number => typeof v === 'number')
       if (!rs.length || !nums('aqiIn').length) throw new Error('no readings')
-      return { aqi: Math.round(nums('aqiIn')[0]), minTempC: Math.min(...nums('tempC')), visM: Math.min(...nums('visibilityM')), ts: rs[0].ts }
+      const min = (k: keyof Reading) => { const v = nums(k); return v.length ? Math.min(...v) : null }
+      return { aqi: Math.round(nums('aqiIn')[0]), minTempC: min('tempC'), visM: min('visibilityM'), ts: rs[0].ts }
     },
     retry: 1,
+    staleTime: 5 * 60_000,
   })
 }
 
@@ -44,7 +47,8 @@ export default function Landing() {
   const { t } = useTranslation('landing')
   const [id, setId] = useState('UP-KNP')
   const live = useToday(id)
-  const d = live.data ?? EXAMPLE.find((x) => x.id === id) ?? EXAMPLE[0]
+  const d: { aqi: number; minTempC: number | null; visM: number | null } | undefined = live.data ?? EXAMPLE.find((x) => x.id === id)
+  const dash = live.isPending ? '…' : '—'
   const { hash } = useLocation()
   useEffect(() => { if (hash) document.getElementById(hash.slice(1))?.scrollIntoView() }, [hash])
   const arr = (k: string) => t(k, { returnObjects: true }) as string[]
@@ -71,11 +75,11 @@ export default function Landing() {
           </label>
         </div>
         <dl className="mt-4 grid grid-cols-3 gap-3 text-center">
-          <div className="rounded-xl bg-red-50 p-3"><dt className="text-sm text-muted">{t('aqi')}</dt><dd className="text-2xl font-extrabold sm:text-3xl text-red-800">{d.aqi}</dd></div>
-          <div className="rounded-xl bg-sky-50 p-3"><dt className="text-sm text-muted">{t('minTemp')}</dt><dd className="text-2xl font-extrabold sm:text-3xl text-sky-900">{d.minTempC.toFixed(1)}°C</dd></div>
-          <div className="rounded-xl bg-stone-100 p-3"><dt className="text-sm text-muted">{t('visibility')}</dt><dd className="text-2xl font-extrabold sm:text-3xl">{(d.visM / 1000).toFixed(1)} km</dd></div>
+          <div className="rounded-xl bg-red-50 p-3"><dt className="text-sm text-muted">{t('aqi')}</dt><dd className="text-2xl font-extrabold sm:text-3xl text-red-800">{d?.aqi ?? dash}</dd></div>
+          <div className="rounded-xl bg-sky-50 p-3"><dt className="text-sm text-muted">{t('minTemp')}</dt><dd className="text-2xl font-extrabold sm:text-3xl text-sky-900">{d?.minTempC != null ? `${d.minTempC.toFixed(1)}°C` : dash}</dd></div>
+          <div className="rounded-xl bg-stone-100 p-3"><dt className="text-sm text-muted">{t('visibility')}</dt><dd className="text-2xl font-extrabold sm:text-3xl">{d?.visM != null ? `${(d.visM / 1000).toFixed(1)} km` : dash}</dd></div>
         </dl>
-        <p className="mt-3 text-sm text-muted"><span className="mr-2 rounded bg-stone-200 px-2 py-0.5 font-semibold text-ink">{t('badgeModelled').split(':')[0]}</span>{live.data ? t('todayLive') : t('todayExample')}</p>
+        <p className="mt-3 text-sm text-muted"><span className="mr-2 rounded bg-stone-200 px-2 py-0.5 font-semibold text-ink">{t('badgeModelled').split(':')[0]}</span>{live.data ? t('todayLive') : d ? t('todayExample') : live.isPending ? t('todayLoading') : t('todayUnavailable')}</p>
       </section>
 
       <section aria-labelledby="how">
