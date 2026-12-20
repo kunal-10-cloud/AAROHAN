@@ -42,5 +42,10 @@
   "restart": "Start again",
   "goWarn": "Jump to warning",
   "goPeak": "Jump to peak",
-  "atHour": "At {{time}}"
+  "atHour": "At {{time}}",
+  "aboutPage": "About the Time Machine",
+  "aboutEvent": "About this event",
+  "howToRead": "How to read this chart",
+  "outcomeHelp": "The warning is the first hour the risk score reached danger (75 or more) in the 72 hours before the worst hour.",
+  "chartHelp": "The line is the risk score for a healthy adult, from 0 to 100. Coloured bands show the level. The dashed lines mark when Aarohan would have warned and the worst hour. Drag on the chart or use the slider to move through time."
 }

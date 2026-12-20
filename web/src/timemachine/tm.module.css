@@ -1,8 +1,8 @@
 .pickers { display: grid; gap: var(--gap-4); grid-template-columns: 1fr; }
 @media (min-width: 768px) { .pickers { grid-template-columns: 2fr 1fr; } }
 .top { display: grid; gap: var(--gap-4); }
-@media (min-width: 768px) { .top { grid-template-columns: 3fr 2fr; } }
-.outcome { display: grid; gap: var(--gap-3); align-content: start; border-inline-start: 4px solid var(--border); }
+
+.outcome { display: grid; grid-template-columns: 1fr; gap: var(--gap-3); align-content: start; border-inline-start: 4px solid var(--border); }
 .good { border-inline-start-color: var(--accent); }
 .none { border-inline-start-color: var(--status-stale); }
 .hero { display: flex; align-items: baseline; gap: var(--gap-2); flex-wrap: wrap; margin: 0; font-size: var(--text-lg); }
@@ -50,3 +50,8 @@
 .facts { display: grid; gap: var(--gap-2); grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
 .facts dd { margin: 0; }
 @media (min-width: 768px) { .facts { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (min-width: 768px) {
+  .outcome { grid-template-columns: auto 1fr; column-gap: var(--gap-8); align-items: center; }
+  .outcome > :first-child, .outcome > p:first-of-type { grid-column: 1 / -1; }
+  .story { grid-auto-flow: column; justify-content: start; gap: var(--gap-6); }
+}
