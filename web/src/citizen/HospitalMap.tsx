@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LngLatBounds, Map as MlMap, Marker, setWorkerUrl } from 'maplibre-gl'
+import { LngLatBounds, Map as MlMap, Marker, Popup, setWorkerUrl } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { CareHospital, CareStatus } from './CareAccess'
@@ -21,9 +21,11 @@ type Props = {
   selected?: string | null
   onSelect?: (hospitalId: string) => void
   className?: string
+  /** Text for a popup over the selected hospital; no popup when absent. */
+  popup?: (h: CareHospital) => string
 }
 
-export default function HospitalMap({ hospitals: hs, pos, selected, onSelect, className = 'h-72' }: Props) {
+export default function HospitalMap({ hospitals: hs, pos, selected, onSelect, className = 'h-72', popup }: Props) {
   const { t } = useTranslation('citizen')
   const el = useRef<HTMLDivElement>(null)
   const map = useRef<MlMap | null>(null)
@@ -86,8 +88,16 @@ export default function HospitalMap({ hospitals: hs, pos, selected, onSelect, cl
       d.style.fontSize = on ? '0.875rem' : ''
     }
     const h = hs.find((x) => x.hospitalId === selected)
-    if (h && map.current) map.current.easeTo({ center: [h.lon, h.lat], duration: 400 })
-  }, [selected, hs])
+    if (!h || !map.current) return
+    map.current.easeTo({ center: [h.lon, h.lat], duration: 400 })
+    if (!popup) return
+    const box = document.createElement('div')
+    const b = document.createElement('strong')
+    b.textContent = h.name
+    box.append(b, document.createElement('br'), popup(h))
+    const p = new Popup({ closeButton: false, offset: 18, maxWidth: '260px' }).setLngLat([h.lon, h.lat]).setDOMContent(box).addTo(map.current)
+    return () => { p.remove() }
+  }, [selected, hs, popup])
 
   if (!hs.length) return null
   const summary = hs.map((h) => `${h.name}: ${t(`care.status.${h.status}`)}`).join('; ')

@@ -959,5 +959,67 @@
       "account": "Account",
       "signOut": "Sign out"
     }
+  },
+  "uc": {
+    "sos": {
+      "title": "Emergency help",
+      "sub": "Get help now or alert the nearest hospital.",
+      "call112": "Call 112",
+      "call112Sub": "Emergency (police, fire, medical)",
+      "call108": "Call 108",
+      "call108Sub": "Medical emergency",
+      "reportTitle": "Report an emergency",
+      "reportSub": "Tell us who needs help and what is wrong, so the right hospital is alerted faster.",
+      "locationNote": "Your location is shared (within ~1 km)",
+      "yourLocation": "Your location",
+      "change": "Change",
+      "nearest": "Nearest hospitals",
+      "noHospitals": "No hospital found near your home.",
+      "km": "{{km}} km",
+      "viewAll": "View all nearby hospitals",
+      "next": "What happens next?",
+      "step1": "We share your location and what is wrong.",
+      "step2": "The nearest hospital with room is alerted.",
+      "step3": "You see updates here until they respond."
+    },
+    "auto": {
+      "title": "Sending SOS to {{hospital}} in {{s}} s",
+      "titleAny": "Sending SOS to the nearest hospital in {{s}} s",
+      "body": "The answers show danger signs and {{name}} is at high risk, so we will alert the hospital automatically. Press Cancel if this is a mistake.",
+      "cancel": "Cancel",
+      "sendNow": "Send now",
+      "sending": "Sending SOS…",
+      "left_one": "{{count}} second left",
+      "left_other": "{{count}} seconds left",
+      "cancelled": "Automatic SOS cancelled. If you still need help, send it yourself or call 112.",
+      "manualSend": "Send SOS",
+      "error": "Could not send the SOS. Call 112 or 108 now."
+    },
+    "find": {
+      "sub": "Search nearby hospitals, check free beds and get directions.",
+      "searchLabel": "Search hospitals",
+      "location": "Location",
+      "myLocation": "My current location",
+      "home": "My home ({{name}})",
+      "name": "Hospital name (optional)",
+      "namePh": "e.g. District Hospital",
+      "search": "Search",
+      "sortBy": "Sort by",
+      "sort": {
+        "nearest": "Nearest",
+        "icu": "Most ICU free"
+      },
+      "near": "Hospitals near you",
+      "updated": "Last updated {{ago}}",
+      "viewAll": "View all {{count}} hospitals",
+      "km": "{{km}} km",
+      "badge": {
+        "icu": "ICU free",
+        "beds": "Beds free",
+        "filling": "Filling",
+        "nearFull": "Near full",
+        "stale": "No recent update"
+      }
+    }
   }
 }
