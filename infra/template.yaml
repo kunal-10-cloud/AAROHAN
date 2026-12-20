@@ -131,6 +131,7 @@ Resources:
       Layers: [!Ref CoreLayer]
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref HouseholdsTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref DocumentsTable }
         - Statement:
             - Effect: Allow
               Action: [dynamodb:GetItem, dynamodb:UpdateItem]
@@ -160,6 +161,18 @@ Resources:
         DeleteMember:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Path: "/households/{householdId}/members/{memberId}", Method: DELETE }
+        ListDocuments:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/households/{householdId}/documents", Method: GET }
+        UploadDocument:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/households/{householdId}/documents", Method: POST }
+        GetDocument:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/households/{householdId}/documents/{documentId}", Method: GET }
+        DeleteDocument:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/households/{householdId}/documents/{documentId}", Method: DELETE }
 
   HospitalsFunction:  # Phase 11 hospital list + shift update
     Type: AWS::Serverless::Function
@@ -234,6 +247,18 @@ Resources:
     Type: AWS::DynamoDB::Table
     Properties:
       TableName: !Sub "aarohan-${Env}-Households"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: householdId, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: householdId, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+
+  DocumentsTable:  # members' medical documents; encrypted at rest (DynamoDB default)
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "aarohan-${Env}-Documents"
       BillingMode: PAY_PER_REQUEST
       AttributeDefinitions:
         - { AttributeName: householdId, AttributeType: S }

@@ -480,5 +480,16 @@
     "general": "No health history added: general advice for this age",
     "disclaimer": "General guidance from the forecast and the details you gave, not a diagnosis. In an emergency call 112.",
     "updateHistory": "Update health history"
+  },
+  "docs": {
+    "title": "{{name}}'s medical documents",
+    "help": "Optional. Keep reports and prescriptions (PDF or photo) to show a doctor. Saathi does not read them: the health questions decide the advice.",
+    "add": "Upload a report or prescription",
+    "uploading": "Uploading…",
+    "view": "View",
+    "tooBig": "This file is over 350 KB. Upload a photo of the important page instead.",
+    "badType": "Use a PDF, JPEG or PNG file.",
+    "failed": "Could not upload. Please try again.",
+    "confirmRemove": "Delete {{name}}?"
   }
 }

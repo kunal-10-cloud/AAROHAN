@@ -21,13 +21,13 @@ def table(name: str):
     return _resource().Table(settings()["TABLE_PREFIX"] + name)
 
 
-def query(name: str, pk_name: str, pk: str, sk_between: tuple[str, str] | None = None) -> list[dict]:
-    """All items for one partition key, optionally with sort key `ts` between two values (inclusive)."""
+def query(name: str, pk_name: str, pk: str, sk_between: tuple[str, str] | None = None, sk_name: str = "ts") -> list[dict]:
+    """All items for one partition key, optionally with the sort key between two values (inclusive)."""
     from boto3.dynamodb.conditions import Key
 
     cond = Key(pk_name).eq(pk)
     if sk_between:
-        cond &= Key("ts").between(*sk_between)
+        cond &= Key(sk_name).between(*sk_between)
     items, kwargs = [], {"KeyConditionExpression": cond}
     while True:
         page = table(name).query(**kwargs)

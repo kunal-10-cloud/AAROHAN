@@ -96,6 +96,65 @@ paths:
         '201': {description: Created, content: {application/json: {schema: {$ref: '#/components/schemas/Member'}}}}
         '400': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
+  /households/{householdId}/documents:
+    parameters: [{$ref: '#/components/parameters/householdId'}]
+    get:
+      operationId: listDocuments
+      summary: The household's medical documents, without the files (owner only)
+      responses:
+        '200':
+          description: Documents
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                additionalProperties: false
+                properties: {items: {type: array, items: {$ref: '#/components/schemas/Document'}}}
+        '403': {$ref: '#/components/responses/Error'}
+    post:
+      operationId: uploadDocument
+      summary: Keep a member's report or prescription (PDF, JPEG or PNG, at most 350 KB). Not read by Saathi.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [memberId, name, contentType, data]
+              additionalProperties: false
+              properties:
+                memberId: {type: string}
+                name: {type: string, maxLength: 100}
+                contentType: {type: string, enum: [application/pdf, image/jpeg, image/png]}
+                data: {type: string, description: base64 file}
+      responses:
+        '201': {description: Kept, content: {application/json: {schema: {$ref: '#/components/schemas/Document'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /households/{householdId}/documents/{documentId}:
+    parameters:
+      - {$ref: '#/components/parameters/householdId'}
+      - {name: documentId, in: path, required: true, schema: {type: string}}
+    get:
+      operationId: getDocument
+      summary: One document with its file (base64)
+      responses:
+        '200':
+          description: Document
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '#/components/schemas/Document'}
+                  - {type: object, required: [data], properties: {data: {type: string}}}
+        '404': {$ref: '#/components/responses/Error'}
+    delete:
+      operationId: deleteDocument
+      summary: Delete a document
+      responses:
+        '204': {description: Deleted}
+        '404': {$ref: '#/components/responses/Error'}
   /households/{householdId}/members/{memberId}:
     parameters: [{$ref: '#/components/parameters/householdId'}, {$ref: '#/components/parameters/memberId'}]
     patch:
@@ -553,6 +612,16 @@ components:
     Timestamp: {type: string, format: date-time}
     Level: {type: string, enum: [safe, caution, high, danger]}
     Heating: {type: string, enum: [angithi, gasGeyser, electric, none]}
+    Document:
+      type: object
+      required: [documentId, memberId, name, contentType, size, uploadedAt]
+      properties:
+        documentId: {type: string}
+        memberId: {type: string}
+        name: {type: string}
+        contentType: {type: string, enum: [application/pdf, image/jpeg, image/png]}
+        size: {type: integer, description: bytes}
+        uploadedAt: {type: string, format: date-time}
     EmailPassword:
       type: object
       required: [email, password]

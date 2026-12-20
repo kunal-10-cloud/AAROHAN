@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { api } from '../shared/api'
 import { btnGhost, useSetHousehold, type Household, type Member, type MemberInput } from './data'
 import { HouseholdForm, MemberForm } from './forms'
+import MemberDocuments from './Documents'
 
 export default function HouseholdPage({ household: h }: { household: Household }) {
   const { t } = useTranslation('citizen')
@@ -52,6 +53,7 @@ export default function HouseholdPage({ household: h }: { household: Household }
                     onClick={() => confirm(t('confirmRemove', { name: m.nickname })) && remove.mutate(m.memberId)}>{t('remove')}</button>
                 </div>
               )}
+              <MemberDocuments householdId={h.householdId} member={m} />
             </li>
           ))}
         </ul>

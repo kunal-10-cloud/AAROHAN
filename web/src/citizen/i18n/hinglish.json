@@ -480,5 +480,16 @@
     "general": "Health history nahi jodi: is umar ke liye general salah",
     "disclaimer": "Yeh forecast aur aapki di jaankari par general salah hai, diagnosis nahi. Emergency mein 112 call karein.",
     "updateHistory": "Health history update karein"
+  },
+  "docs": {
+    "title": "{{name}} ke medical documents",
+    "help": "Optional. Doctor ko dikhane ke liye reports aur parche (PDF ya photo) rakhein. Saathi inhe nahi padhta: salah health sawaalon ke jawaab se banti hai.",
+    "add": "Report ya parcha upload karein",
+    "uploading": "Upload ho raha hai…",
+    "view": "Dekhein",
+    "tooBig": "Yeh file 350 KB se badi hai. Zaroori page ki photo upload karein.",
+    "badType": "PDF, JPEG ya PNG file chunein.",
+    "failed": "Upload nahi ho saka. Phir koshish karein.",
+    "confirmRemove": "{{name}} hatayein?"
   }
 }

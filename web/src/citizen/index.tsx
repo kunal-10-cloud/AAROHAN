@@ -8,6 +8,7 @@ import { btnGhost, btnPrimary, focus, useHousehold, useSetHousehold, type Househ
 import { HouseholdForm, MemberForm, Status } from './forms'
 import Home, { Timeline } from './Home'
 import SaathiAdvice from './SaathiAdvice'
+import MemberDocuments from './Documents'
 import Help from './Help'
 import HospitalDetail from './HospitalDetail'
 import HouseholdPage from './HouseholdPage'
@@ -76,6 +77,7 @@ function Onboarding({ household, onDone }: { household: Household | null; onDone
             <h2 className="font-semibold">{t('wizard.added')}</h2>
             <ul className="mt-1 list-disc pl-5">{members.map((m) => <li key={m.memberId}>{m.nickname} · {t(`age.${m.ageBand}`)}</li>)}</ul>
           </div>
+          {members.map((m) => <MemberDocuments key={m.memberId} householdId={household!.householdId} member={m} />)}
           <button className={`${btnPrimary} w-full`} onClick={() => setStep(5)}>{t(members.length > 1 ? 'wizard.s4Done' : 'wizard.s4Skip')}</button>
           {members.length < 8 && (
             <>
