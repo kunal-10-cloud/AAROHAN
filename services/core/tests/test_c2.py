@@ -167,12 +167,14 @@ def test_decided_window_authz_and_order(monkeypatch):
     app = load("accounts")
     now = datetime.now(IST)
     at = lambda h: (now - timedelta(hours=h)).isoformat(timespec="seconds")  # noqa: E731
+    staff = {"role": "hospital_staff", "scopeId": "UP-KNP-H01"}
     users = {
-        "old": {"userId": "old", "name": "Old", "role": "hospital_staff", "scopeId": "UP-KNP-H01", "status": "approved", "decidedAt": at(80)},
-        "s1": {"userId": "s1", "name": "S1", "role": "hospital_staff", "scopeId": "UP-KNP-H01", "status": "rejected", "decidedAt": at(2), "reason": "no"},
-        "s2": {"userId": "s2", "name": "S2", "role": "hospital_staff", "scopeId": "UP-KNP-H01", "status": "approved", "decidedAt": at(30)},
-        "o1": {"userId": "o1", "name": "O1", "role": "district_officer", "scopeId": "UP-LKO", "status": "approved", "decidedAt": at(1)},
-        "p1": {"userId": "p1", "name": "P1", "role": "hospital_staff", "scopeId": "UP-KNP-H01", "status": "pending"},
+        "old": staff | {"userId": "old", "name": "Old", "status": "approved", "decidedAt": at(80)},
+        "s1": staff | {"userId": "s1", "name": "S1", "status": "rejected", "decidedAt": at(2), "reason": "no"},
+        "s2": staff | {"userId": "s2", "name": "S2", "status": "approved", "decidedAt": at(30)},
+        "o1": {"userId": "o1", "name": "O1", "role": "district_officer", "scopeId": "UP-LKO", "status": "approved",
+               "decidedAt": at(1)},
+        "p1": staff | {"userId": "p1", "name": "P1", "status": "pending"},
     }
     fake_users(monkeypatch, app, users)
 
@@ -180,10 +182,11 @@ def test_decided_window_authz_and_order(monkeypatch):
         e = ev("GET /accounts/decided", role, sub, scope) | {"queryStringParameters": {"hours": hours} if hours else None}
         return app.handler(e, None)
 
+    ids = lambda r: [u["userId"] for u in json.loads(r["body"])["items"]]  # noqa: E731
     r = get("super_admin", "sa")
     check("listDecidedAccounts", r)
     assert [u["userId"] for u in json.loads(r["body"])["items"]] == ["o1", "s1", "s2"]  # newest first, 80 h old left out
-    assert [u["userId"] for u in json.loads(get("super_admin", "sa", hours="100")["body"])["items"]] == ["o1", "s1", "s2", "old"]
+    assert ids(get("super_admin", "sa", hours="100")) == ["o1", "s1", "s2", "old"]
     # Hospital admin sees only decisions about its own staff; other hospitals and staff see nothing.
     assert [u["userId"] for u in json.loads(get("hospital_admin", "a1", "UP-KNP-H01")["body"])["items"]] == ["s1", "s2"]
     assert json.loads(get("hospital_admin", "a2", "UP-KNP-H02")["body"]) == {"items": []}
