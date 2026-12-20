@@ -3,7 +3,10 @@ import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../shared/api'
-import { btn, btnGhost, btnPrimary, input, type Household } from './data'
+import { Phone } from 'lucide-react'
+import { btn, btnGhost, btnPrimary, input, useRisk, type Household } from './data'
+import { AutoSosCountdown } from './autoSos'
+import { sosMode } from './autoSosRule'
 import PageAbout from '../shared/PageAbout'
 
 type Answers = {
@@ -42,6 +45,7 @@ export default function Triage({ household }: { household: Household }) {
   const { t } = useTranslation('citizen')
   const { memberId } = useParams()
   const member = household.members.find((m) => m.memberId === memberId)
+  const risk = useRisk(household.householdId).data?.members.find((m) => m.memberId === memberId)
   const [f, setF] = useState({ years: '', months: '0', feverDays: '0', bpm: '', spo2: '', chest: '', drinking: '', alertness: '', rash: '' })
   const set = (k: keyof typeof f) => (v: string) => setF((x) => ({ ...x, [k]: v }))
   const check = useMutation({
@@ -60,6 +64,8 @@ export default function Triage({ household }: { household: Household }) {
   }
   const r = check.data
   const sosLink = `/citizen/sos?type=childUnwell${memberId ? `&member=${memberId}` : ''}`
+  const mode = r ? sosMode({ urgency: r.urgency, hasMember: !!member, ageBand: member?.ageBand, ageMonths,
+    conditions: member?.conditions, riskLevel: risk?.now.level }) : 'none'
   return (
     <section className="space-y-4">
       <Link to="/citizen" className={btnGhost}>← {t('back')}</Link>
@@ -70,12 +76,13 @@ export default function Triage({ household }: { household: Household }) {
         <div className="space-y-3">
           <p role="status" aria-live="assertive" className={`rounded-xl p-4 text-xl font-bold ${STYLE[r.urgency]}`}>{t(`triage.urgency.${r.urgency}`)}</p>
           <p>{t(`triage.advice.${r.urgency}`)}</p>
+          {mode === 'auto' && member && <AutoSosCountdown household={household} memberId={member.memberId} type="childUnwell" name={member.nickname} />}
           {r.urgency === 'go_now' && (
             <div className="space-y-2">
-              <Link to={sosLink} className={`${btn} min-h-16 w-full bg-red-700 text-xl text-white hover:bg-red-800`}>{t('triage.sos')}</Link>
+              {mode === 'manual' && <Link to={sosLink} className={`${btn} min-h-16 w-full bg-red-700 text-xl text-white hover:bg-red-800`}>{t('triage.sos')}</Link>}
               <div className="flex gap-2">
-                <a href="tel:112" className={`${btn} flex-1 bg-red-700 text-white`}>📞 112</a>
-                <a href="tel:108" className={`${btn} flex-1 bg-red-700 text-white`}>🚑 108</a>
+                <a href="tel:112" className={`${btn} flex-1 bg-red-700 text-white`}><Phone size={18} aria-hidden />112</a>
+                <a href="tel:108" className={`${btn} flex-1 bg-red-700 text-white`}><Phone size={18} aria-hidden />108</a>
               </div>
             </div>
           )}

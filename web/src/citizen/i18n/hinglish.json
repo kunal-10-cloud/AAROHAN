@@ -822,5 +822,67 @@
       "sos": "Emergency madad maangein",
       "sosText": "Zaroorat ho to turant madad paayein."
     }
+  },
+  "uc": {
+    "sos": {
+      "title": "Emergency madad",
+      "sub": "Abhi madad lein ya sabse paas ke hospital ko alert bhejein.",
+      "call112": "112 par call karein",
+      "call112Sub": "Emergency (police, fire, medical)",
+      "call108": "108 par call karein",
+      "call108Sub": "Medical emergency",
+      "reportTitle": "Emergency report karein",
+      "reportSub": "Batayein kise madad chahiye aur kya hua hai, taaki sahi hospital ko jaldi alert mile.",
+      "locationNote": "Aapki location share hogi (lagbhag 1 km tak)",
+      "yourLocation": "Aapki location",
+      "change": "Badlein",
+      "nearest": "Sabse paas ke hospital",
+      "noHospitals": "Aapke ghar ke paas koi hospital nahi mila.",
+      "km": "{{km}} km",
+      "viewAll": "Paas ke saare hospital dekhein",
+      "next": "Aage kya hoga?",
+      "step1": "Hum aapki location aur problem share karte hain.",
+      "step2": "Jagah wale sabse paas ke hospital ko alert jaata hai.",
+      "step3": "Jawab aane tak aapko yahan updates milte rahenge."
+    },
+    "auto": {
+      "title": "{{s}} second mein {{hospital}} ko SOS bheja ja raha hai",
+      "titleAny": "{{s}} second mein sabse paas ke hospital ko SOS bheja ja raha hai",
+      "body": "Jawabon mein khatre ke lakshan hain aur {{name}} ko zyada risk hai, isliye hum apne aap hospital ko alert bhejenge. Galti ho to Cancel dabayein.",
+      "cancel": "Cancel karein",
+      "sendNow": "Abhi bhejein",
+      "sending": "SOS bheja ja raha hai…",
+      "left_one": "{{count}} second baaki",
+      "left_other": "{{count}} second baaki",
+      "cancelled": "Automatic SOS cancel ho gaya. Madad chahiye to khud bhejein ya 112 par call karein.",
+      "manualSend": "SOS bhejein",
+      "error": "SOS nahi bheja ja saka. Abhi 112 ya 108 par call karein."
+    },
+    "find": {
+      "sub": "Paas ke hospital dhoondhein, khaali beds dekhein aur raasta paayein.",
+      "searchLabel": "Hospital dhoondhein",
+      "location": "Location",
+      "myLocation": "Meri abhi ki location",
+      "home": "Mera ghar ({{name}})",
+      "name": "Hospital ka naam (zaroori nahi)",
+      "namePh": "jaise District Hospital",
+      "search": "Dhoondhein",
+      "sortBy": "Sort karein",
+      "sort": {
+        "nearest": "Sabse paas",
+        "icu": "Sabse zyada ICU khaali"
+      },
+      "near": "Aapke paas ke hospital",
+      "updated": "Last update {{ago}}",
+      "viewAll": "Saare {{count}} hospital dekhein",
+      "km": "{{km}} km",
+      "badge": {
+        "icu": "ICU khaali",
+        "beds": "Beds khaali",
+        "filling": "Bhar raha hai",
+        "nearFull": "Lagbhag full",
+        "stale": "Haal mein update nahi"
+      }
+    }
   }
 }
