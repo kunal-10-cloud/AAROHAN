@@ -5,6 +5,7 @@ SCOPE = {
     "citizen": re.compile(r"^$"),
     "hospital_staff": re.compile(r"^[A-Z]{2}-[A-Z]{3}-H[0-9]{2}$"),
     "hospital_admin": re.compile(r"^[A-Z]{2}-[A-Z]{3}-H[0-9]{2}$"),
+    "ambulance_crew": re.compile(r"^[A-Z]{2}-[A-Z]{3}-H[0-9]{2}$"),
     "district_officer": re.compile(r"^[A-Z]{2}-[A-Z]{3}$"),
     "health_authority": re.compile(r"^[A-Z]{2}$"),
 }

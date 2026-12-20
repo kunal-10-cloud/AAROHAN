@@ -7,7 +7,8 @@ import jwt
 
 from aarohan_core.config import settings
 
-ROLES = {"citizen", "hospital_staff", "hospital_admin", "district_officer", "health_authority", "super_admin"}
+ROLES = {"citizen", "hospital_staff", "hospital_admin", "ambulance_crew", "district_officer", "health_authority",
+         "super_admin"}
 DEV_SECRET = os.environ.get("SARDI_DEV_JWT_SECRET", "local-dev-only-not-a-secret-0123456789")
 
 

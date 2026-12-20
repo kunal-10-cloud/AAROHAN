@@ -669,7 +669,7 @@ function Transfers() {
   )
 }
 
-function Ambulances() {
+function Ambulances({ crew = false }: { crew?: boolean }) {
   const { t } = useTranslation('hospital')
   const fmt = useFmt()
   const qc = useQueryClient()
@@ -687,8 +687,9 @@ function Ambulances() {
   const counts = Object.fromEntries((['available', 'onTrip', 'out'] as const).map((s) => [s, items.filter((a) => a.status === s).length]))
   return (
     <div className="space-y-4">
-      <BackLink />
+      {!crew && <BackLink />}
       <h1 className="text-2xl font-bold">{t('ambulances')}</h1>
+      {crew && <p className="text-stone-700">{t('crewHelp')}</p>}
       <Status q={q} />
       {q.isSuccess && (
         <dl className={`${card} grid grid-cols-3 gap-2 text-center`}>
@@ -709,7 +710,7 @@ function Ambulances() {
           </li>
         ))}
       </ul>
-      <form className={`${card} space-y-3`} onSubmit={(e) => {
+      {!crew && <form className={`${card} space-y-3`} onSubmit={(e) => {
         e.preventDefault()
         if (regNo.trim()) m.mutate({ ambulanceId: regNo.replace(/[^A-Za-z0-9]/g, '').slice(-20), regNo: regNo.trim(), type, status: 'available' })
       }}>
@@ -720,10 +721,15 @@ function Ambulances() {
         </div>
         <Select label={t('ambType')} value={type} options={['BLS', 'ALS', 'PTV']} onChange={(x) => setType(x as Ambulance['type'])} />
         <button type="submit" className={`${primary} w-full`} disabled={m.isPending}>{t('ambAdd')}</button>
-      </form>
+      </form>}
       {m.isError && <p role="alert" className="font-semibold text-red-800">⚠ {m.error.message}</p>}
     </div>
   )
+}
+
+/** Ambulance crew: the fleet of their hospital, status buttons only (the API refuses anything else). */
+export function CrewApp() {
+  return <Ambulances crew />
 }
 
 /** First-time setup: a hospital with no capacity data yet adds it here (by hand now; CSV upload next). */

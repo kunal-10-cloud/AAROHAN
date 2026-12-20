@@ -13,7 +13,7 @@ const focus = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visi
 const btn = `inline-flex min-h-11 items-center justify-center rounded-xl px-4 font-semibold ${focus} disabled:opacity-60`
 const field = `mt-1 block w-full min-h-11 rounded-lg border border-stone-300 bg-white px-3 ${focus}`
 const { states: STATES, districts: DISTRICTS } = districtsFile
-const isHospitalRole = (r: Role) => r === 'hospital_staff' || r === 'hospital_admin'
+const isHospitalRole = (r: Role) => r === 'hospital_staff' || r === 'hospital_admin' || r === 'ambulance_crew'
 
 /** Locally (and on AWS until Cognito returns) a fresh user gets a dev token before calling the API. */
 async function ensureSession() {

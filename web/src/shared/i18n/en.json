@@ -18,6 +18,7 @@
     "citizen": "Citizen",
     "hospital_staff": "Hospital staff",
     "hospital_admin": "Hospital admin",
+    "ambulance_crew": "Ambulance crew",
     "district_officer": "District officer",
     "health_authority": "Health authority",
     "super_admin": "Super admin"
@@ -25,6 +26,7 @@
   "areas": {
     "citizen": "My health",
     "hospital": "Hospital",
+    "ambulance": "Ambulance",
     "district": "District",
     "authority": "Health authority",
     "admin": "Admin"
@@ -63,6 +65,7 @@
       "arjun": "Arjun, family in Delhi",
       "staff": "Kanpur hospital staff",
       "hadmin": "Kanpur hospital admin",
+      "crew": "Kanpur ambulance crew",
       "district": "Kanpur district officer",
       "super": "Super admin"
     }

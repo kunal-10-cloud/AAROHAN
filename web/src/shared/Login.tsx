@@ -13,6 +13,7 @@ const DEMOS: Demo[] = [
   { key: 'arjun', role: 'citizen', sub: 'demo-arjun' },
   { key: 'staff', role: 'hospital_staff', sub: 'staff-UP-KNP-H01', scopeId: 'UP-KNP-H01' },
   { key: 'hadmin', role: 'hospital_admin', sub: 'admin-UP-KNP-H01', scopeId: 'UP-KNP-H01' },
+  { key: 'crew', role: 'ambulance_crew', sub: 'crew-UP-KNP-H01', scopeId: 'UP-KNP-H01' },
   { key: 'district', role: 'district_officer', sub: 'officer-UP-KNP', scopeId: 'UP-KNP' },
   { key: 'super', role: 'super_admin', sub: 'demo-super-admin' },
 ]
