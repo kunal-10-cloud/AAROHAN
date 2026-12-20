@@ -5,6 +5,7 @@ chat works offline and every emergency reply is independent of the model.
 """
 
 import re
+import time
 from collections.abc import Callable
 from datetime import datetime
 
@@ -13,6 +14,7 @@ from aarohan_core.risk import _clock
 
 LANGS = ("en", "hi", "hinglish")
 MAX_TOOL_ROUNDS = 3  # API Gateway caps a call at 30 s
+LLM_BUDGET_S = 18  # stop asking the model after this, so the template fallback still answers inside 29 s
 
 # Red flags -> SOS type (web SOS_TYPES). Checked before any model runs.
 RED_FLAGS = {
@@ -362,7 +364,10 @@ def _converse(llm: LLMPort, text: str, lang: str, history: list[dict], call) -> 
         msgs.pop(0)
     msgs.append({"role": "user", "content": [{"text": text}]})
     system = SYSTEM.format(language=LANG_NAME[lang])
+    start = time.monotonic()
     for _ in range(MAX_TOOL_ROUNDS + 1):
+        if time.monotonic() - start > LLM_BUDGET_S and len(msgs) > 1:
+            raise TimeoutError("model too slow")  # caller falls back to templates
         out = llm.converse(system, msgs, TOOL_SPECS)
         msg = out["output"]["message"]
         msgs.append(msg)

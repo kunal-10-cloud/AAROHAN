@@ -104,8 +104,10 @@ def _check_chat(data: dict) -> dict:
     if data.get("lang", "en") not in LANGS:
         raise ValueError("lang must be en, hi or hinglish")
     hist = data.get("history", [])
-    if not isinstance(hist, list) or len(hist) > 20 or not all(isinstance(h, dict) for h in hist):
-        raise ValueError("history is a list of at most 20 {role, text}")
+    if not isinstance(hist, list) or len(hist) > 20 or not all(
+        isinstance(h, dict) and isinstance(h.get("text", ""), str) and len(h.get("text", "")) <= 1000 for h in hist
+    ):  # bounds what is forwarded to Bedrock (cost)
+        raise ValueError("history is a list of at most 20 {role, text}, text up to 1000 characters")
     for k in ("lat", "lon"):
         if k in data and (isinstance(data[k], bool) or not isinstance(data[k], int | float)):
             raise ValueError(f"{k} must be a number")

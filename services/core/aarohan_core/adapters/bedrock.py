@@ -6,13 +6,16 @@ import base64
 from functools import cache
 
 import boto3
+from botocore.config import Config
 
 from aarohan_core.config import settings
 
 
 @cache
 def _client(service: str):
-    return boto3.client(service, region_name=settings()["AWS_REGION"])
+    # Fail fast (no retry, 8 s read): a slow round ends by ~26 s, so the template fallback beats the 29 s limit.
+    cfg = Config(connect_timeout=3, read_timeout=8, retries={"total_max_attempts": 1})
+    return boto3.client(service, region_name=settings()["AWS_REGION"], config=cfg)
 
 
 class BedrockLLM:

@@ -289,6 +289,9 @@ def test_chat_matches_contract(app):
     assert json.loads(r["body"])["sosDraft"]["nickname"] == "Papa"  # a draft only; Saathi never writes an SOS
     assert not hasattr(app, "put")
     assert app.handler(event("POST /saathi/chat", "citizen", "u1", {"text": ""}), None)["statusCode"] == 400
+    big = [{"role": "user", "text": "x" * 1001}]
+    r = app.handler(event("POST /saathi/chat", "citizen", "u1", {"text": "hi", "history": big}), None)
+    assert r["statusCode"] == 400
     assert app.handler(event("POST /saathi/chat", "citizen", "u2", {"text": "hi"}), None)["statusCode"] == 403
 
 
@@ -327,3 +330,11 @@ def test_pick_member_by_relation_word():
     assert [m["nickname"] for m in pick(fam, "क्या पापा को टहलना चाहिए?")] == ["Ramesh"]
     assert [m["nickname"] for m in pick(fam, "can my daughter play outside")] == ["Riya"]
     assert len(pick(fam, "is it safe today?")) == 3
+
+
+def test_slow_model_hands_over_to_templates_before_gateway_timeout(monkeypatch):
+    from aarohan_core import saathi
+    monkeypatch.setattr(saathi, "LLM_BUDGET_S", 0)  # budget spent after the first round
+    llm = FakeLLM(("find_hospitals", {}), "never reached")
+    r = chat("Nearest hospital", "en", [], tools([]), llm)
+    assert len(llm.calls) == 1 and "LLR" in r["reply"]

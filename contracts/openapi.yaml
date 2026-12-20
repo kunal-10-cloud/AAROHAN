@@ -439,6 +439,18 @@ paths:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/DistrictTrend'}}}}
         '400': {$ref: '#/components/responses/Error'}
         '503': {$ref: '#/components/responses/Error'}
+  /districts/{districtId}/readings:
+    parameters:
+      - {name: districtId, in: path, required: true, schema: {$ref: '#/components/schemas/DistrictId'}}
+      - {name: from, in: query, schema: {type: string, format: date-time}, description: Default now; no zone means India time}
+      - {name: to, in: query, schema: {type: string, format: date-time}, description: Default from + 72 h; capped at from + 7 days}
+    get:
+      operationId: getDistrictReadings
+      summary: Hourly modelled weather and AQI for a district (public, no personal data; landing page)
+      security: []
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {type: array, items: {type: object}}}}}
+        '400': {$ref: '#/components/responses/Error'}
   /saathi/chat:
     post:
       operationId: saathiChat

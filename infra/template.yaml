@@ -359,9 +359,11 @@ Resources:
       Layers: [!Ref CoreLayer]
       Environment:
         Variables:
-          SES_SENDER: !Sub "noreply@aarohan-${Env}.example"  # shortcut: replace with the SES-verified sender (A-08)
+          # D-50: in-app only on AWS until a VAPID key (Secrets Manager aarohan/vapid) and an SES-verified sender exist;
+          # then set SARDI_NOTIFY_CHANNELS back to "push,email" and restore VAPID_PRIVATE_KEY from the secret.
+          SARDI_NOTIFY_CHANNELS: log
+          SES_SENDER: !Sub "noreply@aarohan-${Env}.example"
           VAPID_SUBJECT: "mailto:team@aarohan.example"
-          VAPID_PRIVATE_KEY: "{{resolve:secretsmanager:aarohan/vapid:SecretString:privateKey}}"
       Policies:
         - DynamoDBReadPolicy: { TableName: !Ref HouseholdsTable }
         - DynamoDBCrudPolicy: { TableName: !Ref NotificationsTable }

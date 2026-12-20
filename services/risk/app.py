@@ -44,6 +44,11 @@ def _trend(did: str, days: str, now: datetime) -> dict:
                        "points": points[MAX_DAYS - int(days or 30):]})
 
 
+def _ist(text: str) -> datetime:
+    t = datetime.fromisoformat(text)
+    return t.replace(tzinfo=IST) if t.tzinfo is None else t.astimezone(IST)
+
+
 def handler(event, context):
     route = event.get("routeKey", "")
     if route == "GET /meta/scoring":
@@ -51,12 +56,14 @@ def handler(event, context):
     now = datetime.now(UTC).astimezone(IST).replace(minute=0, second=0, microsecond=0)
     if route == "GET /districts/{districtId}/readings":  # public: modelled weather/AQI, no personal data
         q = event.get("queryStringParameters") or {}
-        try:
-            start = datetime.fromisoformat(q["from"]) if q.get("from") else now
-            end = min(datetime.fromisoformat(q["to"]) if q.get("to") else now + timedelta(hours=72),
+        try:  # stored ts are +05:30 strings and compared as strings, so normalise to IST (no zone = IST)
+            start = _ist(q["from"]) if q.get("from") else now
+            end = min(_ist(q["to"]) if q.get("to") else now + timedelta(hours=72),
                       start + timedelta(days=7))  # bounded: anyone can call this
         except ValueError:
             return _resp(400, {"error": "from/to must be ISO timestamps"})
+        if end < start:
+            return _resp(400, {"error": "to must not be before from"})
         return _resp(200, _readings((event.get("pathParameters") or {}).get("districtId", ""),
                                     start.isoformat(), end.isoformat()))
     try:

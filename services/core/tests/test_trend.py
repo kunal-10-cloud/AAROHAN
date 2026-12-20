@@ -58,3 +58,20 @@ def test_district_readings_are_public_and_bounded(monkeypatch):
     a, b = seen[0]
     from datetime import datetime
     assert (datetime.fromisoformat(b) - datetime.fromisoformat(a)).total_seconds() <= 7 * 24 * 3600
+
+
+def test_district_readings_normalise_times_to_ist_and_reject_bad_ranges(monkeypatch):
+    app = load("risk")
+    seen = []
+    monkeypatch.setattr(app, "_readings", lambda d, a, b: seen.append((a, b)) or [])
+
+    def call(**q):
+        return app.handler({"routeKey": "GET /districts/{districtId}/readings", "headers": {},
+                            "pathParameters": {"districtId": "UP-KNP"}, "queryStringParameters": q}, None)["statusCode"]
+
+    assert call(**{"from": "2026-12-20T00:00:00"}) == 200  # no zone: read as India time
+    assert call(**{"from": "2026-12-20T00:00:00Z", "to": "2026-12-20T06:00:00Z"}) == 200
+    assert seen[0][0] == "2026-12-20T00:00:00+05:30"
+    assert seen[1] == ("2026-12-20T05:30:00+05:30", "2026-12-20T11:30:00+05:30")
+    assert call(**{"from": "2026-12-21T00:00:00+05:30", "to": "2026-12-20T00:00:00+05:30"}) == 400
+    assert call(**{"from": "yesterday"}) == 400
