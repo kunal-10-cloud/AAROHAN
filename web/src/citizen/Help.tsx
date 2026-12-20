@@ -1,33 +1,40 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { DISTRICTS, ago, btn, btnGhost, btnPrimary, focus, getPosition, input, type Household } from './data'
-import { useCareAccess, type CareHospital, type CareStatus } from './CareAccess'
-import HospitalMap, { StatusPill } from './HospitalMap'
+import {
+  AlertTriangle, ArrowRight, Baby, BedDouble, Building2, ChevronRight, CircleCheck, CircleHelp, Clock, Hospital as HospitalIcon, MapPin,
+  RefreshCw, Search, Wind, type LucideIcon,
+} from 'lucide-react'
+import { DISTRICTS, ago, getPosition, kmBetween, type Household } from './data'
+import { useCareAccess, type CareHospital } from './CareAccess'
+import HospitalMap from './HospitalMap'
+import PageAbout from '../shared/PageAbout'
+import './help.css'
 
 type Pos = { lat: number; lon: number }
-const FILTERS = ['icu', 'kids', 'oxygen', 'emergency', 'fresh'] as const
-type Filter = (typeof FILTERS)[number]
-const SORTS = ['nearest', 'beds', 'status'] as const
-type Sort = (typeof SORTS)[number]
-const RANK: Record<CareStatus, number> = { ok: 0, filling: 1, nearFull: 2, stale: 3 }
-// shortcut: "emergency" is inferred from hospital type; upgrade when the hospital CSV carries a 24x7 casualty flag.
-const EMERGENCY_TYPES = new Set(['government', 'district_hospital', 'medical_college', 'chc'])
+type Filter = 'icu' | 'kids' | 'oxygen'
+type Sort = 'nearest' | 'icu'
 const PAGE = 6
 const MAX_KM = 100  // nearest-20 can reach other states when a district has few hospitals
 
-const TEST: Record<Filter, (h: CareHospital) => boolean> = {
-  icu: (h) => (h.capacity?.icuFree ?? 0) > 0,
-  kids: (h) => h.capacity?.paedsFree != null,
-  oxygen: (h) => h.capacity?.oxygenStatus === 'ok',
-  emergency: (h) => EMERGENCY_TYPES.has(h.type),
-  fresh: (h) => h.status !== 'stale',
+const FILTER: Record<Filter, { icon: LucideIcon; test: (h: CareHospital) => boolean }> = {
+  icu: { icon: BedDouble, test: (h) => (h.capacity?.icuFree ?? 0) > 0 },
+  kids: { icon: Baby, test: (h) => (h.capacity?.paedsFree ?? 0) > 0 },
+  oxygen: { icon: Wind, test: (h) => h.capacity?.oxygenStatus === 'ok' },
 }
 const SORT: Record<Sort, (a: CareHospital, b: CareHospital) => number> = {
   nearest: (a, b) => (a.distanceKm ?? 0) - (b.distanceKm ?? 0),
-  beds: (a, b) => (b.capacity?.bedsFree ?? -1) - (a.capacity?.bedsFree ?? -1),
-  status: (a, b) => RANK[a.status] - RANK[b.status] || (a.distanceKm ?? 0) - (b.distanceKm ?? 0),
+  icu: (a, b) => (b.capacity?.icuFree ?? -1) - (a.capacity?.icuFree ?? -1) || (a.distanceKm ?? 0) - (b.distanceKm ?? 0),
 }
+
+/** Badge from the server's capacity status; "ICU free" only when the hospital reports a free ICU bed. */
+type Badge = 'icu' | 'beds' | 'filling' | 'nearFull' | 'stale'
+const BADGE: Record<Badge, { tone: string; icon: LucideIcon }> = {
+  icu: { tone: 'ok', icon: CircleCheck }, beds: { tone: 'ok', icon: CircleCheck }, filling: { tone: 'warn', icon: Clock },
+  nearFull: { tone: 'crit', icon: AlertTriangle }, stale: { tone: 'neutral', icon: CircleHelp },
+}
+const badgeOf = (h: CareHospital): Badge =>
+  h.status === 'ok' ? ((h.capacity?.icuFree ?? 0) > 0 ? 'icu' : 'beds') : h.status
 
 /** Geolocation, else the household's saved spot, else null (server falls back to district HQ).
  * Starts with home right away: a pending permission prompt can stall geolocation forever. */
@@ -40,211 +47,157 @@ export function useCenter(household: Household) {
 }
 
 export default function Help({ household }: { household: Household }) {
-  const { t } = useTranslation('citizen')
-  const { geo, center } = useCenter(household)
+  const { t, i18n } = useTranslation('citizen')
+  const { geo } = useCenter(household)
+  // Draft fields apply on Search; chips and sort apply at once.
+  const [near, setNear] = useState('')      // 'gps', 'home' or a district id; '' = gps when available, else home
+  const [draftNear, setDraftNear] = useState('')
   const [text, setText] = useState('')
+  const [draftText, setDraftText] = useState('')
   const [filters, setFilters] = useState<Set<Filter>>(new Set())
   const [sort, setSort] = useState<Sort>('nearest')
   const [shown, setShown] = useState(PAGE)
   const [selected, setSelected] = useState<string | null>(null)
-  const [showMap, setShowMap] = useState(false)
 
-  const district = DISTRICTS.find((d) => d.name.toLowerCase() === text.trim().toLowerCase())
-  const where = district ? { lat: district.lat, lon: district.lon } : center
+  const place = near || (geo ? 'gps' : 'home')
+  const homeDistrict = DISTRICTS.find((d) => d.districtId === household.districtId)
+  const district = place === 'home' || place === 'gps' ? undefined : DISTRICTS.find((d) => d.districtId === place)
+  const where = useMemo(() => (place === 'gps' && geo ? geo
+    : district ? { lat: district.lat, lon: district.lon }
+    : household.lat != null && household.lon != null ? { lat: household.lat, lon: household.lon }
+    : homeDistrict ? { lat: homeDistrict.lat, lon: homeDistrict.lon } : null), [place, geo, district, household.lat, household.lon, homeDistrict])
   const q = useCareAccess(household.householdId, where)
-  const words = district ? '' : text.trim().toLowerCase()
-  const list = useMemo(() => (q.data?.hospitals ?? [])
-    .filter((h) => (h.distanceKm ?? 0) <= MAX_KM)
-    .filter((h) => [...filters].every((f) => TEST[f](h)))
+  const words = text.trim().toLowerCase()
+  // Distance from the chosen point by haversine, so list, sort and map agree.
+  const all = useMemo(() => (q.data?.hospitals ?? []).map((h) => (where ? { ...h, distanceKm: kmBetween(where, h) } : h))
+    .filter((h) => (h.distanceKm ?? 0) <= MAX_KM), [q.data, where])
+  const chips = (Object.keys(FILTER) as Filter[]).filter((f) => f !== 'kids' || all.some((h) => h.capacity?.paedsFree != null))
+  const list = useMemo(() => all
+    .filter((h) => [...filters].every((f) => FILTER[f].test(h)))
     .filter((h) => !words || `${h.name} ${h.address ?? ''}`.toLowerCase().includes(words))
-    .sort(SORT[sort]), [q.data, filters, words, sort])
-
+    .sort(SORT[sort]), [all, filters, words, sort])
   const visible = useMemo(() => list.slice(0, shown), [list, shown])
-  const toggle = (f: Filter) => setFilters((s) => {
-    const n = new Set(s)
-    if (!n.delete(f)) n.add(f)
-    return n
-  })
-  const chip = (on: boolean) =>
-    `inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-full border-2 px-4 text-sm font-semibold ${on ? 'border-amber-800 bg-amber-800 text-white' : 'border-stone-300 bg-white text-stone-800 hover:border-amber-700'} ${focus}`
-  const mapPos = district ? null : geo ?? null
+  const toggle = (f: Filter) => { setShown(PAGE); setFilters((s) => { const n = new Set(s); if (!n.delete(f)) n.add(f); return n }) }
+  const km = (h: CareHospital) => t('uc.find.km', { km: (h.distanceKm ?? 0).toFixed(1) })
+  const popup = useCallback((h: CareHospital) =>
+    `${t('uc.find.km', { km: (h.distanceKm ?? 0).toFixed(1) })} · ${t(`uc.find.badge.${badgeOf(h)}`)}`, [t])
+  const search = (e: React.FormEvent) => {
+    e.preventDefault()
+    setNear(draftNear); setText(draftText); setShown(PAGE); setSelected(null)
+  }
 
   return (
-    <section className="space-y-4">
-      <header>
-        <h1 className="text-2xl font-bold">{t('find.title')}</h1>
-        <p className="text-sm text-stone-700" role="status">
-          {district ? t('find.inDistrict', { name: district.name }) : t(geo ? 'help.byLocation' : 'find.byHome')}
-        </p>
+    <div className="hx-page uc-find">
+      <header className="uc-findhead">
+        <span className="uc-findicon" aria-hidden><HospitalIcon size={34} /></span>
+        <div>
+          <h1>{t('find.title')}<PageAbout /></h1>
+          <p className="hx-muted">{t('uc.find.sub')}</p>
+        </div>
       </header>
 
-      <div className="space-y-3 rounded-2xl border border-stone-200 bg-white p-3 shadow-sm">
-        <label className="block text-sm font-semibold text-stone-800">{t('find.search')}
-          <input type="search" list="fh-districts" className={input} value={text} placeholder={t('find.searchHint')}
-            onChange={(e) => { setText(e.target.value); setShown(PAGE) }} />
-          <datalist id="fh-districts">{DISTRICTS.map((d) => <option key={d.districtId} value={d.name} />)}</datalist>
-        </label>
-        <div role="group" aria-label={t('find.filters')} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-          {FILTERS.map((f) => (
-            <button key={f} type="button" aria-pressed={filters.has(f)} onClick={() => { toggle(f); setShown(PAGE) }} className={chip(filters.has(f))}>
-              {filters.has(f) && <span aria-hidden="true">✓</span>}{t(`find.filter.${f}`)}
-            </button>
-          ))}
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <label className="flex items-center gap-2 text-sm font-semibold text-stone-800"><span>{t('find.sortBy')}</span>
-            <select className={`${input} mt-0 w-auto`} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-              {SORTS.map((s) => <option key={s} value={s}>{t(`find.sort.${s}`)}</option>)}
+      <section className="hx-panel uc-search" aria-label={t('uc.find.searchLabel')}>
+        <form onSubmit={search} className="uc-searchrow">
+          <div className="hx-field">
+            <label htmlFor="uc-near"><MapPin size={16} aria-hidden />{t('uc.find.location')}</label>
+            <select id="uc-near" className="hx-select" value={draftNear || place} onChange={(e) => setDraftNear(e.target.value)}>
+              {geo && <option value="gps">{t('uc.find.myLocation')}</option>}
+              <option value="home">{t('uc.find.home', { name: household.placeName ?? homeDistrict?.name ?? household.districtId })}</option>
+              <optgroup label={t('find.otherDistrict')}>
+                {[...DISTRICTS].sort((a, b) => a.name.localeCompare(b.name)).filter((d) => d.districtId !== household.districtId)
+                  .map((d) => <option key={d.districtId} value={d.districtId}>{d.name}</option>)}
+              </optgroup>
+            </select>
+          </div>
+          <div className="hx-field">
+            <label htmlFor="uc-name"><Search size={16} aria-hidden />{t('uc.find.name')}</label>
+            <input id="uc-name" type="search" className="hx-input" value={draftText} placeholder={t('uc.find.namePh')} onChange={(e) => setDraftText(e.target.value)} />
+          </div>
+          <button type="submit" className="hx-btn hx-btn--primary hx-btn--lg"><Search size={18} aria-hidden />{t('uc.find.search')}</button>
+        </form>
+        <div className="uc-chiprow">
+          <div role="group" aria-label={t('find.filters')} className="uc-chips">
+            {chips.map((f) => {
+              const I = FILTER[f].icon
+              return (
+                <button key={f} type="button" aria-pressed={filters.has(f)} onClick={() => toggle(f)} className="uc-fchip">
+                  <I size={18} aria-hidden />{t(`find.filter.${f}`)}
+                </button>
+              )
+            })}
+          </div>
+          <label className="uc-sort"><span>{t('uc.find.sortBy')}</span>
+            <select className="hx-select" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+              <option value="nearest">{t('uc.find.sort.nearest')}</option>
+              <option value="icu">{t('uc.find.sort.icu')}</option>
             </select>
           </label>
-          {q.data && <p className="text-sm text-stone-700" aria-live="polite">{t('find.count', { count: list.length })}</p>}
         </div>
-      </div>
+      </section>
 
-      <button type="button" onClick={() => setShowMap((v) => !v)} aria-pressed={showMap}
-        className={`${btn} sticky top-2 z-10 w-full bg-stone-900 text-white shadow-lg lg:hidden`}>
-        <span aria-hidden="true">{showMap ? '☰' : '🗺'}</span>&nbsp;{t(showMap ? 'find.showList' : 'find.showMap')}
-      </button>
-
-      {q.isError ? (
-        <div role="alert" className="rounded-2xl border-2 border-red-700 bg-red-50 p-4 text-red-950">
-          <p className="font-semibold">{t('find.error')}</p>
-          <button className={`${btnGhost} mt-2`} onClick={() => q.refetch()}>{t('find.retry')}</button>
-        </div>
-      ) : !q.data ? <Skeletons /> : (
-        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-6">
-          <div className={showMap ? 'hidden lg:block' : ''}>
-            {list.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-stone-400 bg-white p-6 text-center">
-                <p className="font-semibold">{t('find.empty')}</p>
-                <p className="mt-1 text-sm text-stone-700">{t('find.emptyHint')}</p>
-                <button className={`${btnGhost} mt-3`} onClick={() => { setFilters(new Set()); setText('') }}>{t('find.clear')}</button>
-              </div>
-            ) : (
-              <>
-                <ul className="space-y-3">
-                  {visible.map((h) => (
-                    <HospitalCard key={h.hospitalId} h={h} selected={selected === h.hospitalId} onFocus={() => setSelected(h.hospitalId)} />
-                  ))}
-                </ul>
-                {shown < list.length && (
-                  <button className={`${btnGhost} mt-3 w-full`} onClick={() => setShown((n) => n + PAGE)}>
-                    {t('find.more', { count: Math.min(PAGE, list.length - shown) })}
-                  </button>
-                )}
-              </>
+      <div className="uc-findgrid">
+        <section className="hx-panel" aria-labelledby="uc-list-t">
+          <header>
+            <h2 id="uc-list-t"><Building2 size={20} aria-hidden className="uc-acc" />
+              {district ? t('find.inDistrict', { name: district.name }) : t('uc.find.near')}
+              {q.data && <span className="hx-muted num" aria-live="polite">({list.length})</span>}
+            </h2>
+            {q.data && (
+              <button type="button" className="hx-btn hx-btn--ghost uc-upd" onClick={() => q.refetch()} disabled={q.isFetching}>
+                <RefreshCw size={16} aria-hidden />{t('uc.find.updated', { ago: ago(new Date(q.dataUpdatedAt).toISOString(), i18n.language) })}
+              </button>
             )}
-          </div>
-          <div className={`${showMap ? '' : 'hidden'} lg:block`}>
-            <div className="lg:sticky lg:top-4">
-              <HospitalMap hospitals={visible} pos={mapPos} selected={selected} className="h-[70vh] lg:h-[min(560px,calc(100vh-6rem))]"
-                onSelect={(id) => { setSelected(id); setShowMap(false); document.getElementById(`hc-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }} />
-              <Legend />
+          </header>
+          {q.isError ? (
+            <div role="alert" className="hx-pad">
+              <p>{t('find.error')}</p>
+              <button type="button" className="hx-btn" onClick={() => q.refetch()}>{t('find.retry')}</button>
             </div>
-          </div>
+          ) : !q.data ? (
+            <p className="hx-pad hx-muted" aria-busy="true">{t('find.loading')}</p>
+          ) : list.length === 0 ? (
+            <div className="hx-pad">
+              <p><b>{t('find.empty')}</b></p>
+              <p className="hx-small hx-muted">{t('find.emptyHint')}</p>
+              <button type="button" className="hx-btn" onClick={() => { setFilters(new Set()); setText(''); setDraftText('') }}>{t('find.clear')}</button>
+            </div>
+          ) : (
+            <>
+              <ul className="uc-hlist">
+                {visible.map((h) => {
+                  const b = badgeOf(h), B = BADGE[b]
+                  return (
+                    <li key={h.hospitalId} id={`uc-h-${h.hospitalId}`}>
+                      <Link to={`/citizen/hospitals/${h.hospitalId}`} className="uc-hrow" aria-current={selected === h.hospitalId ? 'true' : undefined}
+                        onMouseEnter={() => setSelected(h.hospitalId)} onFocus={() => setSelected(h.hospitalId)}>
+                        <span className="uc-hicon" aria-hidden><Building2 size={22} /></span>
+                        <span className="uc-hmain">
+                          <b>{h.name}</b>
+                          <span className="hx-small hx-muted"><MapPin size={14} aria-hidden />{km(h)}
+                            {h.isDemoData && <span className="hx-badge" title={t('help.demoHint')}>{t('help.demo')}</span>}</span>
+                        </span>
+                        <span className="hx-chip" data-tone={B.tone}><B.icon size={15} aria-hidden />{t(`uc.find.badge.${b}`)}</span>
+                        <ChevronRight size={20} aria-hidden className="hx-muted" />
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+              {shown < list.length && (
+                <p className="hx-pad uc-more">
+                  <button type="button" className="hx-btn hx-btn--ghost uc-viewall" onClick={() => setShown(list.length)}>
+                    {t('uc.find.viewAll', { count: list.length })}<ArrowRight size={16} aria-hidden />
+                  </button>
+                </p>
+              )}
+            </>
+          )}
+        </section>
+        <div className="hx-panel uc-mapwrap">
+          <HospitalMap hospitals={visible} pos={place === 'gps' ? geo ?? null : null} selected={selected} popup={popup} className="uc-map"
+            onSelect={(id) => { setSelected(id); document.getElementById(`uc-h-${id}`)?.scrollIntoView({ block: 'nearest' }) }} />
         </div>
-      )}
-    </section>
-  )
-}
-
-function Legend() {
-  const { t } = useTranslation('citizen')
-  return (
-    <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-stone-700">
-      {(['ok', 'filling', 'nearFull', 'stale'] as CareStatus[]).map((s) => <StatusPill key={s} status={s} />)}
-      <span>{t('find.legendBeds')}</span>
-    </p>
-  )
-}
-
-function Skeletons() {
-  const { t } = useTranslation('citizen')
-  return (
-    <ul className="space-y-3" aria-busy="true" aria-label={t('find.loading')}>
-      {[0, 1, 2].map((i) => (
-        <li key={i} className="animate-pulse rounded-2xl border border-stone-200 bg-white p-4">
-          <div className="h-5 w-2/3 rounded bg-stone-200" />
-          <div className="mt-2 h-4 w-1/3 rounded bg-stone-200" />
-          <div className="mt-4 grid grid-cols-3 gap-2"><div className="h-10 rounded bg-stone-200" /><div className="h-10 rounded bg-stone-200" /><div className="h-10 rounded bg-stone-200" /></div>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-function Meter({ label, value, max, warn }: { label: string; value: string | number; max?: number; warn?: boolean }) {
-  const n = typeof value === 'number' ? value : null
-  return (
-    <div className="rounded-lg bg-stone-50 p-2">
-      <dt className="text-xs text-stone-700">{label}</dt>
-      <dd className={`text-lg font-bold ${warn ? 'text-red-800' : 'text-stone-900'}`}>{warn && <span aria-hidden="true">⚠ </span>}{value}</dd>
-      {n != null && max ? <div className="mt-1 h-1.5 rounded bg-stone-200" aria-hidden="true"><div className="h-1.5 rounded bg-amber-700" style={{ width: `${Math.min(100, (n / max) * 100)}%` }} /></div> : null}
+      </div>
     </div>
-  )
-}
-
-export function Sparkline({ outlook, className = 'h-8 w-24' }: { outlook: { date: string; ratio: number }[]; className?: string }) {
-  const { t } = useTranslation('citizen')
-  if (outlook.length < 2) return null
-  const lo = 0.4
-  const max = Math.max(1, ...outlook.map((o) => o.ratio))
-  const y = (r: number) => 30 - (Math.max(0, r - lo) / (max - lo)) * 28
-  const pts = outlook.map((o, i) => `${(i / (outlook.length - 1)) * 100},${y(o.ratio)}`).join(' ')
-  const peak = outlook.reduce((a, b) => (b.ratio > a.ratio ? b : a))
-  const y85 = y(0.85)
-  return (
-    <svg viewBox="0 0 100 32" preserveAspectRatio="none" className={className} role="img"
-      aria-label={t('find.outlookLabel', { pct: Math.round(peak.ratio * 100), date: peak.date })}>
-      <line x1="0" x2="100" y1={y85} y2={y85} stroke="#b91c1c" strokeDasharray="3 3" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-      <polyline points={pts} fill="none" stroke="#92400e" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-    </svg>
-  )
-}
-
-function HospitalCard({ h, selected, onFocus }: { h: CareHospital; selected: boolean; onFocus: () => void }) {
-  const { t, i18n } = useTranslation('citizen')
-  const c = h.capacity
-  const peak = h.outlook?.length ? Math.max(...h.outlook.map((o) => o.ratio)) : null
-  return (
-    <li id={`hc-${h.hospitalId}`} onMouseEnter={onFocus} onFocusCapture={onFocus}
-      className={`rounded-2xl border-2 bg-white p-4 shadow-sm transition-shadow hover:shadow-md ${selected ? 'border-blue-700' : 'border-stone-200'}`}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="text-lg font-bold leading-snug">{h.name}</h2>
-          <p className="text-sm text-stone-700">
-            {t(`find.type.${h.type}`, { defaultValue: h.type.replace(/_/g, ' ') })}
-            {h.distanceKm != null && <> · <strong>{t('help.km', { km: h.distanceKm.toFixed(1) })}</strong></>}
-          </p>
-        </div>
-        <StatusPill status={h.status} />
-      </div>
-      {c ? (
-        <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
-          <Meter label={t('help.beds')} value={c.bedsFree} max={Math.max(c.bedsFree, 50)} />
-          <Meter label={t('help.icu')} value={c.icuFree} max={Math.max(c.icuFree, 10)} warn={c.icuFree === 0} />
-          <Meter label={t('help.oxygen')} value={t(`help.oxygenStatus.${c.oxygenStatus}`)} warn={c.oxygenStatus !== 'ok'} />
-        </dl>
-      ) : <p className="mt-3 text-sm text-stone-700">{t('help.noCapacity')}</p>}
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-700">
-        <span className="flex flex-wrap items-center gap-2">
-          {c && <span>{t('find.updated', { ago: ago(c.lastShiftUpdate, i18n.language) })}</span>}
-          {h.isDemoData && <span className="rounded border border-stone-500 bg-stone-100 px-1.5 py-0.5 font-semibold text-stone-800">{t('help.demo')}<span className="sr-only">: {t('help.demoHint')}</span></span>}
-        </span>
-        {h.outlook && peak != null && (
-          <span className="flex items-center gap-1">
-            <span>{t('find.outlook')}</span><Sparkline outlook={h.outlook} />
-            <strong className={peak >= 0.85 ? 'text-red-800' : ''}>{t('find.peak', { pct: Math.round(peak * 100) })}</strong>
-          </span>
-        )}
-      </div>
-      <div className="mt-3 grid grid-cols-3 gap-2">
-        <a href={`tel:${h.phone ?? h.emergencyPhone}`} className={btnPrimary} aria-label={`${t('help.call')} ${h.name}`}>
-          <span aria-hidden="true">📞&nbsp;</span>{t('help.call')}</a>
-        <a href={`https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lon}`} target="_blank" rel="noreferrer" className={btnGhost}
-          aria-label={`${t('help.directions')}: ${h.name}`}>{t('help.directions')}</a>
-        <Link to={`/citizen/hospitals/${h.hospitalId}`} className={btnGhost} aria-label={`${t('find.view')}: ${h.name}`}>{t('find.view')}</Link>
-      </div>
-    </li>
   )
 }

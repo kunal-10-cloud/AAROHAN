@@ -34,9 +34,24 @@ def ev(route, role, sub, scope="", status="approved", body=None, path=None):
             "pathParameters": path, "body": json.dumps(body) if body else None}
 
 
+HOSPITALS = {"UP-KNP-H01": {"districtId": "UP-KNP", "hospitalId": "UP-KNP-H01", "name": "LLR Hallet"}}
+
+
 def fake_users(monkeypatch, app, users):
-    monkeypatch.setattr(app, "get", lambda name, key: users.get(key["userId"]))
-    monkeypatch.setattr(app, "put", lambda name, item, **kw: users.__setitem__(item["userId"], item))
+    """Like DynamoDB: get returns a copy; put honours only_if=(attribute, value)."""
+    def put(name, item, only_if=None, **kw):
+        if only_if and users.get(item["userId"], {}).get(only_if[0]) != only_if[1]:
+            return False
+        users[item["userId"]] = dict(item)
+        return True
+
+    def get(name, key):  # copies, like DynamoDB
+        if name == "Users":
+            return dict(users[key["userId"]]) if key["userId"] in users else None
+        return HOSPITALS.get(key["hospitalId"])
+
+    monkeypatch.setattr(app, "get", get)
+    monkeypatch.setattr(app, "put", put)
     monkeypatch.setattr(app, "scan", lambda name: list(users.values()))
 
 
@@ -54,6 +69,9 @@ def test_signup_pending_then_admin_approves(monkeypatch):
         "statusCode"] == 409
     bad = {"role": "hospital_staff", "scopeId": "UP-KNP", "name": "x"}
     assert app.handler(ev("POST /accounts/signup", "citizen", "s3", body=bad), None)["statusCode"] == 400
+    unknown = {"role": "hospital_admin", "scopeId": "UP-KNP-H99", "name": "x"}
+    r = app.handler(ev("POST /accounts/signup", "citizen", "s4", status="new", body=unknown), None)
+    assert r["statusCode"] == 400 and "s4" not in users
 
     other = ev("GET /accounts/pending", "hospital_admin", "a2", "UP-KNP-H02")
     assert json.loads(app.handler(other, None)["body"]) == {"items": []}
@@ -140,3 +158,38 @@ def test_notifications_api(monkeypatch):
     assert app.handler(ev("POST /me/push-subscriptions", "citizen", "u1", body=sub), None)["statusCode"] == 204
     assert saved[0]["endpointHash"] and saved[0]["userId"] == "u1"
     assert app.handler(ev("POST /me/push-subscriptions", "citizen", "u1", body={"endpoint": "x"}), None)["statusCode"] == 400
+
+
+def test_decided_window_authz_and_order(monkeypatch):
+    from datetime import datetime, timedelta
+
+    from aarohan_core.ingest import IST
+    app = load("accounts")
+    now = datetime.now(IST)
+    at = lambda h: (now - timedelta(hours=h)).isoformat(timespec="seconds")  # noqa: E731
+    staff = {"role": "hospital_staff", "scopeId": "UP-KNP-H01"}
+    users = {
+        "old": staff | {"userId": "old", "name": "Old", "status": "approved", "decidedAt": at(80)},
+        "s1": staff | {"userId": "s1", "name": "S1", "status": "rejected", "decidedAt": at(2), "reason": "no"},
+        "s2": staff | {"userId": "s2", "name": "S2", "status": "approved", "decidedAt": at(30)},
+        "o1": {"userId": "o1", "name": "O1", "role": "district_officer", "scopeId": "UP-LKO", "status": "approved",
+               "decidedAt": at(1)},
+        "p1": staff | {"userId": "p1", "name": "P1", "status": "pending"},
+    }
+    fake_users(monkeypatch, app, users)
+
+    def get(role, sub, scope="", hours=None):
+        e = ev("GET /accounts/decided", role, sub, scope) | {"queryStringParameters": {"hours": hours} if hours else None}
+        return app.handler(e, None)
+
+    ids = lambda r: [u["userId"] for u in json.loads(r["body"])["items"]]  # noqa: E731
+    r = get("super_admin", "sa")
+    check("listDecidedAccounts", r)
+    assert [u["userId"] for u in json.loads(r["body"])["items"]] == ["o1", "s1", "s2"]  # newest first, 80 h old left out
+    assert ids(get("super_admin", "sa", hours="100")) == ["o1", "s1", "s2", "old"]
+    # Hospital admin sees only decisions about its own staff; other hospitals and staff see nothing.
+    assert [u["userId"] for u in json.loads(get("hospital_admin", "a1", "UP-KNP-H01")["body"])["items"]] == ["s1", "s2"]
+    assert json.loads(get("hospital_admin", "a2", "UP-KNP-H02")["body"]) == {"items": []}
+    assert json.loads(get("hospital_staff", "x", "UP-KNP-H01")["body"]) == {"items": []}
+    for bad in ("0", "721", "abc", "-5"):
+        assert get("super_admin", "sa", hours=bad)["statusCode"] == 400

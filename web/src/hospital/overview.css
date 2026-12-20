@@ -1,0 +1,44 @@
+/* Hospital overview + infrastructure additions. Same .hx tokens as hx.css. */
+.hx-map { block-size: 300px; border-radius: 0 0 var(--hx-r) var(--hx-r); overflow: hidden; background: var(--hx-sunk); }
+.hx-map--sm { border-radius: var(--hx-r-sm); }
+.hx-map--sm .hx-map { block-size: 220px; border-radius: inherit; }
+:root[data-theme="dark"] .hx-map .maplibregl-canvas { filter: invert(.92) hue-rotate(180deg) brightness(.9); }
+.hx-mpin { inline-size: 16px; block-size: 16px; border-radius: 50%; background: var(--hx-accent); border: 2px solid var(--hx-surface); box-shadow: 0 1px 3px oklch(0% 0 0 / .35); }
+.hx-mpin[data-status="low"] { background: var(--hx-warn); }
+.hx-mpin[data-status="critical"] { background: var(--hx-crit); }
+.hx-mpin[data-status="none"] { background: var(--hx-text-2); }
+.hx-mpin[data-me] { inline-size: 22px; block-size: 22px; border-width: 3px; box-shadow: 0 0 0 6px color-mix(in oklab, var(--hx-accent) 30%, transparent); }
+
+.hx-ovkpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 14px; margin: 0; }
+.hx-lvl { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: .8125rem; font-weight: 550; background: var(--hx-sunk); color: var(--hx-text); }
+.hx-lvl[data-tone="warn"] { background: var(--hx-warn-soft); }
+.hx-lvl[data-tone="crit"] { background: var(--hx-crit-soft); color: var(--hx-crit); }
+.hx-lvl[data-tone="ok"] { background: var(--hx-ok-soft); }
+.hx-figrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.hx-ovchart { display: grid; gap: 8px; }
+.hx-ovchart svg { inline-size: 100%; block-size: 220px; display: block; overflow: visible; }
+.hx-ovchart .ax { font-size: 11px; fill: var(--hx-text-2); }
+.hx-ovchart .gl { stroke: var(--hx-rule-2); }
+.hx-segrow { display: flex; }
+.hx-segrow .hx-seg { inline-size: 200px; }
+.hx-segrow legend { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.hx-risk3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hx-risk3 > li { display: grid; gap: 8px; justify-items: center; text-align: center; padding: 14px 8px; }
+.hx-risk3 > li + li { border-inline-start: 1px solid var(--hx-rule-2); }
+.hx-risk3 .hx-lvl { font-size: .875rem; padding: 4px 10px; }
+
+.hx-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px 14px; }
+.hx-quick a { display: flex; align-items: center; gap: 10px; min-block-size: 56px; padding: 10px 12px; border-radius: 10px; background: var(--hx-sunk); border: 1px solid var(--hx-rule-2);
+  text-decoration: none; font-weight: 550; font-size: .9375rem; }
+.hx-quick a svg { flex: none; color: var(--hx-accent); }
+.hx-quick a[data-tone="crit"] { background: var(--hx-crit-soft); }
+.hx-quick a[data-tone="crit"] svg { color: var(--hx-crit); }
+.hx-quick a:hover { border-color: var(--hx-rule-strong); }
+
+.hx-grid--ov3 { display: grid; gap: 14px; }
+@media (min-width: 1100px) { .hx-grid--ov3 { grid-template-columns: 1.3fr 1fr 1fr; align-items: start; } }
+
+.hx-outside { display: grid; gap: 12px; padding: 12px 14px; }
+@media (min-width: 640px) { .hx-outside { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; } }

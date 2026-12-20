@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Aarohan · healthcare UI references</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:oklch(96.6% .018 235);--surface:oklch(99.6% .003 235);--sunk:oklch(95.4% .02 235);--text:oklch(25% .045 250);--text-2:oklch(48% .035 248);--rule:oklch(89.5% .025 238);--accent:oklch(56% .13 238);--accent-strong:oklch(48% .13 240);--accent-soft:oklch(94% .035 232);--ink:oklch(30% .075 250);
+font-family:Inter,system-ui,sans-serif;color:var(--text);background:var(--bg)}
+*{box-sizing:border-box}body{margin:0;line-height:1.5}h1,p{margin:0}
+.wrap{max-width:84rem;margin:0 auto;padding:24px 20px 120px;display:grid;gap:16px}
+h1{font-size:clamp(1.5rem,3vw,2.125rem);letter-spacing:-.02em;font-weight:680}
+.lede{color:var(--text-2);max-width:72ch}
+.bar{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:5;padding:10px 0;background:color-mix(in oklab,var(--bg) 90%,transparent);backdrop-filter:blur(8px)}
+.chip{font:inherit;font-size:.875rem;padding:6px 12px;border-radius:99px;border:1px solid var(--rule);background:var(--surface);color:var(--text);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:12px;overflow:hidden;display:grid;grid-template-rows:auto 1fr;box-shadow:0 1px 2px oklch(40% .06 240/.06),0 4px 14px -6px oklch(45% .08 240/.1);transition:border-color .14s}
+.card:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.card[hidden]{display:none}
+.shot{all:unset;cursor:zoom-in;position:relative;display:block;background:var(--sunk)}
+.shot img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.shot:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.num{position:absolute;top:8px;left:8px;background:var(--ink);color:#fff;font-weight:650;font-size:.8125rem;padding:2px 8px;border-radius:6px;font-variant-numeric:tabular-nums}
+.meta{padding:10px 12px 12px;display:grid;gap:6px;align-content:start;font-size:.875rem}
+.pick{display:flex;gap:8px;align-items:flex-start;cursor:pointer}.pick input{margin-top:3px;accent-color:var(--accent);width:16px;height:16px;flex:none}
+.pick b{font-size:.9375rem;font-weight:600;line-height:1.35}
+.meta p{color:var(--text-2)}.take span{font-weight:600;color:var(--accent-strong)}.take{color:var(--text)!important}
+.meta a{color:var(--accent-strong);font-weight:550;text-decoration:none;font-size:.8125rem}.meta a:hover{text-decoration:underline}
+.tray{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:10;display:flex;gap:10px;align-items:center;padding:8px 8px 8px 16px;border-radius:12px;background:var(--ink);color:#fff;box-shadow:0 10px 30px oklch(25% .06 250/.3);font-size:.9375rem;max-width:calc(100% - 24px)}
+.tray code{font:inherit;font-weight:650}.tray button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:8px 14px;background:#fff;color:var(--ink);cursor:pointer}
+.tray[hidden]{display:none}
+dialog{border:0;padding:0;border-radius:12px;max-width:min(1200px,94vw);background:var(--surface);box-shadow:0 20px 60px oklch(20% .05 250/.4)}
+dialog::backdrop{background:oklch(20% .04 250/.6)}dialog img{display:block;max-width:100%;max-height:82vh}
+dialog form{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px;font-size:.875rem}
+dialog button{font:inherit;border:1px solid var(--rule);background:var(--surface);border-radius:8px;padding:6px 12px;cursor:pointer}
+.note{font-size:.8125rem;color:var(--text-2)}
+</style></head><body><main class="wrap">
+<header style="display:grid;gap:8px"><span style="font-size:.8125rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-strong)">Aarohan · reference gallery · scraped 20 Dec 2026</span>
+<h1>22 healthcare and operations UIs that fit Aarohan</h1>
+<p class="lede">Scraped with Firecrawl from 10 Dribbble searches (hospital operations, bed management, emergency, ambulance dispatch, public health, air quality, analytics, clinic admin, light medical). That gave 280 unique shots. I kept the ones that are formal, light, built for operations and show data we actually hold. I skipped patient apps, avatars, 3D anatomy and the usual SaaS look. Tick the ones to replicate and copy the list back to me. Click an image to enlarge it.</p></header>
+<div class="bar" role="toolbar" aria-label="Filter"><button type="button" class="chip" data-f="all" aria-pressed="true">All 22</button><button type="button" class="chip" data-f="command">Hospital command (Today)</button><button type="button" class="chip" data-f="emergency">SOS, ambulances and transfers</button><button type="button" class="chip" data-f="area">Area risk, air and public health</button><button type="button" class="chip" data-f="staff">Capacity, staff and shift update</button><button type="button" class="chip" data-f="trends">Trends, history and Time Machine</button></div>
+<section class="grid"><article class="card" data-g="command" data-n="1">
+  <button class="shot" type="button" data-full="https://cdn.dribbble.com/userupload/49719328/file/9de7b5c5665e6c5e604ac4639390e662.png?resize=1600x1200&amp;vertical=center" aria-label="Enlarge Wardly — Next-Gen Hospital Operations UI"><img loading="lazy" src="https://cdn.dribbble.com/userupload/49719328/file/9de7b5c5665e6c5e604ac4639390e662.png?resize=800x600&amp;vertical=center" alt="Wardly — Next-Gen Hospital Operations UI"><span class="num">01</span></button>
+  <div class="meta">
+    <label class="pick"><input type="checkbox" value="01"> <b>Wardly — Next-Gen Hospital Operations UI</b></label>
+    <p>Ice blue and navy, one occupancy ring, &quot;one calm view&quot; framing: closest to our new palette.</p>
+    <p class="take"><span>Take:</span> Hero occupancy summary, navy and ice palette</p>
+    <a href="https://dribbble.com/shots/27916539-Wardly-Next-Gen-Hospital-Operations-UI" target="_blank" rel="noopener">Open on Dribbble ↗</a>
+  </div>
+</article>
+<article class="card" data-g="command" data-n="2">
+  <button class="shot" type="button" data-full="https://cdn.dribbble.com/userupload/49693892/file/f6d6b0ed4b4c17fe4a74e8be785d55e0.png?resize=1600x1200&amp;vertical=center" aria-label="Enlarge Counterpane: hospital management dashboard"><img loading="lazy" src="https://cdn.dribbble.com/userupload/49693892/file/f6d6b0ed4b4c17fe4a74e8be785d55e0.png?resize=800x600&amp;vertical=center" alt="Counterpane: hospital management dashboard"><span class="num">02</span></button>
+  <div class="meta">
+    <label class="pick"><input type="checkbox" value="02"> <b>Counterpane: hospital management dashboard</b></label>
+    <p>Ward-by-ward bed occupancy table with inline bars and a &quot;Today at&quot; header.</p>
+    <p class="take"><span>Take:</span> Ward table with inline capacity bars</p>
+    <a href="https://dribbble.com/shots/27909373-Counterpane-hospital-management-dashboard" target="_blank" rel="noopener">Open on Dribbble ↗</a>
+  </div>
+</article>
+<article class="card" data-g="command" data-n="3">
+  <button class="shot" type="button" data-full="https://cdn.dribbble.com/userupload/47577804/file/142d3c4d83bbc50c7f322f46adcc828d.jpg?resize=1600x1200&amp;vertical=center" aria-label="Enlarge MedCore Hospital Dashboard"><img loading="lazy" src="https://cdn.dribbble.com/userupload/47577804/file/142d3c4d83bbc50c7f322f46adcc828d.jpg?resize=800x600&amp;vertical=center" alt="MedCore Hospital Dashboard"><span class="num">03</span></button>
+  <div class="meta">
+    <label class="pick"><input type="checkbox" value="03"> <b>MedCore Hospital Dashboard</b></label>
+    <p>Bed status dot matrix per ward, oxygen supply and staff availability bars: the same data we hold.</p>
+    <p class="take"><span>Take:</span> Dot matrix for beds, oxygen and staff panels</p>
+    <a href="https://dribbble.com/shots/27333760-MedCore-Hospital-Dashboard" target="_blank" rel="noopener">Open on Dribbble ↗</a>
+  </div>
+</article>
+<article class="card" data-g="command" data-n="4">
+  <button class="shot" type="button" data-full="https://cdn.dribbble.com/userupload/47408235/file/3a4ccaf9e31046db64794bb7c1cc6849.png?resize=1600x1200&amp;vertical=center" aria-label="Enlarge Hospital Operations Dashboard — Healthcare Admin UI"><img loading="lazy" src="https://cdn.dribbble.com/userupload/47408235/file/3a4ccaf9e31046db64794bb7c1cc6849.png?resize=800x600&amp;vertical=center" alt="Hospital Operations Dashboard — Healthcare Admin UI"><span class="num">04</span></button>
+  <div class="meta">
+    <label class="pick"><input type="checkbox" value="04"> <b>Hospital Operations Dashboard — Healthcare Admin UI</b></label>
+    <p>An &quot;Active alerts&quot; list in plain sentences (&quot;A&amp;E almost full&quot;, &quot;Not enough ventilators&quot;).</p>
+    <p class="take"><span>Take:</span> Alerts written as sentences</p>
+    <a href="https://dribbble.com/shots/27284693-Hospital-Operations-Dashboard-Healthcare-Admin-UI" target="_blank" rel="noopener">Open on Dribbble ↗</a>
+  </div>
+</article>
+<article class="card" data-g="command" data-n="5">
+  <button class="shot" type="button" data-full="https://cdn.dribbble.com/userupload/49000030/file/ce6fa10317ad7ede6c42edbff62cce43.jpg?resize=1600x1200&amp;vertical=center" aria-label="Enlarge Hospital Management Dashboard"><img loading="lazy" src="https://cdn.dribbble.com/userupload/49000030/file/ce6fa10317ad7ede6c42edbff62cce43.jpg?resize=800x600&amp;vertical=center" alt="Hospital Management Dashboard"><span class="num">05</span></button>
+  <div class="meta">
+    <label class="pick"><input type="checkbox" value="05"> <b>Hospital Management Dashboard</b></label>
+    <p>Command layout: KPI row, trends, then critical alerts and pending approvals at the bottom.</p>
+    <p class="take"><span>Take:</span> Critical alerts plus approvals row</p>
+    <a href="https://dribbble.com/shots/27725416-Hospital-Management-Dashboard" target="_blank" rel="noopener">Open on Dribbble ↗</a>
+  </div>
+</article>
+<article class="card" data-g="command" data-n="6">
+  <button class="shot" type="button" data-full="https://cdn.dribbble.com/userupload/47999683/file/6bb1395c8538f4110b4cbb21b7bf2e8f.jpg?resize=1600x1200&amp;vertical=center" aria-label="Enlarge Hospital Operational Dashboard"><img loading="lazy" src="https://cdn.dribbble.com/userupload/47999683/file/6bb1395c8538f4110b4cbb21b7bf2e8f.jpg?resize=800x600&amp;vertical=center" alt="Hospital Operational Dashboard"><span class="num">06</span></button>
+  <div class="meta">
+    <label class="pick"><input type="checkbox" value="06"> <b>Hospital Operational Dashboard</b></label>
+    <p>Operational trends with a bed-usage-by-ward strip and clear numeric callouts.</p>
+    <p class="take"><span>Take:</span> Bed usage by ward strip</p>
+    <a href="https://dribbble.com/shots/27453393-Hospital-Operational-Dashboard" target="_blank" rel="noopener">Open on Dribbble ↗</a>
+  </div>
+</article>
+<article class="card" data-g="command" data-n="7">
+  <button class="shot" type="button" data-full="https://cdn.dribbble.com/userupload/49305616/file/still-f664a9497f3a7b9e9275ebe7ae2f7761.png?resize=1600x1200&amp;vertical=center" aria-label="Enlarge Hospital Management Dashboard | Healthcare UI/UX Design"><img loading="lazy" src="https://cdn.dribbble.com/userupload/49305616/file/still-f664a9497f3a7b9e9275ebe7ae2f7761.png?resize=800x600&amp;vertical=center" alt="Hospital Management Dashboard | Healthcare UI/UX Design"><span class="num">07</span></button>
+  <div class="meta">
+    <label class="pick"><input type="checkbox" value="07"> <b>Hospital Management Dashboard | Healthcare UI/UX Design</b></label>
+    <p>Floor map of the hospital with bed status by area. Heavy, but a strong idea for a ward view.</p>
+    <p class="take"><span>Take:</span> Spatial ward map (optional)</p>
+    <a href="https://dribbble.com/shots/27806380-Hospital-Management-Dashboard-Healthcare-UI-UX-Design" target="_blank" rel="noopener">Open on Dribbble ↗</a>
+  </div>
+</article>
+<article class="card" data-g="emergency" data-n="8">
+  <button class="shot" type="button" data-full="https://cdn.dribbble.com/userupload/49398457/file/f587b2a1e42a5cd71b34808fefa8aa1d.png?resize=1600x1200&amp;vertical=center" aria-label="Enlarge EMS: Ambulance Dispatch Command Centre"><img loading="lazy" src="https://cdn.dribbble.com/userupload/49398457/file/f587b2a1e42a5cd71b34808fefa8aa1d.png?resize=800x600&amp;vertical=center" alt="EMS: Ambulance Dispatch Command Centre"><span class="num">08</span></button>
+  <div class="meta">
+    <label class="pick"><input type="checkbox" value="08"> <b>EMS: Ambulance Dispatch Command Centre</b></label>
+    <p>Ambulance dispatch command centre: incident list, map and status, formal dark navy.</p>
+    <p class="take"><span>Take:</span> Dispatch board for SOS and ambulances</p>
+    <a href="https://dribbble.com/shots/27830572-EMS-Ambulance-Dispatch-Command-Centre" target="_blank" rel="noopener">Open on Dribbble ↗</a>
+  </div>
+</article>
+<article class="card" data-g="emergency" data-n="9">
+  <button class="shot" type="button" data-full="https://cdn.dribbble.com/userupload/14348328/file/original-25ff0618e6a6d1dcb584ee53d4611846.png?resize=1600x1200&amp;vertical=center" aria-label="Enlarge Formi - Emergency unit dashboard🚑"><img loading="lazy" src="https://cdn.dribbble.com/userupload/14348328/file/original-25ff0618e6a6d1dcb584ee53d4611846.png?resize=800x600&amp;vertical=center" alt="Formi - Emergency unit dashboard🚑"><span class="num">09</span></button>
+  <div class="meta">
+    <label class="pick"><input type="checkbox" value="09"> <b>Formi - Emergency unit dashboard🚑</b></label>
+    <p>Emergency unit dashboard: four big counts, then a triage table with status tags.</p>
+    <p class="take"><span>Take:</span> Count row and triage table</p>
+    <a href="https://dribbble.com/shots/24092577-Formi-Emergency-unit-dashboard" target="_blank" rel="noopener">Open on Dribbble ↗</a>
+  </div>
+</article>
+<article class="card" data-g="emergency" data-n="10">
+  <button class="shot" type="button" data-full="https://cdn.dribbble.com/userupload/49783436/file/7c734fab6bcfc39f7ee7b51385a4e248.jpg?resize=1600x1200&amp;vertical=center" aria-label="Enlarge Clinic Dashboard UI: Schedule, Rooms, Waitlist and Claims"><img loading="lazy" src="https://cdn.dribbble.com/userupload/49783436/file/7c734fab6bcfc39f7ee7b51385a4e248.jpg?resize=800x600&amp;vertical=center" alt="Clinic Dashboard UI: Schedule, Rooms, Waitlist and Claims"><span class="num">10</span></button>
+  <div class="meta">
+    <label class="pick"><input type="checkbox" value="10"> <b>Clinic Dashboard UI: Schedule, Rooms, Waitlist and Claims</b></label>
+    <p>Rooms and waitlist as time lanes, with &quot;now&quot; marked. Fits transfers in transit.</p>
+    <p class="take"><span>Take:</span> Time-lane board for transfers</p>
+    <a href="https://dribbble.com/shots/27934352-Clinic-Dashboard-UI-Schedule-Rooms-Waitlist-and-Claims" target="_blank" rel="noopener">Open on Dribbble ↗</a>
+  </div>
+</article>
+<article class="card" data-g="area" data-n="11">
+  <button class="shot" type="button" data-full="https://cdn.dribbble.com/userupload/49649320/file/959cfd53b9049b2f11867d7ae6eb1332.png?resize=1600x1200&amp;vertical=center" aria-label="Enlarge AI4M: Artificial Intelligence for Malaria"><img loading="lazy" src="https://cdn.dribbble.com/userupload/49649320/file/959cfd53b9049b2f11867d7ae6eb1332.png?resize=800x600&amp;vertical=center" alt="AI4M: Artificial Intelligence for Malaria"><span class="num">11</span></button>
+  <div class="meta">
+    <label class="pick"><input type="checkbox" value="11"> <b>AI4M: Artificial Intelligence for Malaria</b></label>
+    <p>National risk map with a ranked &quot;priority areas&quot; list beside it. This is our Area risk page.</p>
+    <p class="take"><span>Take:</span> Choropleth map with ranked list</p>
+    <a href="https://dribbble.com/shots/27896897-AI4M-Artificial-Intelligence-for-Malaria" target="_blank" rel="noopener">Open on Dribbble ↗</a>
+  </div>
+</article>
+<article class="card" data-g="area" data-n="12">
+  <button class="shot" type="button" data-full="https://cdn.dribbble.com/userupload/47692753/file/7ae59b7ee9a04331988f10219a319bce.jpg?resize=1600x1200&amp;vertical=center" aria-label="Enlarge Public health surveillance dashboard"><img loading="lazy" src="https://cdn.dribbble.com/userupload/47692753/file/7ae59b7ee9a04331988f10219a319bce.jpg?resize=800x600&amp;vertical=center" alt="Public health surveillance dashboard"><span class="num">12</span></button>
+  <div class="meta">
+    <label class="pick"><input type="checkbox" value="12"> <b>Public health surveillance dashboard</b></label>
+    <p>Public health surveillance: region map, big counts, prediction trend.</p>
+    <p class="take"><span>Take:</span> Surveillance map and forecast</p>
+    <a href="https://dribbble.com/shots/27365958-Public-health-surveillance-dashboard" target="_blank" rel="noopener">Open on Dribbble ↗</a>
+  </div>
+</article>
+<article class="card" data-g="area" data-n="13">
+  <button class="shot" type="button" data-full="https://cdn.dribbble.com/userupload/47953522/file/83f6964d30fb10e8882ee1c2516bf85e.png?resize=1600x1200&amp;vertical=center" aria-label="Enlarge Air Monitoring Dashboard"><img loading="lazy" src="https://cdn.dribbble.com/userupload/47953522/file/83f6964d30fb10e8882ee1c2516bf85e.png?resize=800x600&amp;vertical=center" alt="Air Monitoring Dashboard"><span class="num">13</span></button>
+  <div class="meta">
+    <label class="pick"><input type="checkbox" value="13"> <b>Air Monitoring Dashboard</b></label>
+    <p>Air monitoring map with risk halos around sensors and a pollution trend below.</p>
+    <p class="take"><span>Take:</span> Risk halos on map, AQI trend</p>
+    <a href="https://dribbble.com/shots/27439948-Air-Monitoring-Dashboard" target="_blank" rel="noopener">Open on Dribbble ↗</a>
+  </div>
+</article>
+<article class="card" data-g="area" data-n="14">
+  <button class="shot" type="button" data-full="https://cdn.dribbble.com/userupload/12233060/file/original-e65300fa4fa78d61264554af3eeee838.png?resize=1600x1200&amp;vertical=center" aria-label="Enlarge Air Quality Dashboard Explorer"><img loading="lazy" src="https://cdn.dribbble.com/userupload/12233060/file/original-e65300fa4fa78d61264554af3eeee838.png?resize=800x600&amp;vertical=center" alt="Air Quality Dashboard Explorer"><span class="num">14</span></button>
+  <div class="meta">
+    <label class="pick"><input type="checkbox" value="14"> <b>Air Quality Dashboard Explorer</b></label>
+    <p>Air quality explorer: each reading as a coloured status row, alerts in a side column.</p>
+    <p class="take"><span>Take:</span> Reading rows with status colour</p>
+    <a href="https://dribbble.com/shots/23355757-Air-Quality-Dashboard-Explorer" target="_blank" rel="noopener">Open on Dribbble ↗</a>
+  </div>
+</article>
+<article class="card" data-g="area" data-n="15">
+  <button class="shot" type="button" data-full="https://cdn.dribbble.com/userupload/47286986/file/6d67c6cb7ccfc6b6310b87ba71077e51.png?resize=1600x1200&amp;vertical=center" aria-label="Enlarge Airy — Air Quality Historical Data Dashboard"><img loading="lazy" src="https://cdn.dribbble.com/userupload/47286986/file/6d67c6cb7ccfc6b6310b87ba71077e51.png?resize=800x600&amp;vertical=center" alt="Airy — Air Quality Historical Data Dashboard"><span class="num">15</span></button>
+  <div class="meta">
+    <label class="pick"><input type="checkbox" value="15"> <b>Airy — Air Quality Historical Data Dashboard</b></label>
+    <p>Airy historical air data: calm, light table of places and readings with a chart.</p>
+    <p class="take"><span>Take:</span> Light historical table</p>
+    <a href="https://dribbble.com/shots/27250002-Airy-Air-Quality-Historical-Data-Dashboard" target="_blank" rel="noopener">Open on Dribbble ↗</a>
+  </div>
+</article>
+<article class="card" data-g="staff" data-n="16">
+  <button class="shot" type="button" data-full="https://cdn.dribbble.com/userupload/48423536/file/24f392fc9968efe5126151941eedb586.png?resize=1600x1200&amp;vertical=center" aria-label="Enlarge ShiftPulse — Healthcare Workforce Analytics Dashboard"><img loading="lazy" src="https://cdn.dribbble.com/userupload/48423536/file/24f392fc9968efe5126151941eedb586.png?resize=800x600&amp;vertical=center" alt="ShiftPulse — Healthcare Workforce Analytics Dashboard"><span class="num">16</span></button>
+  <div class="meta">
+    <label class="pick"><input type="checkbox" value="16"> <b>ShiftPulse — Healthcare Workforce Analytics Dashboard</b></label>
+    <p>Workforce overview: formal KPI tiles with targets, coverage chart, composition donut.</p>
+    <p class="take"><span>Take:</span> KPI tiles with target lines</p>
+    <a href="https://dribbble.com/shots/27569549-ShiftPulse-Healthcare-Workforce-Analytics-Dashboard" target="_blank" rel="noopener">Open on Dribbble ↗</a>
+  </div>
+</article>
+<article class="card" data-g="staff" data-n="17">
+  <button class="shot" type="button" data-full="https://cdn.dribbble.com/userupload/48415435/file/220bce67477cb1fa40728774a27b8d89.png?resize=1600x1200&amp;vertical=center" aria-label="Enlarge Healthcare Workforce Analytics Dashboard — KPI Cards UI"><img loading="lazy" src="https://cdn.dribbble.com/userupload/48415435/file/220bce67477cb1fa40728774a27b8d89.png?resize=800x600&amp;vertical=center" alt="Healthcare Workforce Analytics Dashboard — KPI Cards UI"><span class="num">17</span></button>
+  <div class="meta">
+    <label class="pick"><input type="checkbox" value="17"> <b>Healthcare Workforce Analytics Dashboard — KPI Cards UI</b></label>
+    <p>KPI cards that show change and a target bar: compact, readable, no decoration.</p>
+    <p class="take"><span>Take:</span> KPI card with delta and target</p>
+    <a href="https://dribbble.com/shots/27567336-Healthcare-Workforce-Analytics-Dashboard-KPI-Cards-UI" target="_blank" rel="noopener">Open on Dribbble ↗</a>
+  </div>
+</article>
+<article class="card" data-g="staff" data-n="18">
+  <button class="shot" type="button" data-full="https://cdn.dribbble.com/userupload/50004703/file/9b8a4b2f7c28f4383d07383b8571f4bb.jpg?resize=1600x1200&amp;vertical=center" aria-label="Enlarge MediCore — Hospital Management | HR &amp; Duty Roster"><img loading="lazy" src="https://cdn.dribbble.com/userupload/50004703/file/9b8a4b2f7c28f4383d07383b8571f4bb.jpg?resize=800x600&amp;vertical=center" alt="MediCore — Hospital Management | HR &amp; Duty Roster"><span class="num">18</span></button>
+  <div class="meta">
+    <label class="pick"><input type="checkbox" value="18"> <b>MediCore — Hospital Management | HR &amp; Duty Roster</b></label>
+    <p>Duty roster grid with leave approvals on the side.</p>
+    <p class="take"><span>Take:</span> Roster grid for shift update</p>
+    <a href="https://dribbble.com/shots/27994322-MediCore-Hospital-Management-HR-Duty-Roster" target="_blank" rel="noopener">Open on Dribbble ↗</a>
+  </div>
+</article>
+<article class="card" data-g="trends" data-n="19">
+  <button class="shot" type="button" data-full="https://cdn.dribbble.com/userupload/49908561/file/42cca1001ce390fa340e4c4ef270b7eb.png?resize=1600x1200&amp;vertical=center" aria-label="Enlarge Healthcare Analytics Dashboard — Patient Trends &amp; Appointments"><img loading="lazy" src="https://cdn.dribbble.com/userupload/49908561/file/42cca1001ce390fa340e4c4ef270b7eb.png?resize=800x600&amp;vertical=center" alt="Healthcare Analytics Dashboard — Patient Trends &amp; Appointments"><span class="num">19</span></button>
+  <div class="meta">
+    <label class="pick"><input type="checkbox" value="19"> <b>Healthcare Analytics Dashboard — Patient Trends &amp; Appointments</b></label>
+    <p>Patient trends line plus a &quot;department load&quot; bar list, a light and formal layout.</p>
+    <p class="take"><span>Take:</span> Department load bars</p>
+    <a href="https://dribbble.com/shots/27968561-Healthcare-Analytics-Dashboard-Patient-Trends-Appointments" target="_blank" rel="noopener">Open on Dribbble ↗</a>
+  </div>
+</article>
+<article class="card" data-g="trends" data-n="20">
+  <button class="shot" type="button" data-full="https://cdn.dribbble.com/userupload/48405584/file/still-fd5e5a79a276796c8923e201434dd534.png?resize=1600x1200&amp;vertical=center" aria-label="Enlarge Corra - Public Services Assistant Dashboard &amp; App Management"><img loading="lazy" src="https://cdn.dribbble.com/userupload/48405584/file/still-fd5e5a79a276796c8923e201434dd534.png?resize=800x600&amp;vertical=center" alt="Corra - Public Services Assistant Dashboard &amp; App Management"><span class="num">20</span></button>
+  <div class="meta">
+    <label class="pick"><input type="checkbox" value="20"> <b>Corra - Public Services Assistant Dashboard &amp; App Management</b></label>
+    <p>Calendar heatmap of activity by day and hour. Good for Time Machine and history.</p>
+    <p class="take"><span>Take:</span> Day-by-hour heatmap</p>
+    <a href="https://dribbble.com/shots/27564579-Corra-Public-Services-Assistant-Dashboard-App-Management" target="_blank" rel="noopener">Open on Dribbble ↗</a>
+  </div>
+</article>
+<article class="card" data-g="trends" data-n="21">
+  <button class="shot" type="button" data-full="https://cdn.dribbble.com/userupload/48587572/file/f1cf55ccc3d9341de1b270390ba3663b.png?resize=1600x1200&amp;vertical=center" aria-label="Enlarge Geoaether - Weather Landing App"><img loading="lazy" src="https://cdn.dribbble.com/userupload/48587572/file/f1cf55ccc3d9341de1b270390ba3663b.png?resize=800x600&amp;vertical=center" alt="Geoaether - Weather Landing App"><span class="num">21</span></button>
+  <div class="meta">
+    <label class="pick"><input type="checkbox" value="21"> <b>Geoaether - Weather Landing App</b></label>
+    <p>Weather-risk product: &quot;See weather before it becomes risk&quot;. Reference for the landing page later.</p>
+    <p class="take"><span>Take:</span> Landing page tone (later)</p>
+    <a href="https://dribbble.com/shots/27614085-Geoaether-Weather-Landing-App" target="_blank" rel="noopener">Open on Dribbble ↗</a>
+  </div>
+</article>
+<article class="card" data-g="trends" data-n="22">
+  <button class="shot" type="button" data-full="https://cdn.dribbble.com/userupload/49862132/file/93836463b01be45f785b4e8b25982f53.png?resize=1600x1200&amp;vertical=center" aria-label="Enlarge Breathe - Smart Home Air Quality Dashboard"><img loading="lazy" src="https://cdn.dribbble.com/userupload/49862132/file/93836463b01be45f785b4e8b25982f53.png?resize=800x600&amp;vertical=center" alt="Breathe - Smart Home Air Quality Dashboard"><span class="num">22</span></button>
+  <div class="meta">
+    <label class="pick"><input type="checkbox" value="22"> <b>Breathe - Smart Home Air Quality Dashboard</b></label>
+    <p>Light air quality home dashboard with a big dial and hourly bars on a sky background.</p>
+    <p class="take"><span>Take:</span> Big reading plus hourly bars</p>
+    <a href="https://dribbble.com/shots/27955306-Breathe-Smart-Home-Air-Quality-Dashboard" target="_blank" rel="noopener">Open on Dribbble ↗</a>
+  </div>
+</article></section>
+<p class="note">Images load from Dribbble's CDN and belong to their designers. They are references for direction only: we rebuild in Aarohan's own components and never copy artwork.</p>
+</main>
+<div class="tray" hidden><span>Selected: <code id="sel"></code></span><button type="button" id="copy">Copy list</button></div>
+<dialog id="lb"><img alt=""><form method="dialog"><span id="cap"></span><button>Close</button></form></dialog>
+<script>
+const chips=[...document.querySelectorAll('.chip')],cards=[...document.querySelectorAll('.card')]
+chips.forEach(c=>c.addEventListener('click',()=>{chips.forEach(x=>x.setAttribute('aria-pressed',x===c));cards.forEach(k=>k.hidden=!(c.dataset.f==='all'||k.dataset.g===c.dataset.f))}))
+const tray=document.querySelector('.tray'),sel=document.getElementById('sel')
+const upd=()=>{const v=[...document.querySelectorAll('.pick input:checked')].map(i=>i.value);tray.hidden=!v.length;sel.textContent=v.join(', ')}
+document.addEventListener('change',e=>e.target.matches('.pick input')&&upd())
+document.getElementById('copy').addEventListener('click',async e=>{await navigator.clipboard.writeText('Use references: '+sel.textContent);e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy list',1200)})
+const lb=document.getElementById('lb')
+document.querySelectorAll('.shot').forEach(b=>b.addEventListener('click',()=>{lb.querySelector('img').src=b.dataset.full;lb.querySelector('img').alt=b.querySelector('img').alt;document.getElementById('cap').textContent=b.querySelector('.num').textContent+' · '+b.querySelector('img').alt;lb.showModal()}))
+lb.addEventListener('click',e=>{if(e.target===lb)lb.close()})
+</script></body></html>

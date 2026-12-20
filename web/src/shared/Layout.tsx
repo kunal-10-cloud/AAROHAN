@@ -1,87 +1,105 @@
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { Bell as BellIcon, Building2, Check, Clock, House, Languages, LogOut, MessageCircle, Moon, Sun, UserRound, Users } from 'lucide-react'
+import { useState } from 'react'
+import { DropdownMenu } from '@/components/arc/dropdown-menu/dropdown-menu'
+import { THEME_KEY } from '@/theme/kit'
 import { LANGS } from './i18n'
+import '../citizen/i18n' // tab labels live in the citizen namespace; load it on every page that shows the tabs
 import { AREA_OF, clearSession, getSession } from './auth'
-import { Bell } from './Notifications'
+import { useNoteCount } from './Notifications'
+import l from './Layout.module.css'
 
-const focus = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand'
-const navCls = ({ isActive }: { isActive: boolean }) =>
-  `inline-flex min-h-11 items-center rounded-lg px-3 font-medium hover:bg-brand-soft ${isActive ? 'bg-brand-soft text-brand-dark' : 'text-ink'} ${focus}`
+const navCls = ({ isActive }: { isActive: boolean }) => `${l.navLink} ${isActive ? l.active : ''}`
+const tabCls = ({ isActive }: { isActive: boolean }) => `${l.tab} ${isActive ? l.tabOn : ''}`
+const ic = { size: 20, strokeWidth: 1.75, 'aria-hidden': true } as const
 
 export default function Layout() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const session = getSession()
   const area = session ? AREA_OF[session.role] : null
+  const unread = useNoteCount(!!session)
+  const { pathname } = useLocation()
+  // Citizens get their own four sections; every other role keeps area + Time Machine.
+  const links: [string, string, typeof House, boolean?][] = area === 'citizen'
+    ? [['/citizen', t('nav.home', { ns: 'citizen' }), House, true], ['/citizen/help', t('nav.help', { ns: 'citizen' }), Building2],
+       ['/citizen/saathi', t('nav.saathi', { ns: 'citizen' }), MessageCircle], ['/citizen/household', t('nav.household', { ns: 'citizen' }), Users]]
+    : area ? [[`/${area}`, t(`areas.${area}`), House], ['/timemachine', t('timeMachine'), Clock]] : []
 
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark')
+  const toggleTheme = () => {
+    const next = dark ? 'light' : 'dark'
+    document.documentElement.dataset.theme = next
+    localStorage.setItem(THEME_KEY, next)
+    setDark(!dark)
+  }
+  const qc = useQueryClient()
   const signOut = () => {
     clearSession()
+    qc.clear()  // the next person on this device must not see the last one's family or account
     navigate('/', { replace: true })
   }
 
+  // The entry page brings its own top bar and footer.
+  if (pathname === '/' || pathname === '/about') return <Outlet />
+  // The hospital console brings its own shell (sidebar on desktop, tabs on phone).
+  if ((area === 'hospital' && (pathname.startsWith('/hospital') || pathname === '/approvals')) || (area === 'citizen' && pathname.startsWith('/citizen')) || (area === 'admin' && pathname.startsWith('/admin'))) return <Outlet />
+
   return (
-    <div className="flex min-h-dvh flex-col bg-canvas text-ink">
-      <header className="sticky top-0 z-10 border-b border-line bg-canvas/95 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-2 px-4 py-2">
-          <Link to="/" className={`mr-auto flex items-center gap-2 rounded-lg ${focus}`}>
-            <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-xl bg-brand text-lg font-extrabold text-white">आ</span>
-            <span>
-              <span className="block text-lg font-extrabold leading-none text-brand-dark">{t('appName')}</span>
-              <span className="hidden text-xs text-muted sm:block">{t('tagline')}</span>
-            </span>
+    <div className={l.shell}>
+      <header className={l.header}>
+        <div className={l.bar}>
+          <Link to="/" className={l.brand}>
+            <span aria-hidden="true" className={l.logo}>आ</span>
+            <span><span className={l.name}>{t('appName')}</span><span className={l.tag}>{t('tagline')}</span></span>
           </Link>
-          {area && (
-            <nav aria-label={t('mainNav')} className="hidden gap-1 md:flex">
-              <NavLink to={`/${area}`} className={navCls}>{t(`areas.${area}`)}</NavLink>
-              <NavLink to="/timemachine" className={navCls}>{t('timeMachine')}</NavLink>
-              {session?.role === 'hospital_admin' && <NavLink to="/approvals" className={navCls}>{t('approvals')}</NavLink>}
+          {links.length > 0 && (
+            <nav aria-label={t('mainNav')} className={l.nav}>
+              {links.map(([to, label, , end]) => <NavLink key={to} to={to} end={end} className={navCls}>{label}</NavLink>)}
             </nav>
           )}
-          <div role="group" aria-label={t('language')} className="flex rounded-lg border border-stone-300 bg-white p-0.5">
-            {LANGS.map((l) => (
-              <button key={l.code} type="button" lang={l.html} aria-pressed={i18n.language === l.code} onClick={() => i18n.changeLanguage(l.code)}
-                className={`min-h-10 rounded-md px-2 text-sm ${i18n.language === l.code ? 'bg-brand font-semibold text-white' : 'text-ink'} ${focus}`}>
-                {l.label}
-              </button>
-            ))}
+          <div className={l.actions}>
+            <DropdownMenu label={LANGS.find((x) => x.code === i18n.language)?.label ?? t('language')} icon={<Languages size={16} />}
+              items={LANGS.map((x) => ({ label: x.label, icon: i18n.language === x.code ? <Check size={16} /> : <span />, onSelect: () => i18n.changeLanguage(x.code) }))} />
+            {session && (
+              <Link to="/notifications" className={l.icon} aria-label={unread ? t('notificationsUnread', { count: unread }) : t('notifications')}>
+                <BellIcon {...ic} />
+                {unread > 0 && <span aria-hidden="true" className={l.count}>{unread}</span>}
+              </Link>
+            )}
+            {session ? (
+              <DropdownMenu label={t(`roles.${session.role}`)} icon={<UserRound size={16} />} items={[
+                { label: dark ? t('lightTheme', { defaultValue: 'Light theme' }) : t('darkTheme', { defaultValue: 'Dark theme' }), icon: dark ? <Sun size={16} /> : <Moon size={16} />, onSelect: toggleTheme },
+                ...(area === 'citizen' ? [{ label: t('timeMachine'), icon: <Clock size={16} />, onSelect: () => navigate('/timemachine') }] : []),
+                { label: t('signOut'), icon: <LogOut size={16} />, onSelect: signOut, destructive: true, separatorBefore: true },
+              ]} />
+            ) : (
+              <>
+                <DropdownMenu label={dark ? t('darkTheme', { defaultValue: 'Dark theme' }) : t('lightTheme', { defaultValue: 'Light theme' })} icon={dark ? <Moon size={16} /> : <Sun size={16} />}
+                  items={[{ label: dark ? t('lightTheme', { defaultValue: 'Light theme' }) : t('darkTheme', { defaultValue: 'Dark theme' }), onSelect: toggleTheme }]} />
+                <Link to="/login" className={`${l.navLink} ${l.active}`}>{t('signIn')}</Link>
+              </>
+            )}
           </div>
-          {session && <Bell />}
-          {session ? (
-            <details className="relative">
-              <summary aria-label={t('account')} className={`flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center rounded-full bg-stone-200 font-bold ${focus}`}>
-                {t(`roles.${session.role}`).slice(0, 1)}
-              </summary>
-              <div className="absolute right-0 mt-2 w-60 rounded-card border border-line bg-white p-3 shadow-card">
-                <p className="font-semibold">{t(`roles.${session.role}`)}</p>
-                <p className="truncate text-sm text-muted">{session.sub}{session.scopeId ? ` · ${session.scopeId}` : ''}</p>
-                <button type="button" onClick={signOut} className={`mt-3 min-h-11 w-full rounded-lg border border-stone-300 font-medium hover:bg-stone-100 ${focus}`}>{t('signOut')}</button>
-              </div>
-            </details>
-          ) : (
-            <Link to="/login" className={`inline-flex min-h-11 items-center rounded-lg bg-brand px-4 font-semibold text-white hover:bg-brand-dark ${focus}`}>{t('signIn')}</Link>
-          )}
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
+      <main className={l.main}>
         <Outlet />
       </main>
 
-      <footer className="border-t border-line bg-white pb-20 md:pb-0">
-        <div className="mx-auto max-w-5xl space-y-1 px-4 py-5 text-sm text-muted">
-          <p>{t('footer.sources')}</p>
-          <p><Link to="/about#privacy" className={`underline ${focus}`}>{t('footer.privacy')}</Link> · <Link to="/about#data" className={`underline ${focus}`}>{t('footer.data')}</Link></p>
+      <footer className={l.footer}>
+        <div className={l.footIn}>
+          <p style={{ margin: 0 }}>{t('footer.sources')}</p>
+          <p style={{ margin: 0 }}><Link to="/about#privacy">{t('footer.privacy')}</Link> · <Link to="/about#data">{t('footer.data')}</Link></p>
         </div>
       </footer>
 
-      {area && (
-        <nav aria-label={t('mainNav')} className="fixed inset-x-0 bottom-0 z-10 flex border-t border-line bg-white md:hidden">
-          {[[`/${area}`, t(`areas.${area}`)], ['/timemachine', t('timeMachine')]].map(([to, label]) => (
-            <NavLink key={to} to={to}
-              className={({ isActive }) => `flex min-h-14 flex-1 items-center justify-center font-medium ${isActive ? 'text-brand-dark' : 'text-muted'} ${focus}`}>
-              {label}
-            </NavLink>
-          ))}
+      {links.length > 0 && (
+        <nav aria-label={t('mainNav')} className={l.tabbar}>
+          {links.map(([to, label, I, end]) => <NavLink key={to} to={to} end={end} className={tabCls}><I {...ic} />{label}</NavLink>)}
         </nav>
       )}
     </div>

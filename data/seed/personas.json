@@ -1,11 +1,12 @@
 {
  "note": "The 4 demo households from the Phase 2 and Phase 3 PRDs. Nicknames only (privacy rule). isSynthetic.",
  "households": [
-  {"householdId": "HH-SUNITA", "name": "Sunita's family", "districtId": "UP-KNP", "heating": "none",
+  {"householdId": "HH-SUNITA", "name": "Sunita's family", "districtId": "UP-KNP", "heating": "none", "lat": 26.48, "lon": 80.31,
    "owner": {"userId": "demo-sunita", "name": "Sunita", "lang": "hi"},
    "members": [
     {"memberId": "M1", "nickname": "Sunita", "relation": "self", "ageBand": "18-59", "conditions": [], "linkedUserId": "demo-sunita", "lang": "hi"},
-    {"memberId": "M2", "nickname": "Ramesh", "relation": "father", "ageBand": "60-74", "conditions": ["cardiac", "hypertension"], "linkedUserId": "demo-ramesh", "lang": "hi"}],
+    {"memberId": "M2", "nickname": "Ramesh", "relation": "father", "ageBand": "60-74", "conditions": ["cardiac", "hypertension"], "linkedUserId": "demo-ramesh", "lang": "hi",
+     "history": {"answered": true, "sources": ["questions"], "smokerAtHome": false, "outdoorWork": false, "recentHospitalStay": false}}],
    "linkedUsers": [{"userId": "demo-ramesh", "name": "Ramesh", "lang": "hi"}]},
   {"householdId": "HH-ARJUN", "name": "Arjun's family", "districtId": "DL-NDL", "heating": "electric",
    "owner": {"userId": "demo-arjun", "name": "Arjun", "lang": "en"},

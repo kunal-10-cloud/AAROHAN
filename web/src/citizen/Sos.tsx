@@ -2,10 +2,20 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import {
+  ArrowRight, Baby, Building2, CircleCheck, ClipboardPlus, Clock, Ellipsis, HeartPulse, Info, MapPin, Navigation, Pencil, Phone,
+  PersonStanding, Send, Siren, Snowflake, Wind, type LucideIcon,
+} from 'lucide-react'
 import { api } from '../shared/api'
-import { DISTRICTS, SOS_TYPES, btn, btnGhost, btnPrimary, getPosition, hhmm, input, type Household, type Sos } from './data'
+import { SOS_TYPES, districtOf, hhmm, homePoint, kmBetween, postSos, type Household, type Sos } from './data'
 import { Status } from './forms'
-import type { CareAccess } from './CareAccess'
+import { useCareAccess, type CareAccess } from './CareAccess'
+import PageAbout from '../shared/PageAbout'
+import './sos.css'
+
+const TYPE_ICON: Record<string, LucideIcon> = {
+  chestPain: HeartPulse, unconscious: PersonStanding, childUnwell: Baby, cold: Snowflake, co: Wind, other: Ellipsis,
+}
 
 export function SosConfirm({ household }: { household: Household }) {
   const { t } = useTranslation('citizen')
@@ -18,61 +28,125 @@ export function SosConfirm({ household }: { household: Household }) {
   const from = qc.getQueriesData<CareAccess>({ queryKey: ['careAccess'] }).flatMap(([, d]) => d?.hospitals ?? [])
     .find((x) => x.hospitalId === q.get('hospital'))
   const send = useMutation({
-    mutationFn: async () => {
-      const d = DISTRICTS.find((x) => x.districtId === household.districtId)
-      const p = (await getPosition()) ?? { lat: d?.lat ?? 0, lon: d?.lon ?? 0 }
-      return api<Sos>('/sos', { method: 'POST', body: JSON.stringify({ memberId, type, ...p, preciseLocation: false }) })
-    },
+    mutationFn: () => postSos(household, memberId, type, from?.hospitalId),
     onSuccess: (s) => nav(`/citizen/sos/${s.sosId}`),
   })
   const name = household.members.find((m) => m.memberId === memberId)?.nickname ?? ''
-  const big = `${btn} min-h-16 w-full text-xl`
+  const home = homePoint(household)
+  const care = useCareAccess(household.householdId)
+  const nearest = (care.data?.hospitals ?? []).map((h) => ({ h, km: kmBetween(home, h) })).sort((a, b) => a.km - b.km).slice(0, 3)
+  const placeName = household.placeName ?? districtOf(household.districtId)?.name ?? household.districtId
+
   return (
-    <section className="space-y-4">
-      <h1 className="text-2xl font-bold text-red-800">{t('sos.title')}</h1>
+    <div className="hx-page uc-sos">
+      <header className="hx-head">
+        <div>
+          <h1 className="uc-title"><Siren size={30} aria-hidden className="uc-crit" />{t('uc.sos.title')}<PageAbout /></h1>
+          <p>{t('uc.sos.sub')}</p>
+        </div>
+      </header>
+
+      <div className="uc-calls">
+        <a href="tel:112" className="uc-call">
+          <span className="uc-call-ic"><Phone size={26} aria-hidden /></span>
+          <span><b>{t('uc.sos.call112')}</b><small>{t('uc.sos.call112Sub')}</small></span>
+          <ArrowRight size={22} aria-hidden />
+        </a>
+        <a href="tel:108" className="uc-call">
+          <span className="uc-call-ic"><HeartPulse size={26} aria-hidden /></span>
+          <span><b>{t('uc.sos.call108')}</b><small>{t('uc.sos.call108Sub')}</small></span>
+          <ArrowRight size={22} aria-hidden />
+        </a>
+      </div>
+
       {from && (
-        <p className="rounded-xl border border-stone-300 bg-white p-3 text-sm">
+        <p className="hx-panel hx-pad hx-small">
           {t('sos.fromHospital', { name: from.name })}{' '}
-          <a href={`tel:${from.phone ?? from.emergencyPhone}`} className="font-semibold text-amber-900 underline">{t('sos.callHospital', { name: from.name })}</a>
+          <a className="hx-link" href={`tel:${from.phone ?? from.emergencyPhone}`}>{t('sos.callHospital', { name: from.name })}</a>
         </p>
       )}
-      <a href="tel:112" className={`${big} bg-red-700 text-white hover:bg-red-800`}>📞 {t('sos.call112')}</a>
-      <a href="tel:108" className={`${big} bg-red-700 text-white hover:bg-red-800`}>🚑 {t('sos.call108')}</a>
-      <div className="space-y-4 rounded-2xl border border-amber-200 bg-white p-4">
-        <h2 className="text-lg font-bold">{t('sos.alertTitle')}</h2>
-        <label className="block font-medium">{t('sos.who')}
-          <select className={input} value={memberId} onChange={(e) => setMemberId(e.target.value)}>
-            {household.members.map((m) => <option key={m.memberId} value={m.memberId}>{m.nickname}</option>)}
-          </select>
-        </label>
-        <fieldset>
-          <legend className="font-medium">{t('sos.type')}</legend>
-          <div className="mt-1 grid grid-cols-2 gap-2">
-            {SOS_TYPES.map((s) => (
-              <label key={s} className="flex min-h-11 items-center gap-2 rounded-lg border border-stone-300 px-3 has-[:checked]:border-red-700 has-[:checked]:bg-red-50 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-amber-600">
-                <input type="radio" name="sostype" value={s} checked={type === s} onChange={() => setType(s)} className="size-5 accent-red-700" />
-                {t(`sos.types.${s}`)}
-              </label>
-            ))}
+
+      <div className="hx-grid hx-grid--main">
+        <section className="hx-panel uc-report" aria-labelledby="uc-report-t">
+          <div className="uc-report-head">
+            <ClipboardPlus size={28} aria-hidden className="uc-acc" />
+            <div><h2 id="uc-report-t">{t('uc.sos.reportTitle')}</h2><p className="hx-muted hx-small">{t('uc.sos.reportSub')}</p></div>
           </div>
-        </fieldset>
-        <p className="text-sm text-stone-600">{t('sos.locationNote')}</p>
-        {!confirming ? (
-          <button className={`${btnPrimary} w-full`} disabled={!memberId || !type} onClick={() => setConfirming(true)}>{t('sos.send')}</button>
-        ) : (
-          <div role="alertdialog" aria-labelledby="sos-confirm" className="space-y-2 rounded-xl bg-red-50 p-3">
-            <p id="sos-confirm" className="font-semibold">{t('sos.confirm', { name })}</p>
-            <div className="flex gap-2">
-              <button autoFocus className={`${btn} flex-1 bg-red-700 text-white`} disabled={send.isPending} onClick={() => send.mutate()}>
-                {send.isPending ? t('sos.sending') : t('sos.confirmYes')}
-              </button>
-              <button className={btnGhost} onClick={() => setConfirming(false)}>{t('cancel')}</button>
+          <div className="hx-field">
+            <label htmlFor="uc-who">{t('sos.who')}</label>
+            <select id="uc-who" className="hx-select" value={memberId} onChange={(e) => setMemberId(e.target.value)}>
+              {household.members.map((m) => <option key={m.memberId} value={m.memberId}>{m.nickname}</option>)}
+            </select>
+          </div>
+          <fieldset className="hx-field uc-types">
+            <legend>{t('sos.type')}</legend>
+            <div className="uc-typegrid">
+              {SOS_TYPES.map((s) => {
+                const I = TYPE_ICON[s]
+                return (
+                  <label key={s} className="uc-type">
+                    <input type="radio" name="sostype" value={s} checked={type === s} onChange={() => setType(s)} />
+                    <I size={22} aria-hidden className="uc-type-ic" />
+                    <span>{t(`sos.types.${s}`)}</span>
+                    {type === s && <CircleCheck size={20} aria-hidden className="uc-crit" />}
+                  </label>
+                )
+              })}
             </div>
-          </div>
-        )}
-        {send.isError && <p role="alert" className="text-red-800">{t('error')}</p>}
+          </fieldset>
+          <p className="hx-small hx-muted uc-note"><MapPin size={16} aria-hidden />{t('uc.sos.locationNote')}</p>
+          {!confirming ? (
+            <button type="button" className="hx-btn hx-btn--crit hx-btn--lg hx-btn--block" disabled={!memberId || !type} onClick={() => setConfirming(true)}>
+              <Send size={18} aria-hidden />{t('sos.send')}
+            </button>
+          ) : (
+            <div role="alertdialog" aria-labelledby="sos-confirm" className="uc-confirm">
+              <p id="sos-confirm"><b>{t('sos.confirm', { name })}</b></p>
+              <div className="hx-actions">
+                <button autoFocus type="button" className="hx-btn hx-btn--crit hx-btn--lg" disabled={send.isPending} onClick={() => send.mutate()}>
+                  {send.isPending ? t('sos.sending') : t('sos.confirmYes')}
+                </button>
+                <button type="button" className="hx-btn hx-btn--lg" onClick={() => setConfirming(false)}>{t('cancel')}</button>
+              </div>
+            </div>
+          )}
+          {send.isError && <p role="alert" className="uc-crit">{t('error')}</p>}
+        </section>
+
+        <div className="hx-grid">
+          <section className="hx-panel hx-pad uc-loc" aria-labelledby="uc-loc-t">
+            <MapPin size={26} aria-hidden className="uc-acc" />
+            <div><h2 id="uc-loc-t" className="hx-small">{t('uc.sos.yourLocation')}</h2><p className="uc-place">{placeName}</p></div>
+            <Link to="/citizen/household" className="hx-btn"><Pencil size={16} aria-hidden />{t('uc.sos.change')}</Link>
+          </section>
+          <section className="hx-panel" aria-labelledby="uc-near-t">
+            <header><h2 id="uc-near-t"><Building2 size={18} aria-hidden className="uc-acc" />{t('uc.sos.nearest')}</h2></header>
+            {care.isError ? <p className="hx-pad hx-small" role="alert">{t('find.error')}</p>
+              : !care.data ? <p className="hx-pad hx-small hx-muted">{t('loading')}</p>
+              : nearest.length === 0 ? <p className="hx-pad hx-small hx-muted">{t('uc.sos.noHospitals')}</p> : (
+                <ul className="uc-near">
+                  {nearest.map(({ h, km }) => (
+                    <li key={h.hospitalId}>
+                      <Link to={`/citizen/hospitals/${h.hospitalId}`}>{h.name}</Link>
+                      <span className="hx-chip num"><Navigation size={14} aria-hidden />{t('uc.sos.km', { km: km.toFixed(1) })}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            <p className="hx-pad"><Link to="/citizen/help" className="hx-link uc-viewall">{t('uc.sos.viewAll')}<ArrowRight size={16} aria-hidden /></Link></p>
+          </section>
+        </div>
       </div>
-    </section>
+
+      <section className="hx-panel hx-pad uc-next" aria-labelledby="uc-next-t">
+        <h2 id="uc-next-t"><Info size={22} aria-hidden className="uc-acc" />{t('uc.sos.next')}</h2>
+        <ol>
+          {(['step1', 'step2', 'step3'] as const).map((k, i) => (
+            <li key={k}><span className="uc-num" aria-hidden>{i + 1}</span><span>{t(`uc.sos.${k}`)}</span></li>
+          ))}
+        </ol>
+      </section>
+    </div>
   )
 }
 
@@ -87,26 +161,32 @@ export function SosStatus({ household }: { household: Household }) {
   const s = q.data
   const hospital = s?.routedHospitalName ?? '—'
   const member = household.members.find((m) => m.memberId === s?.memberId)?.nickname
+  const ok = s?.status === 'acknowledged'
   return (
-    <section className="space-y-4">
-      <h1 className="text-2xl font-bold">{t('sos.statusTitle')}</h1>
-      <a href="tel:108" className={`${btn} w-full bg-red-700 text-white`}>🚑 {t('sos.call108')}</a>
+    <div className="hx-page uc-sos">
+      <header className="hx-head">
+        <div><h1 className="uc-title"><Siren size={28} aria-hidden className="uc-crit" />{t('sos.statusTitle')}<PageAbout page="sosStatus" /></h1></div>
+      </header>
+      <a href="tel:108" className="uc-call">
+        <span className="uc-call-ic"><Phone size={24} aria-hidden /></span>
+        <span><b>{t('uc.sos.call108')}</b><small>{t('uc.sos.call108Sub')}</small></span>
+        <ArrowRight size={22} aria-hidden />
+      </a>
       {!s ? <Status q={q} /> : (
-        <div className="space-y-3 rounded-2xl border border-amber-200 bg-white p-4">
-          <p className="text-sm text-stone-600">{member} · {t(`sos.types.${s.type}`, { defaultValue: s.type })} · {hhmm(s.createdAt)}</p>
-          <p aria-live="assertive" role="status"
-            className={`rounded-xl p-3 text-lg font-bold ${s.status === 'acknowledged' ? 'bg-green-100 text-green-900' : 'bg-amber-100 text-amber-900'}`}>
-            <span aria-hidden="true">{s.status === 'acknowledged' ? '✓ ' : '… '}</span>{t(`sos.status.${s.status}`, { hospital })}
+        <section className="hx-panel hx-pad uc-status">
+          <p className="hx-small hx-muted">{member} · {t(`sos.types.${s.type}`, { defaultValue: s.type })} · {hhmm(s.createdAt)}</p>
+          <p aria-live="assertive" role="status" className="uc-state" data-ok={ok || undefined}>
+            {ok ? <CircleCheck size={22} aria-hidden /> : <Clock size={22} aria-hidden />}{t(`sos.status.${s.status}`, { hospital })}
           </p>
-          {s.note && <div><h2 className="font-semibold">{t('sos.note')}</h2><p>{s.note}</p></div>}
-          <h2 className="font-semibold">{t('sos.history')}</h2>
-          <ol className="space-y-1 text-sm">
-            {s.history.map((e) => <li key={e.status + e.ts}>{hhmm(e.ts)} · {t(`sos.status.${e.status}`, { hospital })}</li>)}
+          {s.note && <div><h2 className="hx-label">{t('sos.note')}</h2><p>{s.note}</p></div>}
+          <h2 className="hx-label">{t('sos.history')}</h2>
+          <ol className="hx-timeline">
+            {s.history.map((e) => <li key={e.status + e.ts}><span>{t(`sos.status.${e.status}`, { hospital })}</span><span className="num hx-muted">{hhmm(e.ts)}</span></li>)}
           </ol>
-          {s.status !== 'closed' && <p className="text-xs text-stone-500">{t('sos.checking')}</p>}
-        </div>
+          {s.status !== 'closed' && <p className="hx-small hx-muted">{t('sos.checking')}</p>}
+        </section>
       )}
-      <Link to="/citizen/help" className={`${btnGhost} w-full`}>{t('nav.help')}</Link>
-    </section>
+      <Link to="/citizen/help" className="hx-btn hx-btn--block">{t('nav.hospitals')}</Link>
+    </div>
   )
 }

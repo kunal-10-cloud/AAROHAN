@@ -1,0 +1,39 @@
+/* Find a hospital (citizen/Help.tsx). */
+.hx .uc-acc { color: var(--hx-accent); flex: none; }
+.hx .uc-findhead { display: flex; align-items: center; gap: 16px; }
+.hx .uc-findhead h1 { display: flex; align-items: center; gap: 8px; font-size: clamp(1.375rem, 2.4vw, 1.875rem); font-weight: 650; letter-spacing: -.02em; }
+.hx .uc-findicon { display: grid; place-items: center; flex: none; inline-size: 64px; block-size: 64px; border-radius: 14px;
+  background: var(--hx-accent-soft); color: var(--hx-accent-strong); }
+.hx .uc-search { display: grid; gap: 14px; padding: 16px; }
+.hx .uc-searchrow { display: grid; gap: 12px; align-items: end; }
+@media (min-width: 860px) { .hx .uc-searchrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; } }
+.hx .uc-searchrow label { display: inline-flex; align-items: center; gap: 6px; }
+.hx .uc-searchrow .hx-btn { min-block-size: 48px; }
+.hx .uc-chiprow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.hx .uc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.hx .uc-fchip { display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; padding: 0 16px; border: 1px solid var(--hx-rule-strong); border-radius: 999px;
+  background: var(--hx-surface); color: var(--hx-text); font: inherit; font-weight: 550; cursor: pointer; }
+.hx .uc-fchip svg { color: var(--hx-accent); }
+.hx .uc-fchip:hover { background: var(--hx-sunk); }
+.hx .uc-fchip[aria-pressed="true"] { border-color: var(--hx-accent); background: var(--hx-accent-soft); color: var(--hx-accent-strong); box-shadow: inset 0 0 0 1px var(--hx-accent); }
+.hx .uc-sort { display: inline-flex; align-items: center; gap: 10px; font-weight: 550; }
+.hx .uc-sort .hx-select { inline-size: auto; min-inline-size: 180px; }
+.hx .uc-findgrid { display: grid; gap: 14px; align-items: start; }
+@media (min-width: 1100px) { .hx .uc-findgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .hx .uc-mapwrap { position: sticky; top: 24px; } }
+.hx .uc-findgrid .hx-panel > header h2 { font-size: 1.0625rem; }
+.hx .uc-upd { min-block-size: 32px; padding: 0 8px; font-size: .875rem; font-weight: 500; color: var(--hx-text-2); }
+.hx .uc-hlist { display: grid; gap: 8px; padding: 12px; }
+.hx .uc-hrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 10px 12px;
+  border: 1px solid var(--hx-rule-2); border-radius: var(--hx-r-sm); text-decoration: none; transition: background-color var(--hx-dur) var(--hx-ease); }
+.hx .uc-hrow:hover { background: var(--hx-sunk); }
+.hx .uc-hrow[aria-current="true"] { background: var(--hx-accent-soft); border-color: color-mix(in oklab, var(--hx-accent) 40%, transparent); }
+.hx .uc-hicon { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 10px; background: var(--hx-sunk); color: var(--hx-accent-strong); }
+.hx .uc-hmain { display: grid; gap: 2px; min-inline-size: 0; }
+.hx .uc-hmain b { font-weight: 600; overflow-wrap: anywhere; }
+.hx .uc-hmain > span { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+@media (max-width: 480px) { .hx .uc-hrow { grid-template-columns: auto minmax(0, 1fr) auto; } .hx .uc-hrow > .hx-chip { grid-column: 2; justify-self: start; } }
+.hx .uc-more { text-align: center; }
+.hx .uc-viewall { color: var(--hx-accent-strong); text-decoration: underline; text-underline-offset: 3px; }
+.hx .uc-mapwrap { padding: 8px; }
+.hx .uc-map { block-size: clamp(320px, 60vh, 620px); border: 0 !important; border-radius: 10px !important; }
+.hx .uc-find .maplibregl-popup-content { border-radius: 10px; padding: 10px 12px; font: .875rem/1.4 var(--hx-font); color: var(--hx-text); }

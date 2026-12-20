@@ -6,6 +6,7 @@ from test_handlers_contract import check, load
 from test_surge import FakeDb, ev, snap, wire
 
 from aarohan_core.adapters.events import LocalEvents
+from aarohan_core.auth import issue_dev_token
 from aarohan_core.authz import is_allowed
 from aarohan_core.catchment import counts, households, members_near, public_counts, weights
 from aarohan_core.households import check_household
@@ -60,7 +61,8 @@ def test_weights_bounded_and_neutral_without_users():
 
 def test_household_location_validated_and_rounded():
     assert check_household({"districtId": "UP-KNP", "heating": "none", "lat": 26.48456, "lon": 80.30871})["lat"] == 26.48
-    for bad in ({"lat": 26.4}, {"lat": 51.5, "lon": 0.1}, {"lat": "26", "lon": 80}):
+    assert check_household({"districtId": "UP-KNP", "heating": "none", "placeName": "Govind Nagar, Kanpur"})["placeName"]
+    for bad in ({"lat": 26.4}, {"lat": 51.5, "lon": 0.1}, {"lat": "26", "lon": 80}, {"placeName": "x" * 81}):
         try:
             check_household({"districtId": "UP-KNP", "heating": "none"} | bad)
             raise AssertionError(bad)
@@ -105,3 +107,31 @@ def test_handler_matches_contract_and_surge_uses_weights(monkeypatch):
     sk = f"date#{now.date().isoformat()}#resp"
     near, far = db.items[("hospital#UP-KNP-H01", sk)], db.items[("hospital#UP-KNP-H02", sk)]
     assert near["expected"] > far["expected"]  # same beds; more vulnerable users nearby -> larger share
+
+
+def test_nearby_counts_within_5km_suppresses_small_and_is_owner_only(monkeypatch):
+    from aarohan_core.sos import geohash
+    app = load("surge")
+    now = datetime.now(IST).replace(minute=0, second=0, microsecond=0)
+    readings = [{"districtId": "UP-KNP", "ts": (now + timedelta(hours=h)).isoformat(), "aqiIn": 450, "windChillC": 2}
+                for h in range(12)]
+    home = items("mine", 26.48, 80.31, ("18-59", []))
+    crowd = [i for n in range(6) for i in items(f"n{n}", 26.49, 80.32, ("75+", ["asthma"]))]
+    far = items("far", 26.80, 80.31, ("75+", []))  # ~35 km
+    sos = [{"geohash6": geohash(26.49, 80.32), "createdAt": now.isoformat()}]
+    monkeypatch.setattr(app, "cell_readings", lambda *a: (readings, now.isoformat()))
+    monkeypatch.setattr(app, "query", lambda name, *a, **k: home if name == "Households" else readings)
+    tables = {"Households": home + crowd + far, "Sos": sos, "Hospitals": [H1, H2]}
+    monkeypatch.setattr(app, "scan", lambda name: tables[name])
+    monkeypatch.setattr(app, "DISTRICTS", [{"districtId": "UP-KNP", "terrain": "plains", "lat": 26.45, "lon": 80.33}])
+
+    r = app.handler(ev("GET /households/{householdId}/nearby", "citizen", "", {"householdId": "mine"}), None)
+    assert r["statusCode"] == 200
+    check("getNearby", r)
+    b = json.loads(r["body"])
+    assert b["registered"] == 7 and b["atRiskNow"] >= 6  # far household left out; elderly asthmatics in severe air
+    assert b["sos24h"] == "<5" and b["hospitals"] == 1 and "mine" not in r["body"]
+
+    other = ev("GET /households/{householdId}/nearby", "citizen", "", {"householdId": "mine"})
+    other["headers"]["authorization"] = "Bearer " + issue_dev_token("someone", "citizen", "")
+    assert app.handler(other, None)["statusCode"] == 403

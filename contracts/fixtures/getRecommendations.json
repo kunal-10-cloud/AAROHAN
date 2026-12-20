@@ -1,0 +1,53 @@
+{
+ "generatedAt": "2026-12-20T09:00:00+05:30",
+ "place": {
+  "source": "home",
+  "lat": 26.47,
+  "lon": 80.32,
+  "aqiNow": 140
+ },
+ "general": [
+  "Air will turn very poor by Tuesday (AQI 290). Keep windows shut in the morning and evening.",
+  "Nights drop to 9 °C: keep elderly family members and small children warm indoors."
+ ],
+ "members": [
+  {
+   "memberId": "M1",
+   "nickname": "Dadi",
+   "personalised": true,
+   "items": [
+    {
+     "text": "Keep the tiotropium inhaler within reach and take it as prescribed; air worsens through Tuesday.",
+     "basis": [
+      "COPD",
+      "AQI 290 on Tue"
+     ],
+     "priority": 1
+    },
+    {
+     "text": "Avoid the 6–9 am walk this week; cold and smog peak then.",
+     "basis": [
+      "age 75+",
+      "cold 9 °C at 6 am"
+     ],
+     "priority": 2
+    }
+   ]
+  },
+  {
+   "memberId": "M2",
+   "nickname": "Chintu",
+   "personalised": false,
+   "items": [
+    {
+     "text": "Keep small children indoors when AQI is above 200 and dress them in layers at night.",
+     "basis": [
+      "age 0-4",
+      "AQI 290 on Tue"
+     ],
+     "priority": 1
+    }
+   ]
+  }
+ ]
+}

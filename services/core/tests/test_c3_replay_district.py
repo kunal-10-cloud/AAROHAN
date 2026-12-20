@@ -1,4 +1,5 @@
 """C3: Time Machine replay engine + endpoints, and the district overview endpoint."""
+import json
 from pathlib import Path
 
 from test_handlers_contract import HOSPITAL, SNAP, check, event, load
@@ -56,10 +57,15 @@ def test_district_overview_matches_contract_and_is_scoped(monkeypatch):
     app = load("district")
     low = SNAP | {"oxygen": SNAP["oxygen"] | {"status": "low"}, "icu": {"free": 0, "ventilatorsFree": 0},
                   "lastShiftUpdate": app.datetime.now(app.IST).isoformat()}
-    sos = [{"routedHospitalId": "UP-KNP-H01", "status": "escalated"}, {"routedHospitalId": "UP-KNP-H01", "status": "closed"},
-           {"routedHospitalId": "DL-NDL-H01", "status": "sent"}]
-    monkeypatch.setattr(app, "query", lambda name, k, v: [HOSPITAL])
-    monkeypatch.setattr(app, "scan", lambda name: {"HospitalSnapshot": [low], "Sos": sos}[name])
+    now = app.datetime.now(app.IST)
+    def s(sid, at, hid, status):
+        return {"sosId": sid, "type": "cold", "createdAt": at, "routedHospitalId": hid, "status": status}
+    sos = [s("s1", now.isoformat(), "UP-KNP-H01", "escalated"), s("s2", "2026-01-01T00:00:00+05:30", "UP-KNP-H01", "closed"),
+           s("s3", now.isoformat(), "DL-NDL-H01", "sent")]
+    tr = [{"transferId": "t1", "status": "accepted", "requestedAt": now.isoformat(), "need": "icu",
+           "fromName": "A", "toName": "B", "districtFrom": "UP-KNP", "districtTo": "UP-LKO"}]
+    monkeypatch.setattr(app, "query", lambda name, k, v: [HOSPITAL] if name == "Hospitals" else [])
+    monkeypatch.setattr(app, "scan", lambda name: {"HospitalSnapshot": [low], "Sos": sos, "Transfers": tr}[name])
 
     def ev(role, scope, did="UP-KNP"):
         e = event("GET /district/{districtId}/overview", role, "o1") | {"pathParameters": {"districtId": did}}
@@ -71,6 +77,57 @@ def test_district_overview_matches_contract_and_is_scoped(monkeypatch):
     assert r["statusCode"] == 200
     check("getDistrictOverview", r)
     assert '"openSos": 1' in r["body"] and "oxygenLow" in r["body"] and "icuFull" in r["body"]
+    assert [x["id"] for x in json.loads(r["body"])["recent"]] in (["s1", "t1"], ["t1", "s1"])  # 24 h only, own district
     assert app.handler(ev("health_authority", "UP"), None)["statusCode"] == 200
     assert app.handler(ev("district_officer", "DL-NDL"), None)["statusCode"] == 403
     assert app.handler(ev("citizen", ""), None)["statusCode"] == 403
+
+
+def test_district_overview_includes_surge_alerts(monkeypatch):
+    """A hospital whose latest forecast is at/over 85% is an alert on the district view; an older alert row whose day was
+    since forecast lower is not (alert rows are only ever added)."""
+    app = load("district")
+    now = app.datetime.now(app.IST)
+    ok = SNAP | {"lastShiftUpdate": now.isoformat()}
+    today = now.date().isoformat()
+
+    def row(r, d=today, cat="resp"):
+        return {"hospitalId": "UP-KNP-H01", "districtId": "UP-KNP", "date": d, "category": cat, "capacityRatio": r,
+                "drivers": [], "createdAt": now.isoformat()}
+
+    stale_alert = {"alert#UP-KNP-H01": [row(0.97)]}
+    latest = [row(0.86), row(0.91, cat="cardio"), row(0.95, "2020-01-01"), row(None, cat="x")]  # past day, no data
+    rows = stale_alert | {"hospital#UP-KNP-H01": latest}
+    monkeypatch.setattr(app, "query", lambda name, k, v: [HOSPITAL] if name == "Hospitals" else rows.get(v, []))
+    monkeypatch.setattr(app, "scan", lambda name: {"HospitalSnapshot": [ok], "Sos": [], "Transfers": []}[name])
+    from aarohan_core.auth import issue_dev_token
+    e = event("GET /district/{districtId}/overview", "district_officer", "o1") | {"pathParameters": {"districtId": "UP-KNP"}}
+    e["headers"]["authorization"] = "Bearer " + issue_dev_token("o1", "district_officer", scope_id="UP-KNP")
+    r = app.handler(e, None)
+    check("getDistrictOverview", r)
+    surge = [x for x in json.loads(r["body"])["alerts"] if x["kind"] == "surgeForecast"]
+    assert len(surge) == 1 and surge[0]["capacityRatio"] == 0.91 and surge[0]["hospitalId"] == "UP-KNP-H01"
+
+    rows = stale_alert | {"hospital#UP-KNP-H01": [row(0.70)]}  # the day was re-forecast lower: no alert
+    assert not [x for x in json.loads(app.handler(e, None)["body"])["alerts"] if x["kind"] == "surgeForecast"]
+
+
+def test_documented_onset_warned():
+    # Clean air, danger from hour 30; the source dates the event 12 Nov at 02:00.
+    aqi = [80] * 30 + [380] * 40
+    r = district_replay("DL-NDL", _rows(aqi), ("2024-11-11", "2024-11-12"), onset="2024-11-12T02:00:00+05:30")
+    assert r["peakAt"] == "2024-11-12T02:00:00+05:30" and r["status"] == "warned"
+    assert r["warnedAt"] == "2024-11-11T06:00:00+05:30" and r["leadHours"] == 20 and r["dangerHours"] == 20
+
+
+def test_documented_day_without_hour_uses_first_danger_hour_that_day():
+    # Date-only source (00:00): clean until 12 Nov 09:00, then danger; earlier spikes on 11 Nov 20:00-22:00.
+    aqi = [80] * 44 + [380] * 3 + [80] * 10 + [380] * 10
+    r = district_replay("DL-NDL", _rows(aqi), ("2024-11-11", "2024-11-12"), onset="2024-11-12T00:00:00+05:30")
+    assert r["peakAt"] == "2024-11-12T09:00:00+05:30"
+    assert r["warnedAt"] == "2024-11-11T20:00:00+05:30" and r["leadHours"] == 13 and r["dangerHours"] == 3
+
+
+def test_documented_onset_missed():
+    r = district_replay("DL-NDL", _rows([80] * 60), ("2024-11-11", "2024-11-12"), onset="2024-11-11T12:00:00+05:30")
+    assert r["status"] == "missed" and r["warnedAt"] is None and r["leadHours"] is None

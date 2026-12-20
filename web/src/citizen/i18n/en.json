@@ -3,7 +3,18 @@
     "home": "Home",
     "help": "Find help",
     "household": "Family",
-    "saathi": "Saathi"
+    "saathi": "Saathi",
+    "forecast": "Forecast",
+    "hospitals": "Nearby hospitals",
+    "emergency": "Emergency help",
+    "family": "Family",
+    "profile": "Profile",
+    "prefs": "Preferences",
+    "more": "More",
+    "grpOverview": "Overview",
+    "grpHealth": "Health & safety",
+    "grpAccount": "Account",
+    "portal": "Citizen health portal"
   },
   "loading": "Loading…",
   "error": "Something went wrong. Please try again.",
@@ -49,10 +60,10 @@
     "nicknameHint": "Like \"Papa\" or \"Riya\" (1–30 characters)",
     "relation": "Relation",
     "ageBand": "Age",
-    "conditions": "Health conditions",
+    "conditions": "Health history",
     "none": "None",
     "ageHelp": "Small children and people over 60 feel cold and smoke sooner, so their warnings come earlier.",
-    "conditionsHelp": "Optional. Asthma, heart or other long-term illness raises risk. Tick any that apply; you can change this later."
+    "conditionsHelp": "Does this person have any of these? Tick all that apply, or leave all unticked if none. Saathi uses this for advice; you can change it any time."
   },
   "relation": {
     "self": "Self",
@@ -108,10 +119,14 @@
     "refresh": "Refresh",
     "score": "Score {{score}}/100",
     "top": "Main worry: {{hazard}}",
+    "peakAhead": "Coming up: {{level}} on {{when}} ({{hazard}})",
     "actions": "What to do",
     "why": "Why?",
     "timeline": "See next 72 hours",
-    "noMembers": "Add family members to see their risk."
+    "noMembers": "Add family members to see their risk.",
+    "hello": "{{name}}: today",
+    "family": "Your family today",
+    "editFamily": "Edit family"
   },
   "timeline": {
     "title": "{{name}}: next 72 hours",
@@ -176,7 +191,7 @@
     "note": "Message from hospital",
     "checking": "Checking every 5 seconds",
     "history": "Timeline",
-    "fromHospital": "You came from {{name}}.",
+    "fromHospital": "This alert goes to {{name}} if it has free beds; otherwise to the best hospital nearby.",
     "callHospital": "Call {{name}}"
   },
   "triage": {
@@ -246,16 +261,20 @@
       "sleepy": "Sleepier than usual",
       "feverRash": "Fever with a rash",
       "borderlineOxygen": "Oxygen level below 95%"
+    },
+    "sub": "Answer a few questions about the child's current condition to get the right guidance.",
+    "section": {
+      "basic": "Basic details",
+      "duration": "Symptoms duration",
+      "breathing": "Breathing and chest",
+      "drinking": "Drinking or feeding",
+      "activity": "Activity level",
+      "other": "Other signs"
     }
   },
   "saathi": {
     "title": "Sardi Saathi",
-    "intro": "Ask about today's risk, hospitals or what to do. Type or speak in Hindi or English.",
-    "chips": [
-      "Is it safe outside today?",
-      "Nearest hospital",
-      "Tonight's angithi risk"
-    ],
+    "intro": "Ask about breathing, fever, smoke at home, the cold, or which hospital to go to. Type or speak in Hindi or English.",
     "placeholder": "Type your question",
     "send": "Send",
     "sending": "Saathi is thinking…",
@@ -269,7 +288,45 @@
     "emergencyTitle": "Emergency",
     "alertHospital": "Alert hospital",
     "icu": "ICU free {{n}}",
-    "notAdvice": "Saathi gives general guidance, not a diagnosis."
+    "notAdvice": "Saathi gives general guidance, not a diagnosis.",
+    "hello": "Namaste, how can I help your family today?",
+    "topics": [
+      "Breathing trouble",
+      "Child has fever",
+      "Smoke at home tonight",
+      "Which hospital near me has beds?",
+      "What should Dadi do today?",
+      "Is it safe outside today?"
+    ],
+    "topicsLabel": "Suggested questions",
+    "follow": {
+      "hospitals": [
+        "Which one has ICU free?",
+        "What should we do tonight?"
+      ],
+      "risk": [
+        "Nearest hospital with beds",
+        "Is the angithi safe tonight?"
+      ]
+    },
+    "home": "Knows hospitals and air near home, {{place}}",
+    "away": "Looking at {{place}} and your home",
+    "about": "About Saathi",
+    "aboutText": "Saathi uses your family's details, the hospitals near your home (and the area you are viewing) with their last reported beds, ICU and oxygen, and today's air and cold. Advice comes only from fixed health rules. In an emergency it tells you to call 108 first.",
+    "settings": "Options",
+    "speakOn": "Read replies aloud",
+    "speakOff": "Stop reading replies aloud",
+    "clear": "Start a new chat",
+    "failed": "Saathi could not answer. Check your connection.",
+    "emergencyText": "This may be serious. Call 108 for an ambulance now.",
+    "beds": "{{n}} beds free",
+    "oxygen": {
+      "ok": "oxygen ok",
+      "low": "oxygen low",
+      "critical": "oxygen critical"
+    },
+    "updated": "Updated {{ago}}",
+    "staleAt": "Not updated this shift (last {{ago}})"
   },
   "care": {
     "title": "Hospital warning",
@@ -298,8 +355,8 @@
     "title": "Find a hospital",
     "byHome": "Showing hospitals near your home",
     "inDistrict": "Hospitals in {{name}}",
-    "search": "Area or district",
-    "searchHint": "Type a district (e.g. Kanpur) or hospital name",
+    "search": "Hospital name",
+    "searchHint": "e.g. Civil Hospital",
     "filters": "Filters",
     "filter": {
       "icu": "ICU free",
@@ -335,6 +392,7 @@
     "type": {
       "government": "Government",
       "private": "Private",
+      "hospital": "Hospital",
       "district_hospital": "District hospital",
       "medical_college": "Medical college",
       "chc": "Community health centre",
@@ -365,8 +423,13 @@
     "fitNo": "May not suit",
     "fitUnknown": "Unknown",
     "sosTitle": "Emergency at this hospital?",
-    "sosHelp": "SOS alerts the nearest hospital that can take you. You will confirm before anything is sent.",
-    "sosCta": "Start SOS"
+    "sosHelp": "SOS goes to this hospital if it has free beds; otherwise to the best hospital nearby. You will confirm before anything is sent.",
+    "sosCta": "Start SOS",
+    "near": "Show hospitals near",
+    "nearGps": "Where I am now",
+    "nearHome": "My home ({{name}})",
+    "otherDistrict": "Another district",
+    "byHomeIn": "Showing hospitals near your home in {{name}}"
   },
   "rise": {
     "kicker": "Rising around you",
@@ -429,13 +492,544 @@
     "s2Title": "Your home",
     "s2Intro": "This tells us which forecast to use.",
     "next": "Continue",
-    "s3Title": "Who lives with you?",
-    "s3Intro": "Add each person. A nickname is enough.",
+    "s3Title": "About you",
+    "s3Intro": "Your age and health history let Saathi give advice that fits you.",
     "added": "Added so far",
-    "s3Next": "I've added everyone",
-    "s4Title": "You're all set",
-    "s4Intro": "Here is your family's first risk card. We will update it every hour.",
+    "s4Title": "Anyone else at home?",
+    "s4Intro": "Optional. Add family members you look after, or skip if it's just you.",
     "goHome": "Go to my family's home page",
     "back": "Back"
+  },
+  "empty": {
+    "title": "Nothing here yet"
+  },
+  "editName": "Edit {{name}}",
+  "removeName": "Remove {{name}}",
+  "ob": {
+    "progress": "Setup progress",
+    "stepLocation": "Location",
+    "stepFamily": "Family",
+    "stepHistory": "Health history",
+    "stepReview": "Review",
+    "locTitle": "Where is home?",
+    "locIntro": "We use this for the air reading and the hospitals near you.",
+    "famTitle": "Who lives with you?",
+    "famIntro": "Add each person. A nickname is enough.",
+    "histTitle": "Health history",
+    "histIntro": "Upload a prescription or report, or answer a few questions. This makes advice personal.",
+    "histLater": "You can skip a person and add this later from Family.",
+    "revTitle": "Check and finish",
+    "revIntro": "Tap Edit to change anything.",
+    "revHome": "Home near {{district}} (about 1 km)",
+    "revDistrict": "{{district}} district (no exact spot)",
+    "finish": "Finish setup",
+    "doneTitle": "You are all set",
+    "doneIntro": "Your home page is ready.",
+    "doneList": [
+      "Air at your home for the next 72 hours",
+      "Advice for each person, based on their health history",
+      "Hospitals near you with beds, ICU and oxygen"
+    ],
+    "whichMember": "Family member",
+    "needPlace": "Choose a place to continue."
+  },
+  "loc": {
+    "why": "We use your location only to show the air where you live and the hospitals near you. We store it rounded to about 1 km and never show it to anyone.",
+    "gps": "Use my current location",
+    "denied": "Location is off or blocked. Search for your area or pick it on the map instead.",
+    "search": "Search your area, town or district",
+    "searchHelp": "Type a town or district name.",
+    "searchPlaceholder": "For example, Govind Nagar Kanpur",
+    "noMatch": "No matching area",
+    "pickOnMap": "Pick on the map",
+    "hideMap": "Hide the map",
+    "mapHelp": "Tap the map where you live. We round it to about 1 km.",
+    "mapLabel": "Map. Tap to choose a place.",
+    "chosenPoint": "Chosen: near {{district}} ({{lat}}, {{lon}})",
+    "chosenDistrict": "Chosen: {{district}} district",
+    "whyLabel": "Why we ask for location",
+    "results": "Places",
+    "searchFailed": "Search is not available right now. Use your location or drag the pin.",
+    "finding": "Finding the place name…",
+    "accuracy": "accurate to about {{m}} m",
+    "dragHelp": "Not quite right? Drag the pin or tap the map to your home.",
+    "pickFirst": "Use your location or search for your area to see it on the map."
+  },
+  "hist": {
+    "how": "How to add health history for {{name}}",
+    "tabUpload": "Upload files",
+    "tabQuestions": "Answer questions",
+    "uploadIntro": "Add a prescription, test report or discharge summary. We suggest conditions from it and you confirm each one.",
+    "dropLabel": "Add medical files",
+    "dropText": "Drop files here or choose from your phone",
+    "dropNote": "PDF, JPG or PNG, up to 4 MB each",
+    "dropHover": "Drop to upload",
+    "badType": "Only PDF, JPG or PNG files",
+    "suggestTitle": "Found in {{file}}",
+    "suggestIntro": "Tick only what is correct. Nothing is saved until you confirm.",
+    "quote": "From the file: “{{quote}}”",
+    "confirm": "Confirm and save",
+    "skip": "Not now",
+    "storedTitle": "File saved",
+    "storedText": "We kept the file but could not read it here. Please answer a few questions instead.",
+    "toQuestions": "Answer questions",
+    "files": "Uploaded files",
+    "noFiles": "No files yet",
+    "noFilesText": "Files you upload appear here. You can delete them any time.",
+    "status": {
+      "stored": "Saved",
+      "readyForReview": "Read",
+      "unreadable": "Could not read"
+    },
+    "deleteFile": "Delete {{file}}",
+    "privacy": "Files stay with your family. They are never shared with hospitals.",
+    "qConditions": "Does {{name}} have any of these?",
+    "none": "None of these",
+    "qMore": "A few more questions",
+    "smoker": "Someone smokes at home",
+    "outdoor": "Works outdoors or rides a two-wheeler to work",
+    "hospitalStay": "Stayed in hospital in the last 3 months",
+    "note": "Anything else (optional)",
+    "noteHelp": "Short, in your own words. Up to 120 characters.",
+    "save": "Save answers",
+    "done": "History added",
+    "notYet": "History not added",
+    "noneShort": "No long-term conditions",
+    "unknown": "Health history not added yet"
+  },
+  "place": {
+    "viewingHome": "Viewing: Home, {{name}}",
+    "viewingAway": "Viewing: {{name}} (not home)",
+    "change": "Change area",
+    "backHome": "Back to home",
+    "title": "See another area",
+    "intro": "Check air and hospitals somewhere else, for example where a relative lives.",
+    "show": "Show this area",
+    "makeHome": "Make this my home",
+    "homeNote": "Showing an area does not change your saved home.",
+    "awayNote": "Air and hospitals are for the area you picked. Family risk and advice stay based on your home."
+  },
+  "air": {
+    "title": "Air quality",
+    "modelled": "Modelled",
+    "source": {
+      "home": "Your home",
+      "district": "District centre"
+    },
+    "now": "Now near {{name}}",
+    "peak": "Worst: {{aqi}} on {{day}} at {{time}}",
+    "chartLabel": "Air quality index for the next 72 hours",
+    "time": "Time",
+    "band": {
+      "safe": "Good",
+      "caution": "Moderate",
+      "high": "Poor",
+      "danger": "Very poor"
+    },
+    "sourceNote": "Modelled by Open-Meteo, not a station reading. Updated {{time}}.",
+    "emptyTitle": "No air reading yet",
+    "emptyText": "The air model has no data for this spot right now. Try again later."
+  },
+  "recs": {
+    "title": "Saathi suggests",
+    "ask": "Ask Saathi",
+    "everyone": "For everyone",
+    "personalised": "Personal",
+    "general": "General",
+    "basis": "Based on",
+    "addHistory": "Add health history for {{name}} to get personal advice",
+    "disclaimer": "Advice comes from fixed rules about air, cold and the health history you confirmed. It is not a diagnosis.",
+    "emptyTitle": "No advice right now",
+    "emptyText": "Air and weather look fine. Check again this evening."
+  },
+  "hosp": {
+    "title": "Hospitals near you",
+    "all": "All hospitals",
+    "near": "Closest to {{name}}",
+    "emptyTitle": "No hospitals found",
+    "emptyText": "Try another area, or call 108 in an emergency."
+  },
+  "co": {
+    "title": "Tonight: smoke and gas",
+    "level": {
+      "caution": "Take care",
+      "high": "High risk",
+      "danger": "Danger"
+    },
+    "text": {
+      "angithi": "You heat with an angithi. Burning coal in a closed room builds up carbon monoxide, which you cannot smell.",
+      "gasGeyser": "You use a gas geyser. Run it only with the bathroom vent or window open.",
+      "other": "The model shows a carbon monoxide risk tonight."
+    },
+    "tips": [
+      "Keep a window or door open a little while anything burns",
+      "Never sleep with the angithi inside the room",
+      "Headache, dizziness or vomiting: go outside and call 108"
+    ]
+  },
+  "profile": {
+    "intro": "Change your home, family members and health history any time.",
+    "home": "Home location",
+    "history": "Health history",
+    "historyIntro": "Upload files or answer questions for each person. Advice becomes personal once history is added.",
+    "update": "Update",
+    "close": "Close"
+  },
+  "optional": "optional",
+  "near": {
+    "title": "Within {{km}} km of you",
+    "about": "About these numbers",
+    "help": "People in families registered on Aarohan whose homes are within 5 km, scored with today's air and weather. 'At high risk' means high or danger level right now. SOS counts help requests in the last 24 hours.",
+    "privacy": "Only totals are shown. Any number below 5 shows as 'fewer than 5' so no family can be identified.",
+    "estimated": "Estimated",
+    "few": "Fewer than 5",
+    "atRisk_one": "person near you is at high risk today",
+    "atRisk_other": "people near you are at high risk today",
+    "danger": "In danger now",
+    "soon": "Danger in 12 h",
+    "sos": "SOS, last 24 h",
+    "hospitals": "Hospitals"
+  },
+  "cond": {
+    "title": "Right now",
+    "about": "About these readings",
+    "aqi": "Air quality",
+    "feels": "Feels like",
+    "vis": "Visibility",
+    "worst": "Worst air, {{day}}",
+    "cold": {
+      "safe": "Mild",
+      "caution": "Cold",
+      "high": "Very cold",
+      "danger": "Severe cold"
+    },
+    "fog": {
+      "safe": "Clear",
+      "caution": "Hazy",
+      "high": "Fog",
+      "danger": "Dense fog"
+    }
+  },
+  "hero": {
+    "safe": "Your family is safe today",
+    "caution": "Take some care today",
+    "high": "High risk for your family today",
+    "danger": "Danger for your family today",
+    "main": "Main worry: {{hazard}} for {{name}}",
+    "what": "What to do"
+  },
+  "hp": {
+    "title": "Add health history for {{names}}",
+    "text": "Saathi gives general advice until it knows about long-term conditions. Upload a report or answer a few quick questions; it takes about a minute.",
+    "upload": "Upload a report",
+    "questions": "Answer questions"
+  },
+  "q": {
+    "skipped": "Skipped",
+    "years": "{{n}} years",
+    "yearsUnit": "years",
+    "dontKnow": "Don't know",
+    "yes": "Yes",
+    "no": "No",
+    "reviewTitle": "Check {{name}}'s answers",
+    "edit": "Edit",
+    "editOne": "Edit {{q}}",
+    "back": "Back",
+    "skip": "Skip",
+    "next": "Next",
+    "review": "Review",
+    "less": "Decrease",
+    "more": "Increase",
+    "unit": "Height unit",
+    "ftIn": "ft and in",
+    "ft": "Feet",
+    "in": "Inches",
+    "progress": "Question progress",
+    "of": "{{n}} of {{total}}",
+    "why": "Why we ask",
+    "tellMore": "Tell us more",
+    "tellHelp": "Optional, in your own words.",
+    "age": {
+      "short": "Age",
+      "title": "How old is {{name}}?",
+      "why": "Risk from cold and smoke changes a lot with age."
+    },
+    "height": {
+      "short": "Height",
+      "title": "How tall is {{name}}?",
+      "why": "With weight, it tells us if breathing may get harder in bad air."
+    },
+    "weight": {
+      "short": "Weight",
+      "title": "How much does {{name}} weigh?",
+      "why": "With height, it tells us if breathing may get harder in bad air."
+    },
+    "bloodGroup": {
+      "short": "Blood group",
+      "title": "What is {{name}}'s blood group?",
+      "why": "Saves time if a hospital needs it in an emergency."
+    },
+    "conditions": {
+      "short": "Long-term conditions",
+      "title": "Does {{name}} have any of these?",
+      "why": "These make cold, smoke and fog more dangerous, so advice changes."
+    },
+    "injury": {
+      "short": "Accident, injury or surgery",
+      "title": "Has {{name}} had an accident, injury or surgery?",
+      "why": "Old injuries can ache or slow someone down in the cold."
+    },
+    "medicines": {
+      "short": "Regular medicines",
+      "title": "Does {{name}} take medicines regularly?",
+      "why": "Helps Saathi remind you to keep enough at home before a cold spell.",
+      "hint": "Just yes or no. We never suggest medicines."
+    },
+    "allergies": {
+      "short": "Allergies",
+      "title": "Does {{name}} have any allergies?",
+      "why": "Dust and smoke can set off allergies in winter."
+    },
+    "smoker": {
+      "short": "Smoking at home",
+      "title": "Does anyone smoke at home?",
+      "why": "Smoke indoors adds to outdoor pollution."
+    },
+    "outdoor": {
+      "short": "Outdoor work",
+      "title": "Does {{name}} work outdoors or ride a two-wheeler to work?",
+      "why": "More time outside means more cold and smoke."
+    },
+    "hospital": {
+      "short": "Recent hospital stay",
+      "title": "Was {{name}} in hospital in the last 3 months?",
+      "why": "People just out of hospital need extra care in the cold."
+    }
+  },
+  "home2": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening",
+    "sub": "Stay informed, stay prepared, stay warm this winter.",
+    "viewForecast": "View forecast",
+    "nearby": "Check nearby hospitals",
+    "next72": "Next 72 h",
+    "fog": "Fog",
+    "fcTitle": "Family health risk forecast",
+    "fcAbout": "About this forecast",
+    "fcNote": "The highest risk for anyone in your family each day, from air quality, cold, fog and heating. The air range is the modelled AQI for that day.",
+    "today": "Today",
+    "advTitle": "Winter health advisory",
+    "qaTitle": "Quick access",
+    "qa": {
+      "family": "Check your family's risk",
+      "familyText": "Advice for every family member.",
+      "hosp": "Find nearby hospitals",
+      "hospText": "Beds and emergency care near you.",
+      "plan": "Plan for the next 72 hours",
+      "planText": "Hour by hour forecast and what to do.",
+      "sos": "Request emergency help",
+      "sosText": "Get help right away if needed."
+    }
+  },
+  "ua": {
+    "fc": {
+      "back": "Health forecast",
+      "title": "{{name}}: Health forecast (next 72 hours)",
+      "titlePlain": "Health forecast (next 72 hours)",
+      "sub": "Risk from air quality, cold, fog and home heating where you live",
+      "members": "Choose a family member",
+      "overall": "Overall risk",
+      "mainCause": "Main cause: {{hazard}}",
+      "highest": "Highest risk",
+      "score": "Risk score {{score}}",
+      "slots": "High-risk hours",
+      "slotsValue": "{{n}} of {{total}}",
+      "slotsPct": "{{pct}}% of the hours ahead",
+      "range": "Time range",
+      "rangeValue": "Next {{n}} hours",
+      "trend": "Risk trend",
+      "view": "Chart view",
+      "hourly": "Hourly",
+      "daily": "Daily",
+      "chartLabel": "Risk by time for {{name}}. Use the left and right arrow keys to move between bars.",
+      "chartCaption": "Risk level and score by time for {{name}}",
+      "time": "Time",
+      "level": "Level",
+      "scoreCol": "Score",
+      "means": "What this means",
+      "periods": "High-risk periods",
+      "periodsValue": "{{n}} hours ({{pct}}%)",
+      "critical": "Most critical time",
+      "criticalValue": "{{day}} at {{time}}",
+      "suggestion": "Health suggestion",
+      "noSuggestion": "Nothing special to do right now. Keep checking the forecast.",
+      "summary": "Daily summary",
+      "peakScore": "Highest score {{score}}",
+      "legendLabel": "What the levels mean",
+      "empty": "No forecast yet",
+      "legend": {
+        "safe": "Low health risk",
+        "caution": "Sensitive people take care",
+        "high": "Avoid long time outdoors",
+        "danger": "Serious risk, stay indoors"
+      }
+    }
+  },
+  "ub": {
+    "fam": {
+      "title": "Family health overview",
+      "sub": "Real-time health risk and guidance for your family in {{place}}.",
+      "banner": {
+        "safe": "Low health risk today",
+        "caution": "Some health risk today",
+        "high": "High health risk today",
+        "danger": "Dangerous health risk today"
+      },
+      "seeForecast": "See detailed forecast",
+      "location": "Your location",
+      "feels": "Feels like {{c}}°C",
+      "chartTitle": "Family health risk forecast",
+      "tab": {
+        "24h": "Next 24 hours",
+        "72h": "Next 3 days"
+      },
+      "noForecast": "No forecast yet. Check back in a few minutes.",
+      "meansTitle": "What this means",
+      "highPeriods": "High risk periods",
+      "noHigh": "No high-risk hours in the next 24 hours",
+      "bestOutdoors": "Best time to be outdoors",
+      "recs": "Recommendations",
+      "outlook": "Daily health outlook",
+      "quick": "Quick actions for your family",
+      "qa": {
+        "check": "Check your family's risk",
+        "hosp": "Find nearby hospitals",
+        "plan": "Plan for the next 72 hours",
+        "sos": "Request emergency help"
+      },
+      "today": "Your family today",
+      "edit": "Edit family",
+      "next72": "See next 72 hours",
+      "childUnwell": "Child unwell? Check symptoms",
+      "allDay": "All of the next 24 hours"
+    },
+    "saathi": {
+      "title": "Meet Saathi",
+      "beta": "Beta",
+      "sub": "Your personal health assistant for you and your family",
+      "caps": {
+        "guide": "Get health guidance",
+        "care": "Find nearby care",
+        "family": "Care for your family",
+        "safe": "Stay safe and prepared"
+      },
+      "hello": "Namaste! How can I help you today?",
+      "helloSub": "Ask about breathing, fever, air quality, nearby hospitals, or how to keep your family safe.",
+      "cards": {
+        "breath": {
+          "title": "Breathing trouble",
+          "text": "Get guidance and next steps",
+          "ask": "Someone in my family is having trouble breathing. What should we do?"
+        },
+        "fever": {
+          "title": "Child has fever",
+          "text": "Check care and when to visit",
+          "ask": "My child has a fever. How do I care for them and when should we see a doctor?"
+        },
+        "smoke": {
+          "title": "Smoke at home",
+          "text": "Reduce indoor air risks",
+          "ask": "There is smoke at home from heating. How do we stay safe tonight?"
+        },
+        "hosp": {
+          "title": "Nearby hospital",
+          "text": "Find hospitals with available beds",
+          "ask": "Which hospital near me has beds?"
+        }
+      },
+      "tryTitle": "Try asking",
+      "try": [
+        "Is it safe to go outside today?",
+        "Which hospital near me has beds?",
+        "What should Dadi do today?",
+        "How to protect kids from air pollution?"
+      ],
+      "placeholder": "Type your question…",
+      "disclaimer": "Saathi gives general health guidance, not a medical diagnosis. For emergencies, use"
+    },
+    "prefs": {
+      "title": "Preferences",
+      "sub": "Language, appearance and your account.",
+      "display": "Display",
+      "language": "Language",
+      "theme": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "account": "Account",
+      "signOut": "Sign out"
+    }
+  },
+  "uc": {
+    "sos": {
+      "title": "Emergency help",
+      "sub": "Get help now or alert the nearest hospital.",
+      "call112": "Call 112",
+      "call112Sub": "Emergency (police, fire, medical)",
+      "call108": "Call 108",
+      "call108Sub": "Medical emergency",
+      "reportTitle": "Report an emergency",
+      "reportSub": "Tell us who needs help and what is wrong, so the right hospital is alerted faster.",
+      "locationNote": "Your location is shared (within ~1 km)",
+      "yourLocation": "Your location",
+      "change": "Change",
+      "nearest": "Nearest hospitals",
+      "noHospitals": "No hospital found near your home.",
+      "km": "{{km}} km",
+      "viewAll": "View all nearby hospitals",
+      "next": "What happens next?",
+      "step1": "We share your location and what is wrong.",
+      "step2": "The nearest hospital with room is alerted.",
+      "step3": "You see updates here until they respond."
+    },
+    "auto": {
+      "title": "Sending SOS to {{hospital}} in {{s}} s",
+      "titleAny": "Sending SOS to the nearest hospital in {{s}} s",
+      "body": "The answers show danger signs and {{name}} is at high risk, so we will alert the hospital automatically. Press Cancel if this is a mistake.",
+      "cancel": "Cancel",
+      "sendNow": "Send now",
+      "sending": "Sending SOS…",
+      "left_one": "{{count}} second left",
+      "left_other": "{{count}} seconds left",
+      "cancelled": "Automatic SOS cancelled. If you still need help, send it yourself or call 112.",
+      "manualSend": "Send SOS",
+      "error": "Could not send the SOS. Call 112 or 108 now."
+    },
+    "find": {
+      "sub": "Search nearby hospitals, check free beds and get directions.",
+      "searchLabel": "Search hospitals",
+      "location": "Location",
+      "myLocation": "My current location",
+      "home": "My home ({{name}})",
+      "name": "Hospital name (optional)",
+      "namePh": "e.g. District Hospital",
+      "search": "Search",
+      "sortBy": "Sort by",
+      "sort": {
+        "nearest": "Nearest",
+        "icu": "Most ICU free"
+      },
+      "near": "Hospitals near you",
+      "updated": "Last updated {{ago}}",
+      "viewAll": "View all {{count}} hospitals",
+      "km": "{{km}} km",
+      "badge": {
+        "icu": "ICU free",
+        "beds": "Beds free",
+        "filling": "Filling",
+        "nearFull": "Near full",
+        "stale": "No recent update"
+      }
+    }
   }
 }

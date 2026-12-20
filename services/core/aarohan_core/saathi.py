@@ -5,12 +5,16 @@ chat works offline and every emergency reply is independent of the model.
 """
 
 import re
+import time
 from collections.abc import Callable
+from datetime import datetime
 
 from aarohan_core.llm import LLMPort
+from aarohan_core.risk import _clock
 
 LANGS = ("en", "hi", "hinglish")
 MAX_TOOL_ROUNDS = 3  # API Gateway caps a call at 30 s
+LLM_BUDGET_S = 14  # a call started at 14 s can take 3 s connect + 8 s read and still answer inside 29 s
 
 # Red flags -> SOS type (web SOS_TYPES). Checked before any model runs.
 RED_FLAGS = {
@@ -135,7 +139,9 @@ ENGLISH = {
 TOOL_SPECS = [
     {
         "name": "get_my_risk",
-        "description": "Today's risk level, score, reasons and actions for the user's family members.",
+        "description": "Today's risk level, score and reasons for the user's family members, plus the rules-based "
+        "recommended actions (from air, cold, fog and their confirmed medical history), and each member's "
+        "family-provided history (age, BMI category, blood group, flags, short notes). Advise only from these.",
         "inputSchema": {
             "json": {
                 "type": "object",
@@ -147,7 +153,9 @@ TOOL_SPECS = [
     },
     {
         "name": "find_hospitals",
-        "description": "Nearest 3 hospitals with free beds, ICU and oxygen status.",
+        "description": "Hospitals near the family's home and near the area the user is viewing: name, distance, phone, "
+        "free beds/ICU/oxygen as last reported (lastShiftUpdate), status (ok/filling/nearFull/stale) and the air and "
+        "weather now at each place.",
         "inputSchema": {"json": {"type": "object", "properties": {"need": {"type": "string", "enum": ["icu", "any"]}}}},
     },
     {
@@ -169,9 +177,12 @@ SYSTEM = (
     "You are Sardi Saathi, a winter health helper for Indian families. Rules: "
     "1) If someone may have chest pain, trouble breathing, a stroke, a seizure, blue lips, is unconscious, or a "
     "child is unusually drowsy, the first line is 'Call 112 / 108 now', then the nearest hospital. "
-    "2) No diagnosis and no medicine doses; send them to a doctor. "
+    "2) No diagnosis and no medicine doses; send them to a doctor. For advice, only repeat the recommended actions "
+    "from get_my_risk; never add your own. A member's 'history' is what the family told us, not a diagnosis: use it "
+    "to understand them and say it is from their answers. "
     "3) Base every claim on tool output; if a tool fails, say so plainly. "
-    "4) At most 80 words. 5) Reply in {language}."
+    "4) Capacity numbers are only what find_hospitals returned; never guess them, and if a hospital's status is "
+    "stale say its numbers may be out of date. 5) At most 80 words. 6) Reply in {language}."
 )
 LANG_NAME = {"en": "English", "hi": "Hindi in Devanagari script", "hinglish": "Hindi in Roman script (Hinglish)"}
 
@@ -193,6 +204,7 @@ T = {  # (en, hi, hinglish)
         "{n}. {name}, {km} किमी, ICU खाली {icu}",
         "{n}. {name}, {km} km, ICU khaali {icu}",
     ),
+    "stale": (" (not updated this shift)", " (इस शिफ़्ट में अपडेट नहीं)", " (is shift mein update nahi)"),
     "noHospitals": (
         "I could not find hospitals near you right now.",
         "अभी आपके पास कोई अस्पताल नहीं मिला।",
@@ -209,6 +221,15 @@ T = {  # (en, hi, hinglish)
         "माफ़ कीजिए, अभी यह जानकारी नहीं मिल पाई। फिर से कोशिश करें।",
         "Maaf kijiye, abhi yeh jaankari nahi mil paayi. Phir se koshish karein.",
     ),
+    "peak": ("Worst ahead: {when}, {level} ({hazard}).", "आगे सबसे ज़्यादा: {when}, {level} ({hazard})।",
+             "Aage sabse zyada: {when}, {level} ({hazard})."),
+    "hazard": (
+        {"air": "polluted air", "cold": "cold", "fog": "fog", "co": "angithi smoke", "infection": "infections"},
+        {"air": "प्रदूषित हवा", "cold": "ठंड", "fog": "कोहरा", "co": "अंगीठी का धुआँ", "infection": "संक्रमण"},
+        {"air": "pradushit hawa", "cold": "thand", "fog": "kohra", "co": "angithi ka dhuan", "infection": "infection"},
+    ),
+    "days": (["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], ["सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि", "रवि"],
+             ["Som", "Mangal", "Budh", "Guru", "Shukra", "Shani", "Ravi"]),
     "level": (
         {"safe": "safe", "caution": "caution", "high": "high risk", "danger": "danger"},
         {"safe": "सुरक्षित", "caution": "सावधानी", "high": "ज़्यादा खतरा", "danger": "बहुत खतरा"},
@@ -268,15 +289,25 @@ def _render(name: str, out: dict, lang: str) -> str:
                     km=h.get("distanceKm", "?"),
                     icu=(h.get("capacity") or {}).get("icuFree", "?"),
                 )
+                + (t("stale", lang) if h.get("status") == "stale" else "")
                 for i, h in enumerate(hs)
             ]
         )
     if name == "start_sos":
         return t("sosConfirm", lang, name=out["nickname"])
     levels = t("level", lang)
+    rank = list(levels)  # safe < caution < high < danger
+
+    def peak(m: dict) -> str:
+        p = m.get("peak") or {}
+        if not p.get("level") or rank.index(p["level"]) <= rank.index(m["level"]):
+            return ""
+        when = f"{t('days', lang)[datetime.fromisoformat(p['ts']).weekday()]} {_clock(p['ts'])}"
+        return t("peak", lang, when=when, level=levels[p["level"]], hazard=t("hazard", lang)[p["top"]])
+
     return "\n".join(
-        f"{m['nickname']}: {levels[m['level']]} ({m['score']}/100). {' '.join(m['advice'][:1])} "
-        f"{' '.join(m['actions'][:1])}".strip()
+        f"{m['nickname']}: {levels[m['level']]} ({m['score']}/100). {' '.join(m['advice'][:1])} {peak(m)} "
+        f"{' '.join(m['actions'][:1])}".replace("  ", " ").strip()
         for m in out.get("members", [])
     )
 
@@ -342,7 +373,10 @@ def _converse(llm: LLMPort, text: str, lang: str, history: list[dict], call) -> 
         msgs.pop(0)
     msgs.append({"role": "user", "content": [{"text": text}]})
     system = SYSTEM.format(language=LANG_NAME[lang])
+    start = time.monotonic()
     for _ in range(MAX_TOOL_ROUNDS + 1):
+        if time.monotonic() - start > LLM_BUDGET_S and len(msgs) > 1:
+            raise TimeoutError("model too slow")  # caller falls back to templates
         out = llm.converse(system, msgs, TOOL_SPECS)
         msg = out["output"]["message"]
         msgs.append(msg)

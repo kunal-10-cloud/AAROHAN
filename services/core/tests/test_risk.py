@@ -11,6 +11,7 @@ from aarohan_core.risk import (
     member_timeline,
     multipliers,
     scoring_meta,
+    slots,
 )
 
 
@@ -108,7 +109,7 @@ def test_angithi_household_gets_co_action_in_hindi():
 def test_danger_always_has_action():
     m = {"ageBand": "18-59", "conditions": [], "nickname": "X"}
     tl = [{"ts": "2026-12-19T06:00:00+05:30", "score": 80, "level": "danger",
-           "hazards": {"air": 0, "cold": 0, "fog": 0, "co": 0, "infection": 80}}]
+           "hazards": {"air": 45, "cold": 45, "fog": 45, "co": 0, "infection": 45}}]  # no rule matches
     assert actions(m, tl)[0]["id"] == "check_in"
 
 
@@ -139,3 +140,67 @@ def test_household_risk_matches_contract_schema():
                {"memberId": "m_2", "nickname": "Riya", "relation": "child", "ageBand": "5-17", "conditions": ["asthma"]}]
     out = household_risk({"householdId": "h_1", "districtId": "UP-KNP", "heating": "angithi"}, members, rs, "plains", now)
     jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker()).validate(out)
+
+
+def test_season_alone_does_not_make_danger():
+    from aarohan_core.risk import member_timeline
+    dadi = {"memberId": "m", "nickname": "Dadi", "ageBand": "75+", "conditions": ["copd", "cardiac"]}
+    calm = {"ts": "2026-12-20T14:00:00+05:30", "aqiIn": 80, "windChillC": 18, "visibilityM": 5000, "tempC": 18, "windKmh": 8}
+    assert member_timeline(dadi, [calm], "plains", "none")[0]["level"] == "high"
+    assert member_timeline(dadi, [calm], "plains", "none", flu_alert=True)[0]["level"] == "danger"
+
+
+def _day(start_h=11, hours=24, cold_at=(5, 6, 7, 8)):
+    """Hourly readings from 20 Dec start_h:00; wind chill 3°C at the cold_at hours next morning, mild otherwise."""
+    from datetime import datetime, timedelta
+    t0 = datetime(2026, 12, 20, start_h)
+    out = []
+    for i in range(hours):
+        t = t0 + timedelta(hours=i)
+        cold = t.day == 21 and t.hour in cold_at
+        out.append(reading(ts=t.strftime("%Y-%m-%dT%H:00:00+05:30"), aqi=150, chill=3.0 if cold else 14.0))
+    return out
+
+
+def test_actions_warn_about_tomorrow_morning_cold_now():
+    # The pitch: at 11 AM, Ramesh (60-74, cardiac) is told to skip tomorrow's early walk.
+    ramesh = {"ageBand": "60-74", "conditions": ["cardiac"], "nickname": "Ramesh"}
+    out = member_risk(ramesh, _day(), "plains", "none")
+    assert out["now"]["level"] != "danger"
+    assert out["actions"][0]["id"] == "cold_morning_walk"
+
+
+def test_peak_names_its_hazard_and_level():
+    ramesh = {"ageBand": "60-74", "conditions": ["cardiac"], "nickname": "Ramesh"}
+    peak = member_risk(ramesh, _day(), "plains", "none")["peak"]
+    assert peak["ts"].startswith("2026-12-21T05") and peak["top"] == "cold" and peak["level"] == "danger"
+
+
+def test_winter_season_alone_gives_infection_action():
+    adult = {"ageBand": "18-59", "conditions": [], "nickname": "Sunita"}
+    rs = [reading(ts=f"2026-12-20T{h:02d}:00:00+05:30", aqi=80, chill=18) for h in range(10, 20)]
+    ids = [a["id"] for a in member_risk(adult, rs, "plains", "none")["actions"]]
+    assert ids == ["flu_season"]
+
+
+def test_household_risk_lang_overrides_member_lang():
+    from datetime import datetime
+
+    from aarohan_core.risk import household_risk
+    m = {"memberId": "m", "nickname": "Pooja", "ageBand": "18-59", "conditions": [], "lang": "hi"}
+    rs = [reading(ts="2026-12-19T23:00:00+05:30", temp=4, wind=2)]
+    out = household_risk({"householdId": "h", "districtId": "UP-KNP", "heating": "angithi"}, [m], rs, "plains",
+                         datetime(2026, 12, 19, 23), lang="en")
+    assert out["members"][0]["actions"][0]["text"].startswith("Don't sleep")
+
+
+def test_fog_clear_hour_is_after_the_fog_not_now():
+    from datetime import datetime, timedelta
+
+    from aarohan_core.ingest import IST
+
+    # 11:00 now, clear until 05:00-08:00 tomorrow: the action must say "before 9 AM", not "before 11 AM".
+    base = datetime(2026, 12, 19, 11, tzinfo=IST)
+    tl = [{"ts": (base + timedelta(hours=i)).isoformat(), "score": 20, "level": "safe",
+           "hazards": {"air": 0, "cold": 0, "fog": 80 if 18 <= i <= 21 else 0, "co": 0, "infection": 0}} for i in range(24)]
+    assert slots(tl, "X")["clearHour"] == "9 AM"

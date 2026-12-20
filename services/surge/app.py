@@ -1,12 +1,13 @@
 """Phase 5 surge. Scheduled (EventBridge, no routeKey): forecast every district and hospital into SurgeForecast and
 publish surge.alert. API: GET /forecast/hospitals/{hospitalId}, GET /forecast/districts/{districtId} and
-GET /hospitals/{hospitalId}/catchment."""
+GET /hospitals/{hospitalId}/catchment and GET /households/{householdId}/nearby."""
 import json
 from datetime import datetime, timedelta
 from pathlib import Path
 
 from aarohan_core.adapters.dynamo import plain, put, query, scan
 from aarohan_core.adapters.events import event_port
+from aarohan_core.air import cell_readings
 from aarohan_core.auth import Unauthorized, identity
 from aarohan_core.authz import is_allowed
 from aarohan_core.catchment import (
@@ -17,9 +18,10 @@ from aarohan_core.catchment import (
     public_counts,
     weights,
 )
-from aarohan_core.hospitals import attrs
+from aarohan_core.hospitals import attrs, haversine_km
 from aarohan_core.http import resp
 from aarohan_core.ingest import IST
+from aarohan_core.sos import geohash_center
 from aarohan_core.uplifts import (
     daily_activation,
     district_forecast,
@@ -119,6 +121,44 @@ def catchment(user: dict, hid: str) -> dict:
                       "surgeWeight": weights(hospitals, hhs)[hid], "dataLabel": "Estimated"})
 
 
+NEARBY_KM = 5.0
+
+
+def nearby(user: dict, hid: str, q: dict) -> dict:
+    """Aggregates within 5 km of a point (default: the home): registered people at high or danger risk now,
+    SOS in the last 24 h, hospitals. Counts only; anything under 5 is "<5"."""
+    meta = next((i for i in query("Households", "householdId", hid) if i["sk"] == "meta"), None)
+    if meta is None:
+        return resp(404, {"error": "household not found"})
+    if not is_allowed(user, "readHousehold", "Household", hid, {"ownerId": meta.get("ownerUserId", "")}):
+        return resp(403, {"error": "forbidden"})
+    d = next((x for x in DISTRICTS if x["districtId"] == meta["districtId"]), {})
+    if "lat" in q or "lon" in q:
+        lat, lon = float(q["lat"]), float(q["lon"])
+        if not (6 <= lat <= 38 and 68 <= lon <= 98):
+            raise ValueError("point outside India")
+    else:
+        lat, lon = float(meta.get("lat", d.get("lat", 0))), float(meta.get("lon", d.get("lon", 0)))
+    now = datetime.now(IST).replace(minute=0, second=0, microsecond=0)
+    try:
+        readings = cell_readings(lat, lon, now)[0][:12]
+    except Exception:  # noqa: BLE001 - Open-Meteo down: use the home district's stored readings
+        readings = plain(query("Readings", "districtId", meta["districtId"],
+                               (now.isoformat(), (now + timedelta(hours=11)).isoformat())))
+    raw = counts(members_near({"lat": lat, "lon": lon}, households(scan("Households")), NEARBY_KM),
+                 readings, d.get("terrain", "plains"))["total"]
+    since = (now - timedelta(hours=24)).isoformat()
+    sos = sum(1 for x in scan("Sos") if x.get("createdAt", "") >= since and x.get("geohash6")
+              and haversine_km(lat, lon, *geohash_center(x["geohash6"])) <= NEARBY_KM)
+    hospitals = sum(1 for h in scan("Hospitals") if "lat" in h and haversine_km(lat, lon, float(h["lat"]), float(h["lon"])) <= NEARBY_KM)
+    people = public_counts({"t": {**raw, "atRiskNow": raw["highNow"] + raw["dangerNow"], "sos24h": sos}})["t"]
+    return resp(200, {"radiusKm": NEARBY_KM, "lat": round(lat, 2), "lon": round(lon, 2),
+                      "generatedAt": now.isoformat(timespec="seconds"), "registered": people["members"],
+                      "atRiskNow": people["atRiskNow"], "dangerNow": people["dangerNow"],
+                      "dangerSoon": people["dangerTonight"], "sos24h": people["sos24h"], "hospitals": hospitals,
+                      "dataLabel": "Estimated"})
+
+
 def handler(event, context):
     route = event.get("routeKey")
     if not route:
@@ -129,6 +169,8 @@ def handler(event, context):
         return resp(401, {"error": "unauthorized"})
     params = event.get("pathParameters") or {}
     try:
+        if route == "GET /households/{householdId}/nearby":
+            return nearby(user, params["householdId"], event.get("queryStringParameters") or {})
         if route == "GET /hospitals/{hospitalId}/catchment":
             return catchment(user, params["hospitalId"])
         days = max(1, min(int((event.get("queryStringParameters") or {}).get("days", 7)), 7))
