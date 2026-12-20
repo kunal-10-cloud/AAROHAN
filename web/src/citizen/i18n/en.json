@@ -261,6 +261,15 @@
       "sleepy": "Sleepier than usual",
       "feverRash": "Fever with a rash",
       "borderlineOxygen": "Oxygen level below 95%"
+    },
+    "sub": "Answer a few questions about the child's current condition to get the right guidance.",
+    "section": {
+      "basic": "Basic details",
+      "duration": "Symptoms duration",
+      "breathing": "Breathing and chest",
+      "drinking": "Drinking or feeding",
+      "activity": "Activity level",
+      "other": "Other signs"
     }
   },
   "saathi": {

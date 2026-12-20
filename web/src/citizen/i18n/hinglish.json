@@ -261,6 +261,15 @@
       "sleepy": "Normal se zyada sust",
       "feverRash": "Bukhaar ke saath daane",
       "borderlineOxygen": "Oxygen 95% se kam"
+    },
+    "sub": "Sahi salah ke liye bacche ki abhi ki haalat ke baare mein kuch sawaalon ke jawaab dein.",
+    "section": {
+      "basic": "Basic jaankari",
+      "duration": "Lakshan kab se",
+      "breathing": "Saans aur chhaati",
+      "drinking": "Peena ya doodh peena",
+      "activity": "Kitna active hai",
+      "other": "Doosre lakshan"
     }
   },
   "saathi": {
