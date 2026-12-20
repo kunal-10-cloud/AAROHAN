@@ -1,3 +1,5 @@
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/arc/popover/popover'
+import { Info } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, CheckCircle2, CircleAlert, Clock, OctagonAlert, RefreshCw } from 'lucide-react'
@@ -12,6 +14,16 @@ export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Bool
 export const icon = { size: 20, strokeWidth: 1.75, 'aria-hidden': true } as const
 
 // Theme: data-theme on <html>, remembered; the first paint reads it in index.html too.
+/** Feature descriptions live behind an "i" button (house rule): tap or click opens, Escape closes. */
+export function InfoTip({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <Popover>
+      <PopoverTrigger className={s.info} aria-label={label}><Info size={18} strokeWidth={1.75} aria-hidden="true" /></PopoverTrigger>
+      <PopoverContent align="start" aria-label={label}><div className={s.infoBody}>{children}</div></PopoverContent>
+    </Popover>
+  )
+}
+
 export const THEME_KEY = 'aarohan.theme'
 export function ThemeToggle() {
   const { t } = useTranslation()

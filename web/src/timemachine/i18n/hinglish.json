@@ -42,5 +42,10 @@
   "restart": "Phir se shuru",
   "goWarn": "Warning par jaayein",
   "goPeak": "Sabse bure ghante par jaayein",
-  "atHour": "{{time}} par"
+  "atHour": "{{time}} par",
+  "aboutPage": "Time Machine ke baare mein",
+  "aboutEvent": "Is ghatna ke baare mein",
+  "howToRead": "Yeh chart kaise padhein",
+  "outcomeHelp": "Warning woh pehla ghanta hai jab sabse bure ghante se pehle ke 72 ghanton mein risk score danger (75 ya zyada) tak pahuncha.",
+  "chartHelp": "Line ek healthy adult ka risk score hai, 0 se 100 tak. Rangeen bands level dikhate hain. Dashed lines warning aur sabse bure ghante ko dikhati hain. Time mein aage-peeche jaane ke liye chart par drag karein ya slider chalayein."
 }
