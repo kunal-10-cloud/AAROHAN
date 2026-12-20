@@ -1,52 +1,158 @@
 {
- "eyebrow": "Winter health early warning for North India",
- "hero": "Know 3 days early when winter air and cold will hurt your family.",
- "heroSub": "Aarohan reads air quality, cold and fog forecasts for your district and tells each family member what to do. Hospitals see the same warning and get ready.",
- "ctaFamily": "Set up my family (free)",
- "ctaHospital": "I work at a hospital",
- "ctaSignIn": "Sign in",
- "todayTitle": "Today in your city",
- "todayExample": "Example from 19 Nov 2026 (illustrative). Live numbers appear after you sign in.",
- "district": "District",
- "aqi": "AQI",
- "minTemp": "Coldest",
- "visibility": "Visibility",
- "howTitle": "How it works",
- "how1": "Tell us your district and who lives at home: age group and any long-term illness.",
- "how2": "Every hour we check air quality, cold, fog and smoke risk for the next 72 hours.",
- "how3": "You get a simple card for each person: safe, caution, high or danger, and what to do.",
- "familiesTitle": "For families",
- "families": [
-  "A 72-hour risk card for each family member",
-  "Clear steps: mask, stay in, ventilate the angithi",
-  "Nearby hospitals with open beds and oxygen status",
-  "One-tap SOS that reaches the nearest hospital"
- ],
- "hospitalsTitle": "For hospitals",
- "hospitals": [
-  "Expected patient surge for the next 7 days",
-  "Beds, ICU and oxygen in one shift update",
-  "How many at-risk people live nearby (counts only)",
-  "District officers see every hospital at once"
- ],
- "honestTitle": "Where the numbers come from",
- "honest": [
-  "Weather and air quality: Open-Meteo models (CAMS). These are modelled values, not a government station reading.",
-  "Hospital list and locations: OpenStreetMap.",
-  "Hospital beds and oxygen in this demo are sample data, marked \"Demo data\"."
- ],
- "badgesTitle": "Badges you will see",
- "badgeModelled": "Modelled: computed from forecasts, not measured on your street.",
- "badgeDemo": "Demo data: sample numbers for testing, not a real hospital.",
- "privacyTitle": "Your privacy",
- "privacy": [
-  "Your location is rounded to about 1 km before it leaves your phone.",
-  "Hospitals only see counts, such as \"12 elderly people nearby\". Never names.",
-  "Use nicknames like \"Papa\" or \"Riya\". We never ask for full names."
- ],
- "tmTitle": "Would it have worked?",
- "tmBody": "We replayed the January 2024 cold wave. In Kanpur, Aarohan would have warned families {{hours}} hours before the worst night.",
- "tmCta": "See the Time Machine",
- "finalTitle": "Start in 2 minutes",
- "finalBody": "No full names. No phone number needed to try."
+  "skip": "Skip to content",
+  "home": "Aarohan home",
+  "nav": {
+    "label": "Sections",
+    "product": "Product",
+    "how": "How it works",
+    "hospitals": "For hospitals",
+    "faq": "FAQ",
+    "signIn": "Sign in",
+    "start": "Get started"
+  },
+  "hero": {
+    "badge": "Winter early warning · North India",
+    "pre": "Know",
+    "accent": "three days early",
+    "post": "when winter will hurt your family.",
+    "sub": "Aarohan reads air quality, cold and fog forecasts for your district and tells each person at home what to do. Hospitals see the same warning and get ready.",
+    "ctaFamily": "Set up my family, free",
+    "ctaHospital": "I work at a hospital",
+    "note": "No full names. No phone number needed to try."
+  },
+  "live": {
+    "label": "Example snapshot",
+    "aqi": "AQI",
+    "coldest": "Coldest",
+    "district": "District",
+    "source": "Modelled values from 19 Nov 2026, shown because live data needs sign-in.",
+    "vis": "Visibility"
+  },
+  "mock": {
+    "family": "Sunita's family",
+    "when": "Wed 17 Jan · next 72 h",
+    "illustrative": "Illustrative",
+    "dadi": "Dadi",
+    "dadiMeta": "76 · asthma",
+    "dadiDo": "Keep her inside and warm. No angithi in a closed room.",
+    "riya": "Riya",
+    "riyaMeta": "6",
+    "riyaDo": "Keep her home tomorrow morning.",
+    "papa": "Papa",
+    "papaMeta": "45",
+    "papaDo": "Mask on the scooter in the morning.",
+    "hospital": "District Hospital, Kanpur",
+    "hospitalDo": "24 beds held for breathing cases",
+    "fog": "Fog under 150 m",
+    "fogWhen": "Wed, 05:00 IST"
+  },
+  "districts": "Forecasts for every district we cover",
+  "statement": "Smog, cold and fog show up in forecasts days before they show up in emergency rooms. Aarohan turns those days into time to act.",
+  "product": {
+    "label": "Product",
+    "title": "Everything a family needs before a bad winter night.",
+    "forecastT": "A 72-hour card for every person",
+    "forecastB": "Risk for each person, from their age and health, hour by hour.",
+    "actionsT": "Plain steps, not numbers",
+    "actionsB": "Mask, stay in, ventilate the angithi.",
+    "actions": [
+      "Mask outside before 10 am",
+      "Keep windows shut tonight",
+      "Ventilate the angithi"
+    ],
+    "nearbyT": "Open beds and oxygen nearby",
+    "nearbyB": "See which hospitals near you have room.",
+    "sosT": "One-tap SOS",
+    "sosB": "Reaches the nearest hospital.",
+    "privacyT": "Private by default",
+    "privacyB": "Location rounded to about 1 km on your phone. Hospitals only see counts, never names.",
+    "langT": "Speaks your language",
+    "langB": "Hindi, English or Hinglish. Switch any time.",
+    "beds": "beds",
+    "oxygen": "Oxygen OK",
+    "demo": "Demo data"
+  },
+  "how": {
+    "label": "How it works",
+    "title": "Three steps. Two minutes.",
+    "s1t": "Tell us who lives at home",
+    "s1b": "Your district, each person's age group and any long-term illness. Nicknames are fine.",
+    "s2t": "We watch the next 72 hours",
+    "s2b": "Every hour we check air quality, cold, fog and smoke risk for your district.",
+    "s3t": "Each person gets a card",
+    "s3b": "Safe, caution, high or danger, with what to do and when.",
+    "formDistrict": "District",
+    "add": "Add a person",
+    "aqi": "Air",
+    "cold": "Cold",
+    "fog": "Fog",
+    "now": "Now"
+  },
+  "stats": {
+    "label": "In numbers",
+    "h72": "hours ahead, updated every hour",
+    "h43": "hours of warning in the January 2024 Kanpur replay",
+    "l3": "languages: Hindi, English and Hinglish",
+    "km1": "km: how far we round your location"
+  },
+  "hosp": {
+    "label": "For hospitals",
+    "title": "The same warning, days before the rush.",
+    "items": [
+      "Expected patient surge for the next 7 days",
+      "Beds, ICU and oxygen in one shift update",
+      "How many at-risk people live nearby (counts only)",
+      "District officers see every hospital at once"
+    ],
+    "cta": "I work at a hospital",
+    "chart": "Expected admissions vs. beds",
+    "capacity": "Beds"
+  },
+  "tm": {
+    "label": "Time Machine",
+    "title": "Would it have worked?",
+    "body": "We replayed the January 2024 cold wave with only the data available at the time. In Kanpur, Aarohan would have warned families {{hours}} hours before the worst night.",
+    "cta": "Open the Time Machine",
+    "unit": "hours of warning"
+  },
+  "faq": {
+    "label": "FAQ",
+    "title": "Questions, answered.",
+    "items": [
+      [
+        "Where do the numbers come from?",
+        "Weather and air quality come from Open-Meteo models (CAMS). They are modelled values, not a government station reading. Hospital locations come from OpenStreetMap."
+      ],
+      [
+        "Is it free for families?",
+        "Yes. Setting up your family is free."
+      ],
+      [
+        "What do you know about my family?",
+        "Only the nicknames, age groups and long-term illnesses you add. We never ask for full names, and your location is rounded to about 1 km before it leaves your phone."
+      ],
+      [
+        "What do hospitals see?",
+        "Counts, such as \"12 elderly people nearby\". Never names."
+      ],
+      [
+        "Which languages does it speak?",
+        "Hindi, English and Hinglish. Switch any time from the top of the page."
+      ],
+      [
+        "Are the hospital numbers real?",
+        "In this demo, hospital beds and oxygen are sample data and are marked \"Demo data\"."
+      ]
+    ]
+  },
+  "final": {
+    "title": "Start in two minutes.",
+    "body": "No full names. No phone number needed to try."
+  },
+  "level": {
+    "safe": "Safe",
+    "caution": "Caution",
+    "high": "High",
+    "danger": "Danger"
+  }
 }

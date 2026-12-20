@@ -44,9 +44,10 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        {/* the landing page brings its own header and footer */}
+        <Route path="/" element={getSession() ? <Home /> : <Landing />} />
+        <Route path="/about" element={<Landing />} />
         <Route element={<Layout />}>
-          <Route path="/" element={getSession() ? <Home /> : <Landing />} />
-          <Route path="/about" element={<Landing />} />
           <Route path="/login" element={<Login />} />
           {AREAS.map((a) => <Route key={a} path={`/${a}/*`} element={<AreaPage area={a} />} />)}
           <Route path="/signup" element={<Signup />} />

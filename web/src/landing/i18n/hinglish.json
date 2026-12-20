@@ -1,52 +1,158 @@
 {
- "eyebrow": "North India ke liye sardi ki health early warning",
- "hero": "Sardi ki hawa aur thand se family ko khatra ho, toh 3 din pehle jaaniye.",
- "heroSub": "Aarohan aapke district ki hawa, thand aur fog ka forecast dekh kar har family member ko batata hai kya karna hai. Hospitals ko bhi wahi warning milti hai taaki woh ready rahein.",
- "ctaFamily": "Meri family jodein (free)",
- "ctaHospital": "Main hospital mein kaam karta/karti hoon",
- "ctaSignIn": "Sign in",
- "todayTitle": "Aaj aapke shehar mein",
- "todayExample": "19 Nov 2026 ka example (sirf samjhane ke liye). Sign in ke baad live numbers dikhenge.",
- "district": "District",
- "aqi": "AQI",
- "minTemp": "Sabse thanda",
- "visibility": "Visibility",
- "howTitle": "Yeh kaise kaam karta hai",
- "how1": "Apna district aur ghar ke log batayiye: umar aur koi purani bimari.",
- "how2": "Hum har ghante agle 72 ghanton ki hawa, thand, fog aur dhuein ka khatra check karte hain.",
- "how3": "Har insaan ke liye ek simple card: safe, caution, high ya danger, aur kya karna hai.",
- "familiesTitle": "Families ke liye",
- "families": [
-  "Har member ke liye 72 ghante ka risk card",
-  "Saaf steps: mask, ghar mein rahein, angithi ke saath hawa aane dein",
-  "Paas ke hospitals, khaali beds aur oxygen status",
-  "Ek tap SOS jo sabse paas ke hospital tak pahunche"
- ],
- "hospitalsTitle": "Hospitals ke liye",
- "hospitals": [
-  "Agle 7 din mein kitne patients badh sakte hain",
-  "Beds, ICU aur oxygen ek shift update mein",
-  "Paas mein kitne risk wale log rehte hain (sirf ginti)",
-  "District officers saare hospitals ek saath dekhte hain"
- ],
- "honestTitle": "Numbers kahan se aate hain",
- "honest": [
-  "Mausam aur hawa: Open-Meteo models (CAMS). Yeh modelled values hain, sarkari station reading nahi.",
-  "Hospital list aur location: OpenStreetMap.",
-  "Is demo mein hospital beds aur oxygen sample data hai, \"Demo data\" likha hota hai."
- ],
- "badgesTitle": "Yeh badges dikhenge",
- "badgeModelled": "Modelled: forecast se nikala gaya, aapki gali mein naapa nahi gaya.",
- "badgeDemo": "Demo data: testing ke liye sample, asli hospital nahi.",
- "privacyTitle": "Aapki privacy",
- "privacy": [
-  "Aapki location phone se nikalne se pehle lagbhag 1 km tak round ho jaati hai.",
-  "Hospitals sirf ginti dekhte hain, jaise \"paas mein 12 buzurg\". Naam kabhi nahi.",
-  "\"Papa\" ya \"Riya\" jaise nickname likhein. Hum full name kabhi nahi maangte."
- ],
- "tmTitle": "Kya yeh sach mein kaam karta?",
- "tmBody": "Humne January 2024 ki cold wave replay ki. Kanpur mein Aarohan sabse thandi raat se {{hours}} ghante pehle families ko warn kar deta.",
- "tmCta": "Time Machine dekhein",
- "finalTitle": "2 minute mein shuru karein",
- "finalBody": "Full name nahi chahiye. Try karne ke liye phone number bhi nahi."
+  "skip": "Content par jaayein",
+  "home": "Aarohan home",
+  "nav": {
+    "label": "Sections",
+    "product": "Product",
+    "how": "Kaise kaam karta hai",
+    "hospitals": "Hospitals ke liye",
+    "faq": "FAQ",
+    "signIn": "Sign in",
+    "start": "Shuru karein"
+  },
+  "hero": {
+    "badge": "Sardi ki early warning · North India",
+    "pre": "Sardi ki hawa aur thand se family ko khatra ho, toh",
+    "accent": "3 din pehle",
+    "post": "jaaniye.",
+    "sub": "Aarohan aapke district ki hawa, thand aur fog ka forecast dekh kar ghar ke har insaan ko batata hai kya karna hai. Hospitals ko bhi wahi warning milti hai taaki woh ready rahein.",
+    "ctaFamily": "Meri family jodein, free",
+    "ctaHospital": "Main hospital mein kaam karta/karti hoon",
+    "note": "Full name nahi chahiye. Try karne ke liye phone number bhi nahi."
+  },
+  "live": {
+    "label": "Example snapshot",
+    "aqi": "AQI",
+    "coldest": "Sabse thanda",
+    "district": "District",
+    "source": "19 Nov 2026 ke modelled numbers. Live data ke liye sign in karein.",
+    "vis": "Visibility"
+  },
+  "mock": {
+    "family": "Sunita ki family",
+    "when": "Wed 17 Jan · agle 72 ghante",
+    "illustrative": "Example",
+    "dadi": "Dadi",
+    "dadiMeta": "76 · asthma",
+    "dadiDo": "Unhe andar aur garam rakhein. Band kamre mein angithi nahi.",
+    "riya": "Riya",
+    "riyaMeta": "6",
+    "riyaDo": "Kal subah use ghar par rakhein.",
+    "papa": "Papa",
+    "papaMeta": "45",
+    "papaDo": "Subah scooter par mask pehnein.",
+    "hospital": "District Hospital, Kanpur",
+    "hospitalDo": "Saans ke patients ke liye 24 beds ready",
+    "fog": "Fog 150 m se kam",
+    "fogWhen": "Wed, 05:00 IST"
+  },
+  "districts": "Hamare har district ka forecast",
+  "statement": "Smog, thand aur fog hospital pahunchne se kai din pehle forecast mein dikh jaate hain. Aarohan un dino ko taiyari ka time bana deta hai.",
+  "product": {
+    "label": "Product",
+    "title": "Sardi ki buri raat se pehle family ko jo chahiye, sab ek jagah.",
+    "forecastT": "Har insaan ke liye 72 ghante ka card",
+    "forecastB": "Umar aur health ke hisaab se, har ghante ka risk.",
+    "actionsT": "Numbers nahi, saaf steps",
+    "actionsB": "Mask, ghar mein rahein, angithi ke saath hawa aane dein.",
+    "actions": [
+      "Subah 10 baje se pehle bahar mask",
+      "Aaj raat khidkiyan band rakhein",
+      "Angithi ke saath hawa aane dein"
+    ],
+    "nearbyT": "Paas mein khaali beds aur oxygen",
+    "nearbyB": "Dekhiye kis hospital mein jagah hai.",
+    "sosT": "Ek tap SOS",
+    "sosB": "Sabse paas ke hospital tak pahunchta hai.",
+    "privacyT": "Privacy pehle",
+    "privacyB": "Aapki location phone par hi lagbhag 1 km tak round. Hospitals sirf ginti dekhte hain, naam kabhi nahi.",
+    "langT": "Aapki bhasha mein",
+    "langB": "Hindi, English ya Hinglish. Kabhi bhi badlein.",
+    "beds": "beds",
+    "oxygen": "Oxygen OK",
+    "demo": "Demo data"
+  },
+  "how": {
+    "label": "Kaise kaam karta hai",
+    "title": "Teen steps. Do minute.",
+    "s1t": "Batayiye ghar mein kaun rehta hai",
+    "s1b": "Aapka district, har insaan ki umar aur koi purani bimari. Nickname chalega.",
+    "s2t": "Hum agle 72 ghante dekhte hain",
+    "s2b": "Hum har ghante aapke district ki hawa, thand, fog aur dhuein ka khatra check karte hain.",
+    "s3t": "Har insaan ko ek card",
+    "s3b": "Safe, caution, high ya danger, aur kya karna hai, kab karna hai.",
+    "formDistrict": "District",
+    "add": "Insaan jodein",
+    "aqi": "Hawa",
+    "cold": "Thand",
+    "fog": "Fog",
+    "now": "Abhi"
+  },
+  "stats": {
+    "label": "Numbers mein",
+    "h72": "ghante aage tak, har ghante update",
+    "h43": "ghante pehle warning, January 2024 Kanpur replay mein",
+    "l3": "bhashayein: Hindi, English aur Hinglish",
+    "km1": "km: aapki location itni round hoti hai"
+  },
+  "hosp": {
+    "label": "Hospitals ke liye",
+    "title": "Wahi warning, rush se kai din pehle.",
+    "items": [
+      "Agle 7 din mein kitne patients badh sakte hain",
+      "Beds, ICU aur oxygen ek shift update mein",
+      "Paas mein kitne risk wale log rehte hain (sirf ginti)",
+      "District officers saare hospitals ek saath dekhte hain"
+    ],
+    "cta": "Main hospital mein kaam karta/karti hoon",
+    "chart": "Expected admissions vs. beds",
+    "capacity": "Beds"
+  },
+  "tm": {
+    "label": "Time Machine",
+    "title": "Kya yeh sach mein kaam karta?",
+    "body": "Humne January 2024 ki cold wave us time ke data se replay ki. Kanpur mein Aarohan sabse thandi raat se {{hours}} ghante pehle families ko warn kar deta.",
+    "cta": "Time Machine kholein",
+    "unit": "ghante pehle warning"
+  },
+  "faq": {
+    "label": "FAQ",
+    "title": "Aapke sawaal, jawaab ke saath.",
+    "items": [
+      [
+        "Numbers kahan se aate hain?",
+        "Mausam aur hawa Open-Meteo models (CAMS) se. Yeh modelled values hain, sarkari station ki reading nahi. Hospitals ki location OpenStreetMap se."
+      ],
+      [
+        "Kya families ke liye free hai?",
+        "Haan. Family jodna free hai."
+      ],
+      [
+        "Aap meri family ke baare mein kya jaante hain?",
+        "Sirf woh nicknames, umar aur purani bimariyan jo aap jodte hain. Hum full name kabhi nahi maangte, aur aapki location phone se nikalne se pehle lagbhag 1 km tak round ho jaati hai."
+      ],
+      [
+        "Hospitals kya dekhte hain?",
+        "Sirf ginti, jaise \"paas mein 12 buzurg\". Naam kabhi nahi."
+      ],
+      [
+        "Yeh kaunsi bhashaon mein hai?",
+        "Hindi, English aur Hinglish. Page ke upar se kabhi bhi badlein."
+      ],
+      [
+        "Kya hospital ke numbers asli hain?",
+        "Is demo mein hospital beds aur oxygen sample data hain, aur un par \"Demo data\" likha hota hai."
+      ]
+    ]
+  },
+  "final": {
+    "title": "Do minute mein shuru karein.",
+    "body": "Full name nahi chahiye. Try karne ke liye phone number bhi nahi."
+  },
+  "level": {
+    "safe": "Safe",
+    "caution": "Caution",
+    "high": "High",
+    "danger": "Danger"
+  }
 }
