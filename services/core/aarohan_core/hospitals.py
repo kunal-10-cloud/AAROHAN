@@ -9,8 +9,6 @@ OXYGEN = {"ok", "low", "critical"}
 BLOOD_GROUPS = {"A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"}
 SUPPLIES = {"nebulisers", "inhalers", "fluVaccines", "antivirals", "blankets", "warmers"}
 LOGISTICS = ("staffOnDuty", "blood", "supplies")  # optional shift-update sections (P11 logistics, D-18/D-19)
-AMB_TYPES = {"BLS", "ALS", "PTV"}
-AMB_STATUS = {"available", "onTrip", "out"}
 NEEDS = {"icu", "oxygen", "general"}
 URGENCY = {"critical", "urgent", "routine"}
 TRANSFER_MOVES = {"requested": {"accepted", "rejected", "cancelled"}, "accepted": {"in_transit", "cancelled"},
@@ -88,14 +86,6 @@ def check_shift_update(data: dict) -> dict:
         only(data.get(section, {}), keys)
         for k, v in data.get(section, {}).items():
             count(v, f"{section}.{k}")
-    return data
-
-
-def check_ambulance(data: dict) -> dict:
-    only(data, {"regNo", "type", "status"}, {"regNo", "type", "status"})
-    string(data["regNo"], "regNo", 20, 1)
-    enum(data["type"], "type", AMB_TYPES)
-    enum(data["status"], "status", AMB_STATUS)
     return data
 
 

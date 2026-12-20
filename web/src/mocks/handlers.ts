@@ -45,9 +45,7 @@ import acceptTransfer from '../../../contracts/fixtures/acceptTransfer.json'
 import createTransfer from '../../../contracts/fixtures/createTransfer.json'
 import getHospitalSnapshot from '../../../contracts/fixtures/getHospitalSnapshot.json'
 import getTransferCandidates from '../../../contracts/fixtures/getTransferCandidates.json'
-import listAmbulances from '../../../contracts/fixtures/listAmbulances.json'
 import listTransfers from '../../../contracts/fixtures/listTransfers.json'
-import putAmbulance from '../../../contracts/fixtures/putAmbulance.json'
 import rejectTransfer from '../../../contracts/fixtures/rejectTransfer.json'
 import updateTransferStatus from '../../../contracts/fixtures/updateTransferStatus.json'
 
@@ -107,8 +105,6 @@ handlers.push(
 
 handlers.push(
   http.get('*/hospitals/:hospitalId/snapshot', json(getHospitalSnapshot)),
-  http.get('*/hospitals/:hospitalId/ambulances', json(listAmbulances)),
-  http.put('*/hospitals/:hospitalId/ambulances/:ambulanceId', json(putAmbulance)),
   http.get('*/hospitals/:hospitalId/transfer-candidates', json(getTransferCandidates)),
   http.get('*/hospitals/:hospitalId/transfers', ({ request, params }) => {
     const incoming = new URL(request.url).searchParams.get('direction') !== 'outgoing'

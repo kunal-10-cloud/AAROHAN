@@ -11,14 +11,13 @@ import Landing from './landing'
 // Role areas are lazy so the landing/login path does not download maplibre-gl or the dashboards.
 const CitizenApp = lazy(() => import('./citizen'))
 const HospitalApp = lazy(() => import('./hospital'))
-const CrewApp = lazy(() => import('./hospital').then((m) => ({ default: m.CrewApp })))
 const AdminApp = lazy(() => import('./admin'))
 const Approvals = lazy(() => import('./admin').then((m) => ({ default: m.Approvals })))
 const Signup = lazy(() => import('./admin').then((m) => ({ default: m.Signup })))
 const DistrictApp = lazy(() => import('./district'))
 const TimeMachine = lazy(() => import('./timemachine'))
 
-const AREAS: Area[] = ['citizen', 'hospital', 'ambulance', 'district', 'authority', 'admin']
+const AREAS: Area[] = ['citizen', 'hospital', 'district', 'authority', 'admin']
 
 function Loading() {
   const { t } = useTranslation()
@@ -32,7 +31,6 @@ function AreaPage({ area }: { area: Area }) {
   if (AREA_OF[s.role] !== area) return <Navigate to={`/${AREA_OF[s.role]}`} replace />
   if (area === 'citizen') return <CitizenApp />
   if (area === 'hospital') return <HospitalApp />
-  if (area === 'ambulance') return <CrewApp />
   if (area === 'admin') return <AdminApp />
   if (area === 'district') return <DistrictApp />
   return (

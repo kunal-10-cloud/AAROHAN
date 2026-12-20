@@ -605,7 +605,6 @@ Resources:
         - DynamoDBReadPolicy: { TableName: !Ref HospitalsTable }
         - DynamoDBReadPolicy: { TableName: !Ref HospitalSnapshotTable }
         - DynamoDBReadPolicy: { TableName: !Ref HospitalUpdatesTable }
-        - DynamoDBCrudPolicy: { TableName: !Ref AmbulancesTable }
         - DynamoDBCrudPolicy: { TableName: !Ref TransfersTable }
         - Statement:
             - Effect: Allow
@@ -618,12 +617,6 @@ Resources:
         Snapshot:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Path: "/hospitals/{hospitalId}/snapshot", Method: GET }
-        ListAmbulances:
-          Type: HttpApi
-          Properties: { ApiId: !Ref Api, Path: "/hospitals/{hospitalId}/ambulances", Method: GET }
-        PutAmbulance:
-          Type: HttpApi
-          Properties: { ApiId: !Ref Api, Path: "/hospitals/{hospitalId}/ambulances/{ambulanceId}", Method: PUT }
         Candidates:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Path: "/hospitals/{hospitalId}/transfer-candidates", Method: GET }
@@ -642,18 +635,6 @@ Resources:
         TransferStatus:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Path: "/transfers/{transferId}/status", Method: POST }
-
-  AmbulancesTable:
-    Type: AWS::DynamoDB::Table
-    Properties:
-      TableName: !Sub "aarohan-${Env}-Ambulances"
-      BillingMode: PAY_PER_REQUEST
-      AttributeDefinitions:
-        - { AttributeName: hospitalId, AttributeType: S }
-        - { AttributeName: sk, AttributeType: S }
-      KeySchema:
-        - { AttributeName: hospitalId, KeyType: HASH }
-        - { AttributeName: sk, KeyType: RANGE }
 
   TransfersTable:
     Type: AWS::DynamoDB::Table
