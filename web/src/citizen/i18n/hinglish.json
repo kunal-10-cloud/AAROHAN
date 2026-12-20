@@ -514,19 +514,26 @@
     "needPlace": "Aage badhne ke liye jagah chunein."
   },
   "loc": {
-    "why": "Aapki location sirf ghar ki hawa aur paas ke hospital dikhane ke liye hai. Ise lagbhag 1 km tak round kiya jaata hai aur kisi ko nahi dikhaya jaata.",
+    "why": "Hum aapki location sirf aapke ilaake ki hawa aur paas ke hospital dikhane ke liye use karte hain. Ise lagbhag 1 km tak round karke rakhte hain aur kisi ko nahi dikhate.",
     "gps": "Meri abhi ki location lein",
     "denied": "Location band hai. Apna ilaaka search karein ya map par chunein.",
-    "search": "Ilaaka ya zila search karein",
+    "search": "Apna ilaaka, shehar ya zila search karein",
     "searchHelp": "Shehar ya zile ka naam likhein.",
-    "searchPlaceholder": "Jaise, Kanpur",
+    "searchPlaceholder": "Jaise, Govind Nagar Kanpur",
     "noMatch": "Koi ilaaka nahi mila",
     "pickOnMap": "Map par chunein",
     "hideMap": "Map chhupayein",
     "mapHelp": "Map par wahan dabayein jahan aap rehte hain. Hum ise lagbhag 1 km tak round karte hain.",
     "mapLabel": "Map. Jagah chunne ke liye dabayein.",
     "chosenPoint": "Chuna gaya: {{district}} ke paas ({{lat}}, {{lon}})",
-    "chosenDistrict": "Chuna gaya: {{district}} zila"
+    "chosenDistrict": "Chuna gaya: {{district}} zila",
+    "whyLabel": "Hum location kyun poochte hain",
+    "results": "Jagahen",
+    "searchFailed": "Abhi search available nahi hai. Apni location use karein ya pin khiskaayein.",
+    "finding": "Jagah ka naam dhoondh rahe hain…",
+    "accuracy": "lagbhag {{m}} m tak sahi",
+    "dragHelp": "Theek nahi hai? Pin ko khiskaayein ya map par apne ghar par tap karein.",
+    "pickFirst": "Map par dekhne ke liye apni location use karein ya apna ilaaka search karein."
   },
   "hist": {
     "how": "{{name}} ki health history kaise jodein",
@@ -690,5 +697,11 @@
     "danger": "Aaj aapke parivar ke liye danger",
     "main": "Mukhya chinta: {{name}} ke liye {{hazard}}",
     "what": "Kya karein"
+  },
+  "hp": {
+    "title": "{{names}} ki health history jodein",
+    "text": "Jab tak Saathi ko purani bimaariyon ke baare mein nahi pata, woh general salaah deta hai. Report upload karein ya kuch aasaan sawaalon ke jawab dein; lagbhag ek minute lagta hai.",
+    "upload": "Report upload karein",
+    "questions": "Sawaalon ke jawab dein"
   }
 }

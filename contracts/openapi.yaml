@@ -636,6 +636,7 @@ components:
         districtId: {$ref: '#/components/schemas/DistrictId'}
         heating: {$ref: '#/components/schemas/Heating'}
         name: {type: string, maxLength: 60}
+        placeName: {type: string, maxLength: 80, description: Locality name for home as the family chose or confirmed it}
         lat: {type: number, minimum: 6, maximum: 38, description: 'Optional home location, stored rounded to 2 decimals (~1 km); used only for hospital catchment counts'}
         lon: {type: number, minimum: 68, maximum: 98}
     HouseholdPatch:
@@ -646,6 +647,7 @@ components:
         districtId: {$ref: '#/components/schemas/DistrictId'}
         heating: {$ref: '#/components/schemas/Heating'}
         name: {type: string, maxLength: 60}
+        placeName: {type: string, maxLength: 80, description: Locality name for home as the family chose or confirmed it}
         lat: {type: number, minimum: 6, maximum: 38, description: 'Optional home location, stored rounded to 2 decimals (~1 km); used only for hospital catchment counts'}
         lon: {type: number, minimum: 68, maximum: 98}
     Household:
@@ -658,6 +660,7 @@ components:
         districtId: {$ref: '#/components/schemas/DistrictId'}
         heating: {$ref: '#/components/schemas/Heating'}
         name: {type: string}
+        placeName: {type: string}
         lat: {type: number, minimum: 6, maximum: 38, description: 'Optional home location, stored rounded to 2 decimals (~1 km); used only for hospital catchment counts'}
         lon: {type: number, minimum: 68, maximum: 98}
         members: {type: array, maxItems: 8, items: {$ref: '#/components/schemas/Member'}}

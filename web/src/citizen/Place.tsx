@@ -22,9 +22,9 @@ export function useViewPoint(h: Household): Pos & { isHome: boolean; source: 'ho
   const [away] = useContext(Ctx)
   if (away) {
     const d = districtOf(away.districtId)
-    return { lat: away.lat ?? d?.lat ?? 0, lon: away.lon ?? d?.lon ?? 0, isHome: false, source: away.lat != null ? 'home' : 'district', name: d?.name ?? '' }
+    return { lat: away.lat ?? d?.lat ?? 0, lon: away.lon ?? d?.lon ?? 0, isHome: false, source: away.lat != null ? 'home' : 'district', name: away.placeName ?? d?.name ?? '' }
   }
-  return { ...homePoint(h), isHome: true, name: districtOf(h.districtId)?.name ?? '' }
+  return { ...homePoint(h), isHome: true, name: h.placeName ?? districtOf(h.districtId)?.name ?? '' }
 }
 
 /** "Viewing: Home / another area" with a picker. Changing area never changes the saved home unless asked. */
@@ -33,11 +33,11 @@ export function PlaceSwitcher({ household }: { household: Household }) {
   const [away, setAway] = useContext(Ctx)
   const set = useSetHousehold()
   const [open, setOpen] = useState(false)
-  const [draft, setDraft] = useState<Spot>(away ?? { districtId: household.districtId, lat: household.lat, lon: household.lon })
+  const [draft, setDraft] = useState<Spot>(away ?? { districtId: household.districtId, lat: household.lat, lon: household.lon, placeName: household.placeName })
   const vp = useViewPoint(household)
   const saveHome = useMutation({
-    mutationFn: (v: Spot) => api<Household>(`/households/${household.householdId}`, { method: 'PATCH', body: JSON.stringify({ districtId: v.districtId, lat: v.lat, lon: v.lon }) }),
-    onSuccess: (_r, v) => { set((x) => ({ ...x, districtId: v.districtId, lat: v.lat ?? x.lat, lon: v.lon ?? x.lon })); setAway(null); setOpen(false) },
+    mutationFn: (v: Spot) => api<Household>(`/households/${household.householdId}`, { method: 'PATCH', body: JSON.stringify({ districtId: v.districtId, lat: v.lat, lon: v.lon, placeName: v.placeName }) }),
+    onSuccess: (_r, v) => { set((x) => ({ ...x, districtId: v.districtId, lat: v.lat ?? x.lat, lon: v.lon ?? x.lon, placeName: v.placeName ?? x.placeName })); setAway(null); setOpen(false) },
   })
   return (
     <div className={cx(s.row, s.between)} style={{ padding: 'var(--gap-2) var(--gap-3)', border: '1px solid var(--border)', borderRadius: 'var(--radius-panel)', background: 'var(--surface)' }}>
@@ -47,7 +47,7 @@ export function PlaceSwitcher({ household }: { household: Household }) {
       </p>
       <span className={s.row}>
         {!vp.isHome && <Button size="sm" variant="ghost" onClick={() => setAway(null)}>{t('place.backHome')}</Button>}
-        <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (o) setDraft(away ?? { districtId: household.districtId, lat: household.lat, lon: household.lon }) }}>
+        <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (o) setDraft(away ?? { districtId: household.districtId, lat: household.lat, lon: household.lon, placeName: household.placeName }) }}>
           <Button size="sm" variant="secondary" onClick={() => setOpen(true)}><MapPin {...icon} />{t('place.change')}</Button>
           <DialogContent title={t('place.title')} description={t('place.intro')}>
             <div className={s.stack}>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
-import { AlertTriangle, Building2, ChevronRight, CircleAlert, Flame, Navigation, OctagonAlert, Phone, RefreshCw, ShieldCheck, Sparkles, Stethoscope } from 'lucide-react'
+import { AlertTriangle, Building2, ChevronRight, CircleAlert, ClipboardList, FileUp, Flame, ListChecks, Navigation, OctagonAlert, Phone, RefreshCw, ShieldCheck, Sparkles, Stethoscope } from 'lucide-react'
 import { Button } from '@/components/arc/button/button'
 import { Alert } from '@/components/arc/alert/alert'
 import { InfoTip, QueryView, StatusMark, cx, s, icon, type Tone } from '@/theme/kit'
@@ -185,6 +185,23 @@ function StatusHero({ household }: { household: Household }) {
   )
 }
 
+/** Asks for health history until every member has it: personal advice depends on it. */
+function HistoryPrompt({ household }: { household: Household }) {
+  const { t } = useTranslation('citizen')
+  const missing = household.members.filter((m) => !m.history?.answered)
+  if (!missing.length) return null
+  return (
+    <section className={cx(s.card, s.edge, s.caution, s.stackSm)} aria-labelledby="hp-h">
+      <h2 id="hp-h" className={cx(s.h3, s.row)}><ClipboardList {...icon} color="var(--status-caution)" />{t('hp.title', { names: missing.map((m) => m.nickname).join(', ') })}</h2>
+      <p className={s.body}>{t('hp.text')}</p>
+      <div className={s.row}>
+        <Link to="household#hist-h" className={s.btnLink}><FileUp {...icon} />{t('hp.upload')}</Link>
+        <Link to="household#hist-h" className={s.btnLink}><ListChecks {...icon} />{t('hp.questions')}</Link>
+      </div>
+    </section>
+  )
+}
+
 export default function Home({ household }: { household: Household }) {
   const { t } = useTranslation('citizen')
   const risk = useRisk(household.householdId)
@@ -203,6 +220,7 @@ export default function Home({ household }: { household: Household }) {
       </header>
       <StatusHero household={household} />
       <Warnings household={household} />
+      <HistoryPrompt household={household} />
       <PlaceSwitcher household={household} />
       {!vp.isHome && <p className={s.small} role="note">{t('place.awayNote')}</p>}
 
