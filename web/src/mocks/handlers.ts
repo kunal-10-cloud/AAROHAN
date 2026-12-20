@@ -17,6 +17,10 @@ import ackSos from '../../../contracts/fixtures/ackSos.json'
 import addMember from '../../../contracts/fixtures/addMember.json'
 import createHousehold from '../../../contracts/fixtures/createHousehold.json'
 import createSos from '../../../contracts/fixtures/createSos.json'
+import uploadMedicalRecord from '../../../contracts/fixtures/uploadMedicalRecord.json'
+import listMedicalRecords from '../../../contracts/fixtures/listMedicalRecords.json'
+import getAirAtPoint from '../../../contracts/fixtures/getAirAtPoint.json'
+import getRecommendations from '../../../contracts/fixtures/getRecommendations.json'
 import getCareAccess from '../../../contracts/fixtures/getCareAccess.json'
 import getHouseholdRisk from '../../../contracts/fixtures/getHouseholdRisk.json'
 import getMyHousehold from '../../../contracts/fixtures/getMyHousehold.json'
@@ -57,6 +61,11 @@ handlers.push(
   http.delete('*/households/:householdId/members/:memberId', () => new HttpResponse(null, { status: 204 })),
   http.get('*/households/:householdId/risk', json(getHouseholdRisk)),
   http.get('*/households/:householdId/care-access', json(getCareAccess)),
+  http.get('*/households/:householdId/members/:memberId/records', json(listMedicalRecords)),
+  http.post('*/households/:householdId/members/:memberId/records', () => HttpResponse.json(uploadMedicalRecord, { status: 201 })),
+  http.delete('*/households/:householdId/members/:memberId/records/:recordId', () => new HttpResponse(null, { status: 204 })),
+  http.get('*/households/:householdId/recommendations', json(getRecommendations)),
+  http.get('*/air', json(getAirAtPoint)),
   http.get('*/hospitals', json(listHospitals)),
   http.post('*/hospitals/:hospitalId/updates', json(postShiftUpdate)),
   http.get('*/hospitals/:hospitalId/sos', json(getSosInbox)),
@@ -131,4 +140,63 @@ handlers.push(
       reply: hi ? 'Papa: बहुत खतरा (80/100)। सुबह और रात को बहुत ठंड है।' : 'Papa: danger (80/100). It is very cold, especially early morning and night.' })
   }),
   http.get('*/households/:householdId/advice', json(getHouseholdAdvice)),
+)
+
+// Stateful family for "new family" sign-ins (sub demo-new-*), so onboarding can be walked end to end with mocks.
+// Seeded demo families keep the fixture. Prepended so these win over the fixture handlers above.
+type MockHh = Omit<typeof createHousehold, 'members'> & { lat?: number; lon?: number; members: Record<string, unknown>[] }
+const families = new Map<string, MockHh>()
+const subOf = (r: Request) => {
+  try { return JSON.parse(atob((r.headers.get('Authorization') ?? '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub as string } catch { return '' }
+}
+const fresh = (r: Request) => subOf(r).startsWith('demo-new-')
+handlers.unshift(
+  http.get('*/households/me', ({ request }) => {
+    if (!fresh(request)) return HttpResponse.json(getMyHousehold)
+    const h = families.get(subOf(request))
+    return h ? HttpResponse.json(h) : HttpResponse.json({ error: { code: 'notFound', message: 'No household' } }, { status: 404 })
+  }),
+  http.post('*/households', async ({ request }) => {
+    const h = { ...createHousehold, ...(await request.json() as object), members: [] } as MockHh
+    if (fresh(request)) families.set(subOf(request), h)
+    return HttpResponse.json(h, { status: 201 })
+  }),
+  http.patch('*/households/:householdId', async ({ request }) => {
+    const h = families.get(subOf(request))
+    const body = await request.json() as object
+    if (h) Object.assign(h, body)
+    return HttpResponse.json(h ?? { ...getMyHousehold, ...body })
+  }),
+  http.post('*/households/:householdId/members', async ({ request }) => {
+    const m = { ...(await request.json() as object), memberId: `m_${Math.random().toString(36).slice(2, 8)}`, linkedUserId: null }
+    families.get(subOf(request))?.members.push(m)
+    return HttpResponse.json(m, { status: 201 })
+  }),
+  http.patch('*/households/:householdId/members/:memberId', async ({ request, params }) => {
+    const body = await request.json() as object
+    const h = families.get(subOf(request))
+    const m = h?.members.find((x) => x.memberId === params.memberId)
+    if (m) Object.assign(m, body)
+    return HttpResponse.json(m ?? { ...updateMember, ...body, memberId: params.memberId })
+  }),
+  http.delete('*/households/:householdId/members/:memberId', ({ request, params }) => {
+    const h = families.get(subOf(request))
+    if (h) h.members = h.members.filter((x) => x.memberId !== params.memberId)
+    return new HttpResponse(null, { status: 204 })
+  }),
+  // Air varies a little with the point, so switching area visibly changes the reading.
+  http.get('*/air', ({ request }) => {
+    const q = new URL(request.url).searchParams
+    const lat = Number(q.get('lat')), lon = Number(q.get('lon'))
+    const d = Math.round((lat - 26.5) * 25 + (lon - 80.3) * 6)
+    return HttpResponse.json({ ...getAirAtPoint, lat: Math.round(lat * 10) / 10, lon: Math.round(lon * 10) / 10,
+      hours: getAirAtPoint.hours.map((h) => ({ ...h, aqiIn: h.aqiIn == null ? null : Math.max(20, h.aqiIn + d) })) })
+  }),
+  // A file named with "scan" stays stored (no AI), to show the questions fallback.
+  http.post('*/households/:householdId/members/:memberId/records', async ({ request }) => {
+    const { fileName, contentType } = await request.json() as { fileName: string; contentType: string }
+    const stored = /scan/i.test(fileName)
+    return HttpResponse.json({ ...uploadMedicalRecord, recordId: `rec_${Date.now()}`, fileName, contentType,
+      status: stored ? 'stored' : 'readyForReview', suggestions: stored ? null : uploadMedicalRecord.suggestions }, { status: 201 })
+  }),
 )

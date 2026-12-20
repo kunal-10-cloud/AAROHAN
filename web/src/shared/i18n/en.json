@@ -65,5 +65,8 @@
       "district": "Kanpur district officer",
       "super": "Super admin"
     }
-  }
+  },
+  "theme": "Dark theme",
+  "lightTheme": "Light theme",
+  "darkTheme": "Dark theme"
 }

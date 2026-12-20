@@ -40,7 +40,8 @@ def test_household_view_strips_internal_fields():
               "isSynthetic": True},
              {"householdId": "h1", "sk": "member#M1", "lang": "hi", **MEMBER}]
     hh = household_view(items)
-    assert hh["members"] == [{"memberId": "M1", **MEMBER, "linkedUserId": None}] and "isSynthetic" not in hh
+    assert hh["members"] == [{"memberId": "M1", **MEMBER, "recordCount": 0, "linkedUserId": None}]
+    assert "isSynthetic" not in hh
     assert household_view([]) is None
 
 

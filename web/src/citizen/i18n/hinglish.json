@@ -111,7 +111,10 @@
     "actions": "Kya karein",
     "why": "Kyon?",
     "timeline": "Agle 72 ghante dekhein",
-    "noMembers": "Khatra dekhne ke liye sadasya jodein."
+    "noMembers": "Khatra dekhne ke liye sadasya jodein.",
+    "hello": "{{name}}: aaj",
+    "family": "Aaj aapka parivaar",
+    "editFamily": "Parivaar badlein"
   },
   "timeline": {
     "title": "{{name}}: agle 72 ghante",
@@ -437,5 +440,174 @@
     "s4Intro": "Yeh aapki family ka pehla risk card hai. Hum ise har ghante update karenge.",
     "goHome": "Family ke home page par jaayein",
     "back": "Peeche"
-  }
+  },
+  "empty": {
+    "title": "Abhi yahan kuch nahi hai"
+  },
+  "editName": "{{name}} badlein",
+  "removeName": "{{name}} hatayein",
+  "ob": {
+    "progress": "Setup progress",
+    "stepLocation": "Jagah",
+    "stepFamily": "Parivaar",
+    "stepHistory": "Health history",
+    "stepReview": "Check karein",
+    "locTitle": "Ghar kahan hai?",
+    "locIntro": "Isse hum aapke ghar ki hawa aur paas ke hospital dikhate hain.",
+    "famTitle": "Aapke saath kaun rehta hai?",
+    "famIntro": "Har vyakti jodein. Chhota naam kaafi hai.",
+    "histTitle": "Health history",
+    "histIntro": "Parcha ya report upload karein, ya kuch sawaalon ke jawab dein. Isse salah aapke hisaab se banti hai.",
+    "histLater": "Kisi ko abhi chhod sakte hain, baad mein Parivaar page se jodein.",
+    "revTitle": "Check karke poora karein",
+    "revIntro": "Kuch badalna ho to Edit dabayein.",
+    "revHome": "Ghar {{district}} ke paas (lagbhag 1 km)",
+    "revDistrict": "{{district}} zila (exact jagah nahi)",
+    "finish": "Setup poora karein",
+    "doneTitle": "Sab taiyaar hai",
+    "doneIntro": "Aapka home page taiyaar hai.",
+    "doneList": [
+      "Agle 72 ghante aapke ghar ki hawa",
+      "Har vyakti ke liye unki health ke hisaab se salah",
+      "Paas ke hospital, beds, ICU aur oxygen ke saath"
+    ],
+    "whichMember": "Parivaar ka sadasya",
+    "needPlace": "Aage badhne ke liye jagah chunein."
+  },
+  "loc": {
+    "why": "Aapki location sirf ghar ki hawa aur paas ke hospital dikhane ke liye hai. Ise lagbhag 1 km tak round kiya jaata hai aur kisi ko nahi dikhaya jaata.",
+    "gps": "Meri abhi ki location lein",
+    "denied": "Location band hai. Apna ilaaka search karein ya map par chunein.",
+    "search": "Ilaaka ya zila search karein",
+    "searchHelp": "Shehar ya zile ka naam likhein.",
+    "searchPlaceholder": "Jaise, Kanpur",
+    "noMatch": "Koi ilaaka nahi mila",
+    "pickOnMap": "Map par chunein",
+    "hideMap": "Map chhupayein",
+    "mapHelp": "Map par wahan dabayein jahan aap rehte hain. Hum ise lagbhag 1 km tak round karte hain.",
+    "mapLabel": "Map. Jagah chunne ke liye dabayein.",
+    "chosenPoint": "Chuna gaya: {{district}} ke paas ({{lat}}, {{lon}})",
+    "chosenDistrict": "Chuna gaya: {{district}} zila"
+  },
+  "hist": {
+    "how": "{{name}} ki health history kaise jodein",
+    "tabUpload": "Files upload karein",
+    "tabQuestions": "Sawaalon ke jawab dein",
+    "uploadIntro": "Parcha, test report ya discharge summary jodein. Hum usse bimaariyan suggest karenge, aap har ek confirm karein.",
+    "dropLabel": "Medical files jodein",
+    "dropText": "File yahan chhodein ya phone se chunein",
+    "dropNote": "PDF, JPG ya PNG, har file 4 MB tak",
+    "dropHover": "Upload ke liye chhodein",
+    "badType": "Sirf PDF, JPG ya PNG files",
+    "suggestTitle": "{{file}} mein mila",
+    "suggestIntro": "Sirf sahi waale par tick karein. Confirm se pehle kuch save nahi hota.",
+    "quote": "File se: “{{quote}}”",
+    "confirm": "Confirm karke save karein",
+    "skip": "Abhi nahi",
+    "storedTitle": "File save ho gayi",
+    "storedText": "File rakh li gayi hai par yahan padhi nahi ja saki. Kripya kuch sawaalon ke jawab dein.",
+    "toQuestions": "Sawaalon ke jawab dein",
+    "files": "Upload ki gayi files",
+    "noFiles": "Abhi koi file nahi",
+    "noFilesText": "Upload ki gayi files yahan dikhengi. Aap kabhi bhi hata sakte hain.",
+    "status": {
+      "stored": "Saved",
+      "readyForReview": "Padh li gayi",
+      "unreadable": "Padhi nahi ja saki"
+    },
+    "deleteFile": "{{file}} hatayein",
+    "privacy": "Files sirf aapke parivaar ke paas rehti hain. Hospitals ko kabhi nahi bheji jaatin.",
+    "qConditions": "Kya {{name}} ko inmein se kuch hai?",
+    "none": "Inmein se kuch nahi",
+    "qMore": "Kuch aur sawaal",
+    "smoker": "Ghar mein koi smoke karta hai",
+    "outdoor": "Bahar kaam karte hain ya two-wheeler se kaam par jaate hain",
+    "hospitalStay": "Pichhle 3 mahine mein hospital mein bharti rahe",
+    "note": "Aur kuch (zaroori nahi)",
+    "noteHelp": "Chhota, apne shabdon mein. 120 akshar tak.",
+    "save": "Jawab save karein",
+    "done": "History jodi gayi",
+    "notYet": "History nahi jodi",
+    "noneShort": "Koi lambi bimaari nahi",
+    "unknown": "Health history abhi nahi jodi"
+  },
+  "place": {
+    "viewingHome": "Dekh rahe hain: Ghar, {{name}}",
+    "viewingAway": "Dekh rahe hain: {{name}} (ghar nahi)",
+    "change": "Ilaaka badlein",
+    "backHome": "Ghar par lautein",
+    "title": "Doosra ilaaka dekhein",
+    "intro": "Kahin aur ki hawa aur hospital dekhein, jaise jahan koi rishtedaar rehta hai.",
+    "show": "Yeh ilaaka dikhayein",
+    "makeHome": "Ise mera ghar banayein",
+    "homeNote": "Ilaaka dekhne se aapka saved ghar nahi badalta.",
+    "awayNote": "Hawa aur hospital chune gaye ilaake ke hain. Parivaar ka khatra aur salah ghar ke hisaab se hi hain."
+  },
+  "air": {
+    "title": "Hawa ki quality",
+    "modelled": "Model se",
+    "source": {
+      "home": "Aapka ghar",
+      "district": "Zila headquarters"
+    },
+    "now": "Abhi {{name}} ke paas",
+    "peak": "Sabse kharab: {{aqi}}, {{day}} {{time}} baje",
+    "chartLabel": "Agle 72 ghante ka air quality index",
+    "time": "Samay",
+    "band": {
+      "safe": "Achhi",
+      "caution": "Theek-thaak",
+      "high": "Kharab",
+      "danger": "Bahut kharab"
+    },
+    "sourceNote": "Open-Meteo model se, station reading nahi. {{time}} par update.",
+    "emptyTitle": "Abhi hawa ki reading nahi",
+    "emptyText": "Is jagah ke liye abhi data nahi hai. Baad mein phir dekhein."
+  },
+  "recs": {
+    "title": "Saathi ki salah",
+    "ask": "Saathi se poochhein",
+    "everyone": "Sabke liye",
+    "personalised": "Aapke liye",
+    "general": "General",
+    "basis": "Aadhaar",
+    "addHistory": "{{name}} ke liye apni salah paane ko health history jodein",
+    "disclaimer": "Salah hawa, thand aur aapki confirm ki gayi health history par tay niyamon se banti hai. Yeh diagnosis nahi hai.",
+    "emptyTitle": "Abhi koi salah nahi",
+    "emptyText": "Hawa aur mausam theek hain. Shaam ko phir dekhein."
+  },
+  "hosp": {
+    "title": "Aapke paas ke hospital",
+    "all": "Sabhi hospital",
+    "near": "{{name}} ke sabse paas",
+    "emptyTitle": "Koi hospital nahi mila",
+    "emptyText": "Doosra ilaaka dekhein, ya emergency mein 108 par call karein."
+  },
+  "co": {
+    "title": "Aaj raat: dhuaan aur gas",
+    "level": {
+      "caution": "Dhyaan rakhein",
+      "high": "Zyada khatra",
+      "danger": "Khatra"
+    },
+    "text": {
+      "angithi": "Aap angithi jalate hain. Band kamre mein koyla jalne se carbon monoxide banti hai, jiski smell nahi aati.",
+      "gasGeyser": "Aap gas geyser chalate hain. Ise sirf khidki ya vent khula rakhkar chalayein.",
+      "other": "Model aaj raat carbon monoxide ka khatra dikha raha hai."
+    },
+    "tips": [
+      "Kuch bhi jalte samay khidki ya darwaza thoda khula rakhein",
+      "Angithi kamre mein rakhkar kabhi na soyein",
+      "Sir dard, chakkar ya ulti ho to bahar jaayein aur 108 par call karein"
+    ]
+  },
+  "profile": {
+    "intro": "Ghar, parivaar ke sadasya aur health history kabhi bhi badlein.",
+    "home": "Ghar ki jagah",
+    "history": "Health history",
+    "historyIntro": "Har vyakti ke liye file upload karein ya sawaalon ke jawab dein. History judne par salah aapke hisaab se banti hai.",
+    "update": "Update karein",
+    "close": "Band karein"
+  },
+  "optional": "optional"
 }

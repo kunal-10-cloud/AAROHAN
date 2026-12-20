@@ -1,10 +1,11 @@
-"""GET /households/{id}/risk, GET /meta/scoring, GET /districts/{id}/readings and GET /districts/{id}/trend."""
+"""GET /households/{id}/risk, GET /meta/scoring, GET /districts/{id}/readings, GET /districts/{id}/trend, GET /air."""
 import json
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 
 from aarohan_core.adapters.dynamo import get, put, query
+from aarohan_core.air import air_at_point, place_readings
 from aarohan_core.auth import Unauthorized, identity
 from aarohan_core.authz import is_allowed
 from aarohan_core.ingest import IST
@@ -61,6 +62,19 @@ def handler(event, context):
         end = q.get("to") or (now + timedelta(hours=72)).isoformat()
         return _resp(200, _readings(params["districtId"], start, end))
 
+    if route == "GET /air":  # public environmental data: any signed-in user
+        q = event.get("queryStringParameters") or {}
+        try:
+            lat, lon = float(q["lat"]), float(q["lon"])
+        except (KeyError, TypeError, ValueError):
+            return _resp(400, {"error": "lat and lon are required numbers"})
+        if not (6 <= lat <= 38 and 68 <= lon <= 98):
+            return _resp(400, {"error": "lat/lon must be within India"})
+        try:
+            return _resp(200, air_at_point(lat, lon, now))
+        except Exception:  # noqa: BLE001 - upstream down
+            return _resp(503, {"error": "air source unavailable"})
+
     if route == "GET /districts/{districtId}/trend":
         return _trend(params.get("districtId", ""), (event.get("queryStringParameters") or {}).get("days", ""), now)
 
@@ -72,10 +86,16 @@ def handler(event, context):
     if not is_allowed(user, "readHousehold", "Household", hid, {"ownerId": meta.get("ownerUserId", "")}):
         return _resp(403, {"error": "forbidden"})
     members = [i | {"memberId": i["sk"].split("#", 1)[1]} for i in items if i["sk"].startswith("member#")]
-    hours = min(int((event.get("queryStringParameters") or {}).get("hours", 72)), 72)
-    readings = _readings(meta["districtId"], now.isoformat(), (now + timedelta(hours=hours - 1)).isoformat())
+    q = event.get("queryStringParameters") or {}
+    hours = min(int(q.get("hours", 72)), 72)
+    if q.get("lang") in ("en", "hi", "hinglish"):  # the reader's screen language wins over the member's stored one
+        members = [m | {"lang": "en" if q["lang"] == "en" else "hi"} for m in members]
+    d = DISTRICTS.get(meta["districtId"], {})
+    readings, place = place_readings(
+        meta, (d.get("lat"), d.get("lon")), now, hours,
+        lambda: _readings(meta["districtId"], now.isoformat(), (now + timedelta(hours=hours - 1)).isoformat()))
     if not readings:
         return _resp(503, {"error": "no readings yet for district"})
     # shortcut: RiskSnapshots write skipped (table not in template yet); add when Phase 5/12 needs history.
     return _resp(200, household_risk(meta | {"householdId": hid}, members, readings,
-                                     TERRAIN.get(meta["districtId"], "plains"), now))
+                                     TERRAIN.get(meta["districtId"], "plains"), now) | {"place": place})

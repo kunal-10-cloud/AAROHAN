@@ -80,11 +80,64 @@ paths:
       responses:
         '204': {description: Deleted}
         '403': {$ref: '#/components/responses/Error'}
+  /households/{householdId}/members/{memberId}/records:
+    parameters: [{$ref: '#/components/parameters/householdId'}, {$ref: '#/components/parameters/memberId'}]
+    get:
+      operationId: listMedicalRecords
+      summary: A member's uploaded medical files (owner only). Never shared with hospitals.
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/MedicalRecordList'}}}}
+        '403': {$ref: '#/components/responses/Error'}
+    post:
+      operationId: uploadMedicalRecord
+      summary: Upload a prescription, report or discharge summary (owner only, max 5 MB). On AWS an AI model reads it and returns suggested conditions with quotes; nothing is applied until the family confirms by PATCHing the member. Locally the file is stored and suggestions is null.
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/MedicalRecordInput'}}}
+      responses:
+        '201': {description: Created, content: {application/json: {schema: {$ref: '#/components/schemas/MedicalRecord'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
+  /households/{householdId}/members/{memberId}/records/{recordId}:
+    parameters:
+      - {$ref: '#/components/parameters/householdId'}
+      - {$ref: '#/components/parameters/memberId'}
+      - {name: recordId, in: path, required: true, schema: {type: string}}
+    delete:
+      operationId: deleteMedicalRecord
+      summary: Delete an uploaded file and its suggestions (owner only)
+      responses:
+        '204': {description: Deleted}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /households/{householdId}/recommendations:
+    parameters: [{$ref: '#/components/parameters/householdId'}]
+    get:
+      operationId: getRecommendations
+      summary: Saathi recommendations per member from rules only (air/cold/fog/CO at the home location + confirmed medical history). Members without history get general advice, marked personalised=false. No AI-generated medical claims.
+      parameters:
+        - {name: lang, in: query, schema: {$ref: '#/components/schemas/ChatLang'}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Recommendations'}}}}
+        '403': {$ref: '#/components/responses/Error'}
+  /air:
+    get:
+      operationId: getAirAtPoint
+      summary: Modelled air quality and weather at a point for now and the next 72 hours (Open-Meteo, cached per ~0.1 degree cell). Any signed-in user.
+      parameters:
+        - {name: lat, in: query, required: true, schema: {type: number, minimum: 6, maximum: 38}}
+        - {name: lon, in: query, required: true, schema: {type: number, minimum: 68, maximum: 98}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/AirAtPoint'}}}}
+        '400': {$ref: '#/components/responses/Error'}
   /households/{householdId}/risk:
     parameters: [{$ref: '#/components/parameters/householdId'}]
     get:
       operationId: getHouseholdRisk
       summary: Per-member risk now plus a 72-hour hourly timeline with hazard sub-scores and reasons
+      parameters:
+        - {name: lang, in: query, schema: {$ref: '#/components/schemas/ChatLang'}, description: Language for action texts; defaults to each member's stored language}
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/HouseholdRisk'}}}}
         '403': {$ref: '#/components/responses/Error'}
@@ -555,6 +608,20 @@ components:
           type: array
           uniqueItems: true
           items: {type: string, enum: [asthma, copd, cardiac, hypertension, diabetes, pregnant]}
+        history: {$ref: '#/components/schemas/MedicalHistory'}
+    MedicalHistory:
+      type: object
+      description: How the member's conditions were established. Conditions themselves stay in `conditions`.
+      required: [answered]
+      additionalProperties: false
+      properties:
+        answered: {type: boolean, description: 'True once the family answered the questions or confirmed a file; false = unknown, so advice stays general'}
+        sources: {type: array, uniqueItems: true, items: {type: string, enum: [questions, records]}}
+        smokerAtHome: {type: boolean}
+        outdoorWork: {type: boolean, description: Works outdoors or commutes on a two-wheeler}
+        recentHospitalStay: {type: boolean, description: Admitted to hospital in the last 3 months}
+        otherNote: {type: string, maxLength: 120, description: "Family's own words; shown back, never interpreted by the model"}
+        updatedAt: {$ref: '#/components/schemas/Timestamp'}
     Member:
       type: object
       required: [memberId, nickname, relation, ageBand, conditions]
@@ -565,6 +632,8 @@ components:
         relation: {$ref: '#/components/schemas/MemberInput/properties/relation'}
         ageBand: {$ref: '#/components/schemas/MemberInput/properties/ageBand'}
         conditions: {$ref: '#/components/schemas/MemberInput/properties/conditions'}
+        history: {$ref: '#/components/schemas/MedicalHistory'}
+        recordCount: {type: integer, minimum: 0}
         linkedUserId: {type: [string, 'null']}
     Hazards:
       type: object
@@ -631,6 +700,17 @@ components:
         districtId: {$ref: '#/components/schemas/DistrictId'}
         generatedAt: {$ref: '#/components/schemas/Timestamp'}
         members: {type: array, items: {$ref: '#/components/schemas/MemberRisk'}}
+        place: {$ref: '#/components/schemas/Place'}
+    Place:
+      type: object
+      description: Where the readings behind this answer come from
+      required: [source, lat, lon]
+      additionalProperties: false
+      properties:
+        source: {type: string, enum: [home, district], description: home = the household's own location; district = district headquarters because no location was set}
+        lat: {type: number}
+        lon: {type: number}
+        aqiNow: {type: [integer, 'null']}
     BedCount:
       type: object
       required: [occupied, free]
@@ -1064,6 +1144,96 @@ components:
               hospitalId: {$ref: '#/components/schemas/HospitalId'}
               hospitalName: {type: string}
               kind: {type: string, enum: [staleUpdate, oxygenLow, oxygenCritical, icuFull]}
+    MedicalRecordInput:
+      type: object
+      required: [fileName, contentType, dataBase64]
+      additionalProperties: false
+      properties:
+        fileName: {type: string, minLength: 1, maxLength: 100}
+        contentType: {type: string, enum: [application/pdf, image/jpeg, image/png]}
+        dataBase64: {type: string, description: File bytes, base64; at most 5 MB decoded}
+    MedicalRecord:
+      type: object
+      required: [recordId, fileName, contentType, uploadedAt, status, suggestions]
+      additionalProperties: false
+      properties:
+        recordId: {type: string}
+        fileName: {type: string}
+        contentType: {type: string}
+        uploadedAt: {$ref: '#/components/schemas/Timestamp'}
+        status: {type: string, enum: [stored, readyForReview, unreadable], description: 'stored = kept, not read (no AI locally); readyForReview = suggestions to confirm; unreadable = AI could not read it'}
+        suggestions:
+          type: [object, 'null']
+          required: [conditions, evidence]
+          additionalProperties: false
+          properties:
+            conditions: {$ref: '#/components/schemas/MemberInput/properties/conditions'}
+            evidence:
+              type: array
+              items:
+                type: object
+                required: [condition, quote]
+                additionalProperties: false
+                properties:
+                  condition: {type: string}
+                  quote: {type: string, maxLength: 160, description: Exact words from the file}
+    MedicalRecordList:
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/MedicalRecord'}}
+    Recommendations:
+      type: object
+      required: [generatedAt, place, members, general]
+      additionalProperties: false
+      properties:
+        generatedAt: {$ref: '#/components/schemas/Timestamp'}
+        place: {$ref: '#/components/schemas/Place'}
+        general: {type: array, items: {type: string}, description: Advice for everyone from today's air and weather}
+        members:
+          type: array
+          items:
+            type: object
+            required: [memberId, nickname, personalised, items]
+            additionalProperties: false
+            properties:
+              memberId: {type: string}
+              nickname: {type: string}
+              personalised: {type: boolean, description: False when medical history is unknown; items are then general}
+              items:
+                type: array
+                items:
+                  type: object
+                  required: [text, basis, priority]
+                  additionalProperties: false
+                  properties:
+                    text: {type: string}
+                    basis: {type: array, items: {type: string}, description: 'Why this applies, e.g. "AQI 306 on Tue", "asthma"'}
+                    priority: {type: integer, minimum: 1, maximum: 3}
+    AirAtPoint:
+      type: object
+      required: [lat, lon, fetchedAt, source, hours]
+      additionalProperties: false
+      properties:
+        lat: {type: number, description: Cell centre, rounded to 0.1 degree}
+        lon: {type: number}
+        fetchedAt: {$ref: '#/components/schemas/Timestamp'}
+        source: {type: string, description: Open-Meteo air-quality (CAMS) and weather models; modelled, not station readings}
+        hours:
+          type: array
+          maxItems: 73
+          items:
+            type: object
+            required: [ts, aqiIn]
+            additionalProperties: false
+            properties:
+              ts: {$ref: '#/components/schemas/Timestamp'}
+              aqiIn: {type: [integer, 'null']}
+              pm25: {type: [number, 'null']}
+              tempC: {type: [number, 'null']}
+              windChillC: {type: [number, 'null']}
+              visibilityM: {type: [number, 'null']}
     TriageInput:
       type: object
       required: [ageMonths, feverDays, chestIndrawing, drinking, alertness, rash]

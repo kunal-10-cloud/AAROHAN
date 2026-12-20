@@ -1,0 +1,99 @@
+/* Aarohan design tokens. Overrides Arc's semantic tokens with a calm health palette.
+   Light is the default; dark is data-theme="dark" on <html>. All text pairs checked for WCAG AA. */
+:root {
+  --font-inter: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", "Noto Sans Devanagari", sans-serif;
+  --font-geist: var(--font-inter);
+
+  --background: oklch(98.2% .006 200);
+  --surface: oklch(100% 0 0);
+  --surface-raised: oklch(100% 0 0);
+  --surface-muted: oklch(96.2% .008 200);
+  --foreground: oklch(22% .02 230);
+  --text-secondary: oklch(42% .02 230);
+  --text-muted: oklch(48% .015 230);
+  --border: oklch(90.5% .01 210);
+  --border-subtle: oklch(94.5% .008 210);
+  --border-strong: oklch(76% .015 220);
+  --accent: oklch(47% .09 195);
+  --accent-strong: oklch(38% .08 200);
+  --accent-subtle: oklch(47% .09 195 / .1);
+  --accent-foreground: oklch(100% 0 0);
+  --control-on: var(--accent);
+  --success: oklch(48% .12 155);
+  --warning: oklch(52% .12 70);
+  --danger: oklch(50% .19 25);
+  --info: var(--accent);
+
+  /* Status roles. Always shown with an icon and a word, never colour alone. */
+  --status-safe: var(--success);
+  --status-caution: var(--warning);
+  --status-high: oklch(52% .16 45);
+  --status-danger: var(--danger);
+  --status-stale: var(--text-secondary);
+  --series-1: var(--accent);
+
+  /* Strict 4/8 spacing used for sections, cards and fields alike. */
+  --gap-1: 4px; --gap-2: 8px; --gap-3: 12px; --gap-4: 16px; --gap-6: 24px; --gap-8: 32px; --gap-12: 48px;
+  --control-height-sm: 2.75rem; --control-height-md: 2.75rem; --control-height-lg: 3rem;
+  --radius-control: .75rem; --radius-panel: 1rem; --radius-surface: 1.25rem;
+  --shadow-card: none;
+}
+
+:root[data-theme="dark"] {
+  --background: oklch(17.5% .012 230);
+  --surface: oklch(21% .014 230);
+  --surface-raised: oklch(24% .014 230);
+  --surface-muted: oklch(25% .014 230);
+  --foreground: oklch(95.5% .005 220);
+  --text-secondary: oklch(78% .012 220);
+  --text-muted: oklch(72% .012 220);
+  --border: oklch(31% .014 230);
+  --border-subtle: oklch(27% .014 230);
+  --border-strong: oklch(45% .016 230);
+  --accent: oklch(78% .1 190);
+  --accent-strong: oklch(88% .07 190);
+  --accent-subtle: oklch(78% .1 190 / .16);
+  --accent-foreground: oklch(18% .02 230);
+  --control-on: var(--accent);
+  --control-glyph: oklch(18% .02 230);
+  --success: oklch(78% .13 155);
+  --warning: oklch(82% .12 80);
+  --danger: oklch(77% .14 25);
+  --status-high: oklch(80% .12 55);
+}
+
+html { background: var(--background); color: var(--foreground); font-family: var(--font-body); }
+
+/* Older citizen screens still use Tailwind colour utilities. Inside .tokenScope those colours resolve to our tokens,
+   so they follow the palette and dark mode until each screen is rebuilt. */
+.tokenScope {
+  --color-white: var(--surface);
+  --color-stone-50: var(--surface-muted); --color-stone-100: var(--surface-muted); --color-stone-200: var(--border);
+  --color-stone-300: var(--border-strong); --color-stone-400: var(--border-strong); --color-stone-500: var(--text-secondary);
+  --color-stone-600: var(--text-secondary); --color-stone-700: var(--text-secondary); --color-stone-800: var(--foreground);
+  --color-stone-900: var(--foreground); --color-stone-950: var(--foreground);
+  --color-amber-50: var(--accent-subtle); --color-amber-100: var(--accent-subtle); --color-amber-200: var(--border); --color-amber-300: var(--border-strong);
+  --color-amber-400: var(--warning); --color-amber-600: var(--accent); --color-amber-700: var(--accent); --color-amber-800: var(--accent-strong); --color-amber-900: var(--accent-strong);
+  --color-brand: var(--accent); --color-brand-dark: var(--accent-strong); --color-brand-soft: var(--accent-subtle);
+  --color-ink: var(--foreground); --color-muted: var(--text-secondary); --color-canvas: var(--background); --color-line: var(--border);
+  --color-red-50: color-mix(in oklab, var(--danger) 10%, var(--surface)); --color-red-100: color-mix(in oklab, var(--danger) 14%, var(--surface));
+  --color-red-600: var(--danger); --color-red-700: var(--danger); --color-red-800: var(--danger); --color-red-900: var(--danger); --color-red-950: var(--foreground);
+  --color-green-50: color-mix(in oklab, var(--success) 10%, var(--surface)); --color-green-100: color-mix(in oklab, var(--success) 12%, var(--surface));
+  --color-green-600: var(--success); --color-green-700: var(--success); --color-green-800: var(--success); --color-green-900: var(--foreground);
+  --color-yellow-100: color-mix(in oklab, var(--warning) 12%, var(--surface)); --color-yellow-600: var(--warning); --color-yellow-900: var(--foreground);
+  --color-orange-200: color-mix(in oklab, var(--status-high) 16%, var(--surface)); --color-orange-700: var(--status-high); --color-orange-950: var(--foreground);
+  --color-blue-600: var(--accent);
+  --radius-card: var(--radius-surface); --shadow-card: none;
+}
+
+/* Shared button and field classes for the older screens. */
+.ui-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--gap-2); min-block-size: 44px; padding-inline: var(--gap-4);
+  border: 1px solid transparent; border-radius: var(--radius-control); font: inherit; font-weight: 500; text-decoration: none; cursor: pointer; }
+.ui-btn:disabled { opacity: .55; cursor: not-allowed; }
+.ui-btn-primary { background: var(--foreground); color: var(--background); }
+.ui-btn-primary:hover:not(:disabled) { opacity: .91; }
+.ui-btn-ghost { background: var(--surface); color: var(--foreground); border-color: var(--border-strong); }
+.ui-btn-ghost:hover:not(:disabled) { background: var(--surface-muted); }
+.ui-input { display: block; inline-size: 100%; min-block-size: 44px; margin-block-start: var(--gap-1); padding-inline: var(--gap-3); box-sizing: border-box;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-control); background: var(--surface); color: var(--foreground); font: inherit; font-size: max(var(--text-field), var(--text-field-floor, 0px)); }
+.ui-input:focus { border-color: var(--accent); outline: none; }
