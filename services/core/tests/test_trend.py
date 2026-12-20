@@ -46,3 +46,15 @@ def test_trend_handler(monkeypatch):
     ev["pathParameters"] = {"districtId": "XX-XXX"}
     ev["queryStringParameters"] = None
     assert app.handler(ev, None)["statusCode"] == 400
+
+
+def test_district_readings_are_public_and_bounded(monkeypatch):
+    app = load("risk")
+    seen = []
+    monkeypatch.setattr(app, "_readings", lambda d, a, b: seen.append((a, b)) or [{"districtId": d, "ts": a}])
+    ev = {"routeKey": "GET /districts/{districtId}/readings", "headers": {}, "pathParameters": {"districtId": "UP-KNP"},
+          "queryStringParameters": {"from": "2026-01-01T00:00:00+05:30", "to": "2026-12-31T00:00:00+05:30"}}
+    assert app.handler(ev, None)["statusCode"] == 200  # public: Open-Meteo data, no personal data
+    a, b = seen[0]
+    from datetime import datetime
+    assert (datetime.fromisoformat(b) - datetime.fromisoformat(a)).total_seconds() <= 7 * 24 * 3600

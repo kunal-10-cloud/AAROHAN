@@ -48,18 +48,22 @@ def handler(event, context):
     route = event.get("routeKey", "")
     if route == "GET /meta/scoring":
         return _resp(200, scoring_meta())
+    now = datetime.now(UTC).astimezone(IST).replace(minute=0, second=0, microsecond=0)
+    if route == "GET /districts/{districtId}/readings":  # public: modelled weather/AQI, no personal data
+        q = event.get("queryStringParameters") or {}
+        try:
+            start = datetime.fromisoformat(q["from"]) if q.get("from") else now
+            end = min(datetime.fromisoformat(q["to"]) if q.get("to") else now + timedelta(hours=72),
+                      start + timedelta(days=7))  # bounded: anyone can call this
+        except ValueError:
+            return _resp(400, {"error": "from/to must be ISO timestamps"})
+        return _resp(200, _readings((event.get("pathParameters") or {}).get("districtId", ""),
+                                    start.isoformat(), end.isoformat()))
     try:
         user = identity(event)
     except Unauthorized:
         return _resp(401, {"error": "unauthorized"})
     params = event.get("pathParameters") or {}
-    now = datetime.now(UTC).astimezone(IST).replace(minute=0, second=0, microsecond=0)
-
-    if route == "GET /districts/{districtId}/readings":
-        q = event.get("queryStringParameters") or {}
-        start = q.get("from") or now.isoformat()
-        end = q.get("to") or (now + timedelta(hours=72)).isoformat()
-        return _resp(200, _readings(params["districtId"], start, end))
 
     if route == "GET /districts/{districtId}/trend":
         return _trend(params.get("districtId", ""), (event.get("queryStringParameters") or {}).get("days", ""), now)

@@ -7,6 +7,7 @@
  "ctaSignIn": "Sign in",
  "todayTitle": "Aaj aapke shehar mein",
  "todayExample": "19 Nov 2026 ka example (sirf samjhane ke liye). Sign in ke baad live numbers dikhenge.",
+ "todayLive": "Agle 24 ghante ka live forecast (Open-Meteo models, har ghante update).",
  "district": "District",
  "aqi": "AQI",
  "minTemp": "Sabse thanda",
