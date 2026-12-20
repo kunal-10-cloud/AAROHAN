@@ -18,6 +18,7 @@
     "citizen": "Nagrik",
     "hospital_staff": "Hospital staff",
     "hospital_admin": "Hospital admin",
+    "ambulance_crew": "Ambulance crew",
     "district_officer": "District officer",
     "health_authority": "Health authority",
     "super_admin": "Super admin"
@@ -25,6 +26,7 @@
   "areas": {
     "citizen": "Meri sehat",
     "hospital": "Hospital",
+    "ambulance": "Ambulance",
     "district": "District",
     "authority": "Health authority",
     "admin": "Admin"
@@ -51,11 +53,20 @@
   "login": {
     "title": "Sign in karein ya account banayein",
     "sub": "Family ki sardi warnings ke liye ek account.",
-    "google": "Google se continue karein",
-    "email": "Email se continue karein",
-    "awsNote": "Google aur email sign-in AWS par aa raha hai. Is local demo mein neeche ke buttons use karein.",
     "newFamily": "Nayi family ki tarah try karein",
     "staffSignup": "Hospital ya district staff? Access request karein",
+    "signIn": "Sign in karein",
+    "create": "Account banayein",
+    "emailLabel": "Email",
+    "passwordLabel": "Password",
+    "passwordHelp": "Kam se kam 8 characters.",
+    "iAm": "Main",
+    "kindFamily": "Apne parivaar ki dekhbhaal karta/karti hoon",
+    "kindStaff": "Hospital, ambulance ya district staff hoon",
+    "createSubmit": "Account banayein",
+    "wrong": "Email ya password galat hai.",
+    "taken": "Is email se account pehle se hai. Sign in karein.",
+    "invalid": "Email check karein, aur kam se kam 8 characters ka password rakhein.",
     "demoTitle": "Demo accounts",
     "demoSub": "Sample data ke saath one-click sign-in. Sirf testing ke liye.",
     "demo": {
@@ -63,6 +74,7 @@
       "arjun": "Arjun, Delhi ki family",
       "staff": "Kanpur hospital staff",
       "hadmin": "Kanpur hospital admin",
+      "crew": "Kanpur ambulance crew",
       "district": "Kanpur district officer",
       "super": "Super admin"
     }

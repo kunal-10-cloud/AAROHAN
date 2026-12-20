@@ -15,7 +15,7 @@ type Overview = { openSos: number; escalatedSos: number; alerts: { hospitalId: s
   recent?: { kind: 'sos' | 'transfer'; id: string; status: string; at: string; need: string; hospitalName: string }[] }
 // STUB: phase-5 surge forecast is built on another branch. Shape assumed from its TECH_SPEC
 // (GET /forecast/districts/{id}?days=7: "district series and hospital ranking"); replace with the contract type once merged.
-type ForecastStub = { hospitals?: { hospitalId: string; peakRatio: number }[] }
+type ForecastStub = { hospitals?: { hospitalId: string; peakRatio: number | null }[] }  // null: no capacity data yet
 
 const card = 'rounded-2xl border border-stone-200 bg-white p-4'
 const OX = { ok: 0, low: 1, critical: 2 }
@@ -82,7 +82,7 @@ export default function DistrictApp() {
                 <td>{h.capacity?.bedsFree ?? '–'}</td><td>{h.capacity?.icuFree ?? '–'}</td>
                 <td className={h.capacity && h.capacity.oxygenStatus !== 'ok' ? 'font-bold text-red-800' : ''}>{h.capacity ? t(h.capacity.oxygenStatus) : '–'}</td>
                 <td>{h.capacity ? time(h.capacity.lastShiftUpdate) : t('never')}</td>
-                <td>{ratio.has(h.hospitalId) ? `${Math.round(ratio.get(h.hospitalId)! * 100)}%` : '–'}</td>
+                <td>{ratio.get(h.hospitalId) != null ? `${Math.round(ratio.get(h.hospitalId)! * 100)}%` : '–'}</td>
               </tr>
             ))}</tbody>
           </table>

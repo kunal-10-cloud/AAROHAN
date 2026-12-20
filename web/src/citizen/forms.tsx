@@ -19,7 +19,8 @@ export function HouseholdForm({ initial, submitLabel, busy, onSubmit }: {
         <input className={input} maxLength={60} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} />
       </label>
       <label className="block font-medium">{t('household.district')}
-        <select required className={input} value={v.districtId} onChange={(e) => setV({ ...v, districtId: e.target.value })}>
+        <select required className={input} value={v.districtId}
+          onChange={(e) => setV({ ...v, districtId: e.target.value, lat: undefined, lon: undefined })}>  {/* a GPS point belongs to the old home */}
           <option value="" disabled>—</option>
           {STATES.map((s) => (
             <optgroup key={s.stateId} label={s.name}>
@@ -52,17 +53,18 @@ export function HouseholdForm({ initial, submitLabel, busy, onSubmit }: {
 
 const EMPTY: MemberInput = { nickname: '', relation: 'self', ageBand: '18-59', conditions: [] }
 
-export function MemberForm({ initial, submitLabel, busy, onSubmit, onCancel }: {
-  initial?: MemberInput; submitLabel: string; busy?: boolean; onSubmit: (v: MemberInput) => void; onCancel?: () => void
+export function MemberForm({ initial, blank = EMPTY, submitLabel, busy, onSubmit, onCancel }: {
+  initial?: MemberInput; blank?: MemberInput; submitLabel: string; busy?: boolean; onSubmit: (v: MemberInput) => void; onCancel?: () => void
 }) {
   const { t } = useTranslation('citizen')
-  const [v, setV] = useState<MemberInput>(initial ?? EMPTY)
+  const [v, setV] = useState<MemberInput>(initial ?? blank)
   const conds = CONDITIONS.filter((c) => c !== 'pregnant' || v.ageBand === '18-59')
   const toggle = (c: string) => setV({ ...v, conditions: v.conditions.includes(c) ? v.conditions.filter((x) => x !== c) : [...v.conditions, c] })
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    onSubmit({ ...v, nickname: v.nickname.trim(), conditions: v.conditions.filter((c) => conds.includes(c)) })
-    if (!initial) setV(EMPTY)
+    // Only the editable fields: an edited Member also carries memberId/linkedUserId, which the API rejects.
+    onSubmit({ nickname: v.nickname.trim(), relation: v.relation, ageBand: v.ageBand, conditions: v.conditions.filter((c) => conds.includes(c)) })
+    if (!initial) setV(blank)
   }
   return (
     <form onSubmit={submit} className="space-y-4 rounded-xl border border-amber-200 bg-white p-4">

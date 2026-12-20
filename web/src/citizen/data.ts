@@ -81,6 +81,7 @@ export function useSetHousehold() {
   return (f: (h: Household) => Household) => {
     qc.setQueryData<Household | null>(['household'], (h) => (h ? f(h) : h))
     qc.invalidateQueries({ queryKey: ['risk'] })
+    qc.invalidateQueries({ queryKey: ['advice'] })  // advice follows members' health history
   }
 }
 

@@ -8,6 +8,7 @@ import { getSession } from '../shared/auth'
 import TrendPanel from './TrendPanel'
 import { Catchment } from './Catchment'
 import { IllnessRising, Infrastructure, SummaryStrip } from './Dashboard'
+import { csvTemplate, parseCsv, parseRows } from './csv'
 
 type Oxygen = { status: 'ok' | 'low' | 'critical'; cylindersFull: number; cylindersEmpty: number; concentrators: number }
 type BedCount = { occupied: number; free: number; reserved?: number }
@@ -25,6 +26,7 @@ type Sos = { sosId: string; ageBand: string; type: string; geohash6: string; sta
 const focus = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-amber-600'
 const btn = `inline-flex min-h-11 items-center justify-center rounded-xl px-4 font-semibold ${focus}`
 const primary = `${btn} bg-amber-700 text-white hover:bg-amber-800 disabled:opacity-60`
+const outline = `${btn} border-2 border-amber-700 text-amber-900`
 const card = 'rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5'
 const STALE_MS = 8 * 3600_000
 const isOpen = (s: Sos) => s.status === 'sent' || s.status === 'routed' || s.status === 'escalated'
@@ -159,7 +161,14 @@ function Home() {
           <Link to="update" className={primary}>{t('shiftUpdate')}</Link>
         </div>
       </header>
-      {hq.isSuccess && stale && <p role="status" className="rounded-xl border-l-4 border-amber-600 bg-amber-50 p-3 font-semibold text-amber-950">⚠ {t('stale')} <Link to="update" className="underline">{t('shiftUpdate')}</Link></p>}
+      {hq.isSuccess && h && !c && (
+        <section className="rounded-2xl border-2 border-amber-600 bg-amber-50 p-4" aria-labelledby="setup-h">
+          <h2 id="setup-h" className="text-lg font-bold text-amber-950">{t('setupNeeded')}</h2>
+          <p className="mt-1 text-amber-950">{t('setupNeededHelp')}</p>
+          <Link to="setup" className={`${primary} mt-3`}>{t('setupStart')}</Link>
+        </section>
+      )}
+      {hq.isSuccess && c && stale && <p role="status" className="rounded-xl border-l-4 border-amber-600 bg-amber-50 p-3 font-semibold text-amber-950">⚠ {t('stale')} <Link to="update" className="underline">{t('shiftUpdate')}</Link></p>}
       <Status q={hq} />
       <nav aria-label={t('sections')} className="-mx-4 overflow-x-auto border-b border-stone-300 px-4">
         <ul className="flex gap-1">
@@ -189,7 +198,10 @@ function Home() {
       <section id="patients" aria-labelledby="patients-h" className="scroll-mt-24 space-y-3">
         {head('patients')}
         <div className="grid items-start gap-3 lg:grid-cols-2">
-          <Catchment />
+          <Link to="nearby" className={`${card} block min-h-11 hover:border-amber-700 ${focus}`}>
+            <p className="text-lg font-semibold text-amber-900 underline">{t('nearbyTitle')} →</p>
+            <p className="text-sm text-stone-700">{t('nearbyHelp')}</p>
+          </Link>
           <section className={card} aria-labelledby="sosn-h">
             <h3 id="sosn-h" className="text-lg font-semibold">{t('sosInbox')}</h3>
             <p className="mt-1">{t('openSos')}: <strong className="text-3xl tabular-nums">{open ?? '…'}</strong></p>
@@ -201,8 +213,8 @@ function Home() {
       <section id="operations" aria-labelledby="operations-h" className="scroll-mt-24 space-y-3">
         {head('operations')}
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {(['update', 'sos', 'transfers', 'ambulances'] as const).map((k) => (
-            <li key={k}><Link to={k} className={tile}><span>{t(k === 'update' ? 'shiftUpdate' : k === 'sos' ? 'sosInbox' : k)}{k === 'sos' && open ? ` (${open})` : ''}</span><span aria-hidden>→</span></Link></li>
+          {(['update', 'sos', 'transfers', 'ambulances', 'nearby'] as const).map((k) => (
+            <li key={k}><Link to={k} className={tile}><span>{t(k === 'update' ? 'shiftUpdate' : k === 'sos' ? 'sosInbox' : k === 'nearby' ? 'nearbyTitle' : k)}{k === 'sos' && open ? ` (${open})` : ''}</span><span aria-hidden>→</span></Link></li>
           ))}
         </ul>
       </section>
@@ -258,9 +270,12 @@ function ShiftUpdate() {
   // P11-FR9: pre-fill from the latest snapshot and ask before saving a >50% change.
   const last = useQuery({ queryKey: ['snapshot', hospitalId()], queryFn: () => api<Snapshot>(`/hospitals/${hospitalId()}/snapshot`), retry: false })
   const prev = last.data ? formFrom(last.data) : {}
+  // Once: a later refetch (window focus, another staff save) must not wipe values typed or uploaded since.
+  const prefilled = useRef(false)
   useEffect(() => {
-    if (!last.data) return
-    setF(formFrom(last.data))
+    if (!last.data || prefilled.current) return
+    prefilled.current = true
+    setF((p) => ({ ...formFrom(last.data!), ...p }))
     setOxStatus(last.data.oxygen.status)
   }, [last.data])
   const v = (k: string) => f[k] ?? '0'
@@ -273,6 +288,53 @@ function ShiftUpdate() {
   for (const k of keys) if (!/^\d+$/.test(v(k).trim())) errs[k] = t('errInt')
   for (const c of CATS) if (!errs[`${c}.reserved`] && num(`${c}.reserved`) > num(`${c}.free`)) errs[`${c}.reserved`] = t('errReserved')
   const err = (k: string) => (tried ? errs[k] : undefined)
+
+  // Spreadsheet in/out: one row per field above, plus the oxygen status. Upload fills the form; nothing is saved until Submit.
+  const csvKeys = keys.flatMap((k) => (k === 'ox.cylindersFull' ? ['ox.status', k] : [k]))
+  const labelOf = (k: string) => {
+    const [a, b, c] = k.split('.')
+    if (CATS.includes(a)) return `${t(`cat_${a}`)} · ${t(b)}`
+    if (a === 'icu') return b === 'free' ? `${t('icu')} · ${t('free')}` : t('ventilatorsFree')
+    if (a === 'ox') return b === 'status' ? `${t('oxygen')} · ${t('status')} (ok / low / critical)` : `${t('oxygen')} · ${t(b)}`
+    if (a === 'staff') return `${t(`dept_${b}`)} · ${t(c)}`
+    if (a === 'blood') return t('bloodUnits', { group: b })
+    return t(`sup_${b}`)
+  }
+  const [csv, setCsv] = useState<{ name: string; filled: number; errors: string[]; fileError?: string } | null>(null)
+  function downloadTemplate() {
+    const rows = csvKeys.map((k) => ({ key: k, label: labelOf(k), value: k === 'ox.status' ? oxStatus : v(k) }))
+    const url = URL.createObjectURL(new Blob([csvTemplate(rows)], { type: 'text/csv' }))
+    const a = Object.assign(document.createElement('a'), { href: url, download: `${hospitalId()}-shift-update.csv` })
+    document.body.append(a)  // Safari drops downloads from detached links or URLs revoked straight away
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 0)
+  }
+  async function readCsv(file: File) {
+    if (file.size > 1_000_000) return setCsv({ name: file.name, filled: 0, errors: [], fileError: t('csvTooBig') })
+    const allowed = new Set(csvKeys)
+    let parsed
+    if (/\.xlsx$/i.test(file.name)) {
+      try {
+        const { readSheet } = await import('read-excel-file/browser') // loaded only when an Excel file is chosen
+        const cell = (x: unknown) => (x == null ? '' : x instanceof Date ? x.toISOString() : String(x))
+        parsed = parseRows((await readSheet(file)).map((row) => row.map(cell)), allowed)
+      } catch {
+        return setCsv({ name: file.name, filled: 0, errors: [], fileError: t('csvBadFile') })
+      }
+    } else {
+      parsed = parseCsv(await file.text(), allowed)
+    }
+    const { values, errors } = parsed
+    const { 'ox.status': ox, ...counts } = values
+    if (ox !== undefined) {
+      if (ox === 'ok' || ox === 'low' || ox === 'critical') setOxStatus(ox)
+      else errors.push(`ox.status: "${ox}" must be ok, low or critical`)
+    }
+    setF((x) => ({ ...x, ...counts }))
+    setTried(true) // show any non-number values from the file at once
+    setCsv({ name: file.name, filled: Object.keys(values).length, errors })
+  }
 
   const m = useMutation({
     mutationFn: () => api<Snapshot>(`/hospitals/${hospitalId()}/updates`, {
@@ -331,6 +393,30 @@ function ShiftUpdate() {
       <BackLink />
       <h1 className="text-2xl font-bold">{t('shiftUpdate')}</h1>
       {last.data && <p className="text-sm">{t('prefilled', { time: fmt.time(last.data.lastShiftUpdate) })}</p>}
+      <section className={`${card} space-y-3`} aria-labelledby="csv-h">
+        <h2 id="csv-h" className="text-lg font-semibold">{t('csvTitle')}</h2>
+        <p className="text-sm text-stone-700">{t('csvHelp')}</p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={downloadTemplate} className={outline}>{t('csvTemplate')}</button>
+          <label className={`${primary} cursor-pointer has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-amber-600`}>
+            {t('csvUpload')}
+            <input type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="sr-only"
+              onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) readCsv(file) }} />
+          </label>
+        </div>
+        {csv?.fileError && <p role="alert" className="font-semibold text-red-800">{csv.fileError}</p>}
+        {csv && !csv.fileError && (
+          <div role="status" className="space-y-1">
+            <p className="font-semibold">{t('csvFilled', { n: csv.filled, name: csv.name })}</p>
+            {csv.errors.length > 0 && (
+              <>
+                <p className="font-semibold text-red-800">{t('csvSkipped', { count: csv.errors.length })}</p>
+                <ul className="list-disc pl-5 text-sm text-red-800">{csv.errors.slice(0, 20).map((x) => <li key={x}>{x}</li>)}</ul>
+              </>
+            )}
+          </div>
+        )}
+      </section>
       {choice('shift', ['morning', 'evening', 'night'], shift, setShift, t('shift'), 'shift_')}
       <fieldset className={`${card} space-y-4`}>
         <legend className="px-1 text-lg font-semibold">{t('beds')}</legend>
@@ -456,7 +542,6 @@ type Candidate = { hospitalId: string; name: string; distanceKm: number; freeOfN
 type Ambulance = { ambulanceId: string; regNo: string; type: 'BLS' | 'ALS' | 'PTV'; status: 'available' | 'onTrip' | 'out'; updatedAt: string }
 
 const input = `min-h-11 w-full rounded-xl border-2 border-stone-300 px-3 ${focus}`
-const outline = `${btn} border-2 border-amber-700 text-amber-900`
 
 function Select({ label, value, options, onChange, prefix = '' }: { label: string; value: string; options: string[]; onChange: (v: string) => void; prefix?: string }) {
   const { t } = useTranslation('hospital')
@@ -606,7 +691,7 @@ function Transfers() {
   )
 }
 
-function Ambulances() {
+function Ambulances({ crew = false }: { crew?: boolean }) {
   const { t } = useTranslation('hospital')
   const fmt = useFmt()
   const qc = useQueryClient()
@@ -624,8 +709,9 @@ function Ambulances() {
   const counts = Object.fromEntries((['available', 'onTrip', 'out'] as const).map((s) => [s, items.filter((a) => a.status === s).length]))
   return (
     <div className="space-y-4">
-      <BackLink />
+      {!crew && <BackLink />}
       <h1 className="text-2xl font-bold">{t('ambulances')}</h1>
+      {crew && <p className="text-stone-700">{t('crewHelp')}</p>}
       <Status q={q} />
       {q.isSuccess && (
         <dl className={`${card} grid grid-cols-3 gap-2 text-center`}>
@@ -646,7 +732,7 @@ function Ambulances() {
           </li>
         ))}
       </ul>
-      <form className={`${card} space-y-3`} onSubmit={(e) => {
+      {!crew && <form className={`${card} space-y-3`} onSubmit={(e) => {
         e.preventDefault()
         if (regNo.trim()) m.mutate({ ambulanceId: regNo.replace(/[^A-Za-z0-9]/g, '').slice(-20), regNo: regNo.trim(), type, status: 'available' })
       }}>
@@ -657,8 +743,52 @@ function Ambulances() {
         </div>
         <Select label={t('ambType')} value={type} options={['BLS', 'ALS', 'PTV']} onChange={(x) => setType(x as Ambulance['type'])} />
         <button type="submit" className={`${primary} w-full`} disabled={m.isPending}>{t('ambAdd')}</button>
-      </form>
+      </form>}
       {m.isError && <p role="alert" className="font-semibold text-red-800">⚠ {m.error.message}</p>}
+    </div>
+  )
+}
+
+/** Which illnesses are expected to rise and who around the hospital is at risk (both modelled estimates). */
+function Nearby() {
+  const { t } = useTranslation('hospital')
+  return (
+    <div className="space-y-4">
+      <BackLink />
+      <h1 className="text-2xl font-bold">{t('nearbyTitle')}</h1>
+      <p className="text-stone-700">{t('nearbyHelp')}</p>
+      <div className="grid items-start gap-3 lg:grid-cols-2">
+        <IllnessRising />
+        <Catchment />
+      </div>
+    </div>
+  )
+}
+
+/** Ambulance crew: the fleet of their hospital, status buttons only (the API refuses anything else). */
+export function CrewApp() {
+  return <Ambulances crew />
+}
+
+/** First-time setup: a hospital with no capacity data yet adds it here (by hand now; CSV upload next). */
+function Setup() {
+  const { t } = useTranslation('hospital')
+  const steps = [['update', 'setupManual', 'setupManualHelp'], ['ambulances', 'setupAmbulances', 'setupAmbulancesHelp']] as const
+  return (
+    <div className="space-y-4">
+      <BackLink />
+      <h1 className="text-2xl font-bold">{t('setupTitle')}</h1>
+      <p className="text-stone-700">{t('setupNeededHelp')}</p>
+      <ol className="space-y-3">
+        {steps.map(([to, title, help], i) => (
+          <li key={to}>
+            <Link to={`../${to}`} className={`${card} block hover:border-amber-700 ${focus}`}>
+              <p className="text-lg font-semibold text-amber-900">{i + 1}. {t(title)} →</p>
+              <p className="text-sm text-stone-700">{t(help)}</p>
+            </Link>
+          </li>
+        ))}
+      </ol>
     </div>
   )
 }
@@ -667,11 +797,13 @@ export default function App() {
   return (
     <Routes>
       <Route index element={<Home />} />
+      <Route path="setup" element={<Setup />} />
       <Route path="update" element={<ShiftUpdate />} />
       <Route path="sos" element={<SosInbox />} />
       <Route path="transfers" element={<Transfers />} />
       <Route path="transfers/new" element={<NewTransfer />} />
       <Route path="ambulances" element={<Ambulances />} />
+      <Route path="nearby" element={<Nearby />} />
     </Routes>
   )
 }

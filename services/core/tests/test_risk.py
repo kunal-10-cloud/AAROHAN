@@ -11,6 +11,7 @@ from aarohan_core.risk import (
     member_timeline,
     multipliers,
     scoring_meta,
+    slots,
 )
 
 
@@ -191,3 +192,15 @@ def test_household_risk_lang_overrides_member_lang():
     out = household_risk({"householdId": "h", "districtId": "UP-KNP", "heating": "angithi"}, [m], rs, "plains",
                          datetime(2026, 12, 19, 23), lang="en")
     assert out["members"][0]["actions"][0]["text"].startswith("Don't sleep")
+
+
+def test_fog_clear_hour_is_after_the_fog_not_now():
+    from datetime import datetime, timedelta
+
+    from aarohan_core.ingest import IST
+
+    # 11:00 now, clear until 05:00-08:00 tomorrow: the action must say "before 9 AM", not "before 11 AM".
+    base = datetime(2026, 12, 19, 11, tzinfo=IST)
+    tl = [{"ts": (base + timedelta(hours=i)).isoformat(), "score": 20, "level": "safe",
+           "hazards": {"air": 0, "cold": 0, "fog": 80 if 18 <= i <= 21 else 0, "co": 0, "infection": 0}} for i in range(24)]
+    assert slots(tl, "X")["clearHour"] == "9 AM"

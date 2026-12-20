@@ -6,6 +6,8 @@ SAM ?= sam
 PORT ?= 3000
 LOCAL_JWT := local-dev-only-not-a-secret-0123456789
 export DOCKER_HOST ?= $(shell docker context inspect --format "{{.Endpoints.docker.Host}}")
+# macOS can mark the venv's editable-install .pth file hidden (e.g. a synced Desktop); Python 3.13 then skips it.
+export PYTHONPATH := $(CURDIR)/services/core
 
 .PHONY: setup up down tables seed ingest forecast demo test lint build deploy api web
 
@@ -44,7 +46,7 @@ build:
 deploy: build     ## make deploy ENV=dev|demo DEV_JWT_SECRET=<32+ random chars, e.g. from openssl rand -hex 32>
 	@test -n "$(DEV_JWT_SECRET)" || (echo "set DEV_JWT_SECRET (32+ random chars)"; exit 1)
 	@$(SAM) deploy --stack-name aarohan-$(ENV) --parameter-overrides Env=$(ENV) DevJwtSecret=$(DEV_JWT_SECRET) \
-	  --capabilities CAPABILITY_IAM --resolve-s3 --region us-east-1 --no-fail-on-empty-changeset
+	  --capabilities CAPABILITY_IAM --resolve-s3 --region ap-south-1 --no-fail-on-empty-changeset
 
 api: build        ## Real Lambda containers (SAM local) against DynamoDB Local
 	$(SAM) local start-api --env-vars config/local-env.json --port $(PORT) --warm-containers LAZY \

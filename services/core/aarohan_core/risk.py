@@ -167,11 +167,13 @@ def _clock(ts: str) -> str:
 
 def slots(timeline: list[dict], nickname: str) -> dict[str, str]:
     """bestHour: lowest-score daylight (07-17) hour; warmestHour: lowest cold daylight hour; clearHour: first
-    hour with fog < 60. Searched over the next 24 hours."""
-    day = [p for p in timeline[:24] if 7 <= _hour(p["ts"]) <= 17] or timeline[:24]
+    hour with fog < 60 after the first foggy hour (actions look 24 hours ahead). Searched over the next 24 hours."""
+    next24 = timeline[:24]
+    day = [p for p in next24 if 7 <= _hour(p["ts"]) <= 17] or next24
     best = min(day, key=lambda p: p["score"])
     warm = min(day, key=lambda p: p["hazards"]["cold"])
-    clear = next((p for p in timeline[:24] if p["hazards"]["fog"] < 60), timeline[0])
+    fog_at = next((i for i, p in enumerate(next24) if p["hazards"]["fog"] >= 60), 0)
+    clear = next((p for p in next24[fog_at:] if p["hazards"]["fog"] < 60), next24[-1])
     return {"bestHour": _clock(best["ts"]), "warmestHour": _clock(warm["ts"]), "clearHour": _clock(clear["ts"]),
             "nickname": nickname}
 
