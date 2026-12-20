@@ -204,7 +204,7 @@ export default function Family({ household }: { household: Household }) {
           <ul className="ub-means">
             <li>
               <span className="ub-ic" data-tone="crit"><TriangleAlert size={18} aria-hidden /></span>
-              <span><b>{t('ub.fam.highPeriods')}</b><span className="hx-muted">{busy ? '…' : highRuns.length ? highRuns.map(spanText).join(', ') : t('ub.fam.noHigh')}</span></span>
+              <span><b>{t('ub.fam.highPeriods')}</b><span className="hx-muted">{busy ? '…' : highRuns.length ? (len(highRuns[0]) >= day24.length - 1 ? t('ub.fam.allDay') : highRuns.map(spanText).join(', ')) : t('ub.fam.noHigh')}</span></span>
             </li>
             {best && (
               <li>

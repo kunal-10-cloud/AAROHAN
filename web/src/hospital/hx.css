@@ -57,6 +57,7 @@
 .hx :focus-visible { outline: 2px solid var(--hx-accent); outline-offset: 2px; border-radius: 4px; }
 .hx .num, .hx table { font-variant-numeric: tabular-nums; }
 .hx-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+table.hx-sr { display: block; }  /* a table ignores its 1px height, so the hidden data tables stretched the page */
 
 /* ---------- Shell: sidebar on desktop, top bar + bottom tabs on phone ---------- */
 .hx-shell { min-block-size: 100dvh; display: grid; grid-template-columns: 1fr; }
@@ -418,7 +419,7 @@ a.hx-alert-main:hover b { text-decoration: underline; text-underline-offset: 3px
 .hx-yaxis span { position: absolute; inset-inline-end: 0; transform: translateY(-50%); }
 .hx-plot { position: relative; min-inline-size: 0; cursor: crosshair; touch-action: pan-y; }
 .hx-plot:focus-visible { outline: 2px solid var(--hx-accent); outline-offset: 4px; }
-.hx-plot svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+.hx-plot > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }  /* the chart drawing only, not icons in tooltips */
 .hx-grid-line { position: absolute; inset-inline: 0; border-block-start: 1px solid var(--hx-rule-2); }
 .hx-ref { position: absolute; inset-inline: 0; border-block-start: 1.5px dashed var(--hx-warn); z-index: 1; }
 .hx-ref[data-tone="crit"] { border-color: color-mix(in oklab, var(--hx-crit) 70%, transparent); }
