@@ -6,6 +6,8 @@ SAM ?= sam
 PORT ?= 3000
 LOCAL_JWT := local-dev-only-not-a-secret-0123456789
 export DOCKER_HOST ?= $(shell docker context inspect --format "{{.Endpoints.docker.Host}}")
+# macOS can mark the venv's editable-install .pth file hidden (e.g. a synced Desktop); Python 3.13 then skips it.
+export PYTHONPATH := $(CURDIR)/services/core
 
 .PHONY: setup up down tables seed ingest forecast demo test lint build deploy api web
 

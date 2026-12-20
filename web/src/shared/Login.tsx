@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api } from './api'
-import { AREA_OF, saveSession, type Role } from './auth'
+import { AREA_OF, clearSession, saveSession, type Role } from './auth'
 
 const focus = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand'
 const btn = `flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 font-semibold ${focus}`
@@ -23,6 +23,28 @@ export default function Login() {
   const navigate = useNavigate()
   const [busy, setBusy] = useState('')
   const [error, setError] = useState(false)
+  const [code, setCode] = useState('')
+  const [codeError, setCodeError] = useState('')
+
+  /** Signed up earlier (maybe on another device): the sign-in code is the account id shown after sign-up. */
+  async function signInWithCode(e: FormEvent) {
+    e.preventDefault()
+    const sub = code.trim().toLowerCase()
+    if (!/^dev-[0-9a-f]{8}$/.test(sub)) return setCodeError(t('login.codeFormat'))
+    setBusy('code')
+    setCodeError('')
+    try {
+      // shortcut: demo sign-in (D-49) trusts the code; with Cognito this becomes a real sign-in.
+      saveSession((await api<{ token: string }>(`/dev/login?${new URLSearchParams({ role: 'citizen', sub, status: 'new' })}`)).token)
+      await api('/me') // 404 when nobody signed up with this code
+      navigate('/signup', { replace: true }) // shows pending / approved (Continue) / rejected
+    } catch {
+      clearSession()
+      setCodeError(t('login.codeUnknown'))
+    } finally {
+      setBusy('')
+    }
+  }
 
   async function login(d: Omit<Demo, 'key'>, key: string) {
     setBusy(key)
@@ -58,6 +80,17 @@ export default function Login() {
           {busy === 'new' ? t('signingIn') : t('login.newFamily')}
         </button>
         <Link to="/signup" className={`mt-3 block text-center text-brand-dark underline ${focus}`}>{t('login.staffSignup')}</Link>
+        <form onSubmit={signInWithCode} className="mt-5 space-y-2 border-t border-line pt-4">
+          <label htmlFor="signin-code" className="block font-semibold">{t('login.codeLabel')}</label>
+          <p id="signin-code-help" className="text-sm text-muted">{t('login.codeHelp')}</p>
+          <input id="signin-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="dev-1a2b3c4d" autoComplete="off"
+            aria-describedby="signin-code-help" aria-invalid={!!codeError}
+            className={`block min-h-12 w-full rounded-xl border border-stone-300 px-3 ${focus}`} />
+          {codeError && <p role="alert" className="text-red-800">{codeError}</p>}
+          <button type="submit" disabled={!!busy || !code.trim()} className={`${btn} bg-brand text-white disabled:opacity-60`}>
+            {busy === 'code' ? t('signingIn') : t('login.codeSubmit')}
+          </button>
+        </form>
       </section>
 
       <section aria-labelledby="demo-h" className="rounded-card border-2 border-dashed border-brand bg-brand-soft p-6">

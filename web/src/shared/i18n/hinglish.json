@@ -58,6 +58,11 @@
     "awsNote": "Google aur email sign-in AWS par aa raha hai. Is local demo mein neeche ke buttons use karein.",
     "newFamily": "Nayi family ki tarah try karein",
     "staffSignup": "Hospital ya district staff? Access request karein",
+    "codeLabel": "Pehle sign up kiya hai? Apne code se sign in karein",
+    "codeHelp": "Sign up ke baad aapka sign-in code dikhaya gaya tha, jaise dev-1a2b3c4d.",
+    "codeSubmit": "Sign in",
+    "codeFormat": "Sign-in code dev-1a2b3c4d jaisa hota hai.",
+    "codeUnknown": "Is code se koi sign-up nahi mila.",
     "demoTitle": "Demo accounts",
     "demoSub": "Sample data ke saath one-click sign-in. Sirf testing ke liye.",
     "demo": {

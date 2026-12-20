@@ -58,6 +58,11 @@
     "awsNote": "Google and email sign-in are coming on AWS. On this local demo, use the buttons below.",
     "newFamily": "Try as a new family",
     "staffSignup": "Hospital or district staff? Request access",
+    "codeLabel": "Signed up already? Sign in with your code",
+    "codeHelp": "Your sign-in code was shown after you signed up, for example dev-1a2b3c4d.",
+    "codeSubmit": "Sign in",
+    "codeFormat": "A sign-in code looks like dev-1a2b3c4d.",
+    "codeUnknown": "No sign-up found for this code.",
     "demoTitle": "Demo accounts",
     "demoSub": "One-click sign-in with sample data. For testing only.",
     "demo": {

@@ -210,6 +210,7 @@ export function Signup() {
       <section className="mx-auto max-w-sm space-y-4 rounded-2xl border border-amber-200 bg-white p-6" aria-live="polite">
         <p className="text-lg">{t(shown.status === 'pending' ? 'pending' : shown.status === 'rejected' ? 'rejectedMsg' : 'welcome')}</p>
         {shown.status === 'rejected' && shown.reason && <p className="text-stone-700">{shown.reason}</p>}
+        <p className="rounded-xl bg-amber-50 p-3">{t('yourCode')} <strong className="font-mono text-lg">{shown.userId}</strong><br /><span className="text-sm text-stone-700">{t('yourCodeHelp')}</span></p>
         {shown.status === 'pending' && (
           <button type="button" onClick={checkAgain} disabled={me.isFetching} className={`${btn} w-full border-2 border-amber-700 text-amber-900`}>{t('checkApproval')}</button>
         )}
