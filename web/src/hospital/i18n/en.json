@@ -277,5 +277,8 @@
   "b_vent_one": "1 ventilator free",
   "b_vent_other": "{{count}} ventilators free",
   "b_cyl_one": "1 full cylinder",
-  "b_cyl_other": "{{count}} full cylinders"
+  "b_cyl_other": "{{count}} full cylinders",
+  "type_unconscious": "Unconscious or fall",
+  "type_childUnwell": "Child very unwell",
+  "type_co": "Suspected smoke or CO"
 }

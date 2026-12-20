@@ -277,5 +277,8 @@
   "b_vent_one": "1 वेंटिलेटर खाली",
   "b_vent_other": "{{count}} वेंटिलेटर खाली",
   "b_cyl_one": "1 भरा सिलेंडर",
-  "b_cyl_other": "{{count}} भरे सिलेंडर"
+  "b_cyl_other": "{{count}} भरे सिलेंडर",
+  "type_unconscious": "बेहोश / गिरना",
+  "type_childUnwell": "बच्चा बहुत बीमार",
+  "type_co": "धुआँ / CO का शक"
 }

@@ -277,5 +277,8 @@
   "b_vent_one": "1 ventilator khaali",
   "b_vent_other": "{{count}} ventilator khaali",
   "b_cyl_one": "1 bhara cylinder",
-  "b_cyl_other": "{{count}} bhare cylinder"
+  "b_cyl_other": "{{count}} bhare cylinder",
+  "type_unconscious": "Behosh / gir gaye",
+  "type_childUnwell": "Baccha bahut bimaar",
+  "type_co": "Dhuan / CO ka shak"
 }

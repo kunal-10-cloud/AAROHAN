@@ -64,11 +64,11 @@ function CapacityBoard({ rows, openSos }: { rows: ShiftRow[]; openSos?: number }
       </div>
       <div>
         <dt>{t('oxygen')}</dt>
-        <dd><span className="wf-fig">{now ? t(now.oxygen.status) : '–'}</span><span className="wf-note">{now ? t('b_cyl', { count: now.oxygen.cylindersFull }) : ''}</span></dd>
+        <dd><span className="wf-fig" data-quiet={now?.oxygen.status === 'ok' || undefined}>{now ? t(now.oxygen.status) : '–'}</span><span className="wf-note">{now ? t('b_cyl', { count: now.oxygen.cylindersFull }) : ''}</span></dd>
       </div>
       <div>
         <dt>{t('openSos')}</dt>
-        <dd><span className="wf-fig">{openSos ?? '–'}</span><span className="wf-note">{openSos ? <Link to="sos" className="wf-link" style={{ color: 'inherit' }}>{t('b_openInbox')}</Link> : t('b_noneOpen')}</span></dd>
+        <dd><span className="wf-fig" data-quiet={!openSos || undefined}>{openSos ?? '–'}</span><span className="wf-note">{openSos ? <Link to="sos" className="wf-link" style={{ color: 'inherit' }}>{t('b_openInbox')}</Link> : t('b_noneOpen')}</span></dd>
       </div>
     </dl>
   )
@@ -154,9 +154,8 @@ function Queue({ sos, sosQ }: { sos: Sos[]; sosQ: { isLoading: boolean; isError:
           {items.slice(0, 6).map((x) => (
             <li key={x.key}>
               <Link to={x.to} className="wf-rowlink">
-                <span className={`wf-tag${x.urgent ? ' wf-tag--bad' : ''}`}>{x.tag}</span>
-                <span style={{ minInlineSize: 0 }}><span style={{ display: 'block', fontWeight: 500 }}>{x.title}</span><span className="wf-small wf-muted">{x.meta}</span></span>
-                <span className="wf-small wf-muted">{fmt.ago(x.at)}</span>
+                <span className="wf-row wf-between"><span className={`wf-tag${x.urgent ? ' wf-tag--bad' : ''}`}>{x.tag}</span><span className="wf-small wf-muted">{fmt.ago(x.at)}</span></span>
+                <span style={{ fontWeight: 500 }}>{x.title}</span><span className="wf-small wf-muted">{x.meta}</span>
               </Link>
             </li>
           ))}
@@ -232,16 +231,16 @@ function ShiftLog({ rows, demo }: { rows: ShiftRow[]; demo: boolean }) {
       {rows.length > 0 && (
         <div style={{ overflowX: 'auto' }}>
           <table className="wf-table">
-            <thead><tr><th scope="col">{t('shift')}</th><th scope="col" className="wf-num">{t('inf_general')}</th><th scope="col" className="wf-num">{t('inf_icu')}</th><th scope="col" className="wf-num">{t('ventilatorsFree')}</th><th scope="col">{t('oxygen')}</th><th scope="col" className="wf-num">{t('cylindersFull')}</th></tr></thead>
+            <thead><tr><th scope="col">{t('shift')}</th><th scope="col" className="wf-num">{t('inf_general')}</th><th scope="col" className="wf-num">{t('inf_icu')}</th><th scope="col" className="wf-num wf-wide">{t('ventilatorsFree')}</th><th scope="col">{t('oxygen')}</th><th scope="col" className="wf-num wf-wide">{t('cylindersFull')}</th></tr></thead>
             <tbody>
               {recent.map((r) => (
                 <tr key={r.ts}>
-                  <td style={{ whiteSpace: 'nowrap' }}>{fmt.time(r.ts)} · {t(`shift_${r.shift}`)}</td>
+                  <td>{fmt.time(r.ts)} <span className="wf-muted">{t(`shift_${r.shift}`)}</span></td>
                   <td className="wf-num">{r.beds.general?.free ?? '–'}</td>
                   <td className="wf-num">{r.icu.free}</td>
-                  <td className="wf-num">{r.icu.ventilatorsFree}</td>
+                  <td className="wf-num wf-wide">{r.icu.ventilatorsFree}</td>
                   <td>{r.oxygen.status === 'ok' ? t('ok') : <span className="wf-tag wf-tag--bad">{t(r.oxygen.status)}</span>}</td>
-                  <td className="wf-num">{r.oxygen.cylindersFull}</td>
+                  <td className="wf-num wf-wide">{r.oxygen.cylindersFull}</td>
                 </tr>
               ))}
             </tbody>
@@ -264,7 +263,7 @@ export default function Board() {
   const stale = !!c && Date.now() - new Date(c.lastShiftUpdate).getTime() > STALE_MS
   const open = (sq.data?.items ?? []).filter((s) => s.status === 'sent' || s.status === 'routed' || s.status === 'escalated')
   const demo = !!h?.isDemoData
-  const nav: [string, string, number?][] = [['sos', t('sosInbox'), open.length || undefined], ['transfers', t('transfers')], ['ambulances', t('ambulances')], ['nearby', t('nearbyTitle')], ['/timemachine', t('b_timeMachine')]]
+  const nav: [string, string, number?][] = [['sos', t('sosInbox'), open.length || undefined], ['transfers', t('transfers')], ['ambulances', t('ambulances')], ['nearby', t('nearbyTitle')]]
 
   return (
     <div className="wf-page">
@@ -299,13 +298,8 @@ export default function Board() {
       <CapacityBoard rows={uq.data?.items ?? []} openSos={sq.data ? open.length : undefined} />
 
       <div className="wf-split">
-        <LoadChart />
-        <div className="wf-stack"><Queue sos={open} sosQ={sq} /><Drivers /></div>
-      </div>
-
-      <div className="wf-split">
-        <ShiftLog rows={uq.data?.items ?? []} demo={demo} />
-        <Admissions />
+        <div className="wf-stack"><LoadChart /><ShiftLog rows={uq.data?.items ?? []} demo={demo} /></div>
+        <div className="wf-stack"><Queue sos={open} sosQ={sq} /><Drivers /><Admissions /></div>
       </div>
     </div>
   )

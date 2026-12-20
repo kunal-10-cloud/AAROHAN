@@ -50,6 +50,7 @@
 .wf-board dt { font-size: 0.8125rem; font-weight: 500; color: oklch(80% 0.01 250); }
 .wf-board dd { margin: 6px 0 0; }
 .wf-fig { display: block; font-weight: 800; font-size: clamp(2.25rem, 4.5vw, 3.25rem); line-height: 1; letter-spacing: -0.03em; color: var(--wf-amber); }
+.wf-fig[data-quiet] { color: oklch(86% 0.01 250); }
 .wf-fig small { font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; color: oklch(86% 0.01 250); }
 .wf-board .wf-note { display: block; margin-top: 8px; font-size: 0.8125rem; color: oklch(80% 0.01 250); }
 :root[data-theme="dark"] .wf .wf-board { background: var(--wf-paper-2); color: var(--wf-ink); border-color: var(--wf-ink-rule); }
@@ -62,7 +63,11 @@
 .wf-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 .wf-btn--primary { background: var(--wf-accent); border-color: var(--wf-accent); color: var(--wf-accent-ink); }
 .wf-btn--primary:hover { background: var(--wf-ink); border-color: var(--wf-ink); color: var(--wf-paper-3); }
-.wf :focus-visible { outline: 3px solid var(--wf-accent); outline-offset: 2px; }
+/* Arc's global ring (foundation.css) is tuned through its variables: 3px cobalt here */
+.wf { --focus-outline: var(--wf-accent); --focus-outline-width: 3px; }
+/* Inside the scrolling cells and list rows an outside ring gets clipped: draw it inside; amber on ink */
+.wf .wf-cells > a, .wf .wf-rowlink { --focus-outline-offset: -5px; }
+.wf .wf-cells > a[aria-current="page"], .wf .wf-board { --focus-outline: var(--wf-amber); }
 .wf-link { color: var(--wf-ink); text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
 .wf-link:hover { color: var(--wf-accent); }
 
@@ -71,6 +76,12 @@
 .wf-cells > a { flex: 1 0 auto; display: flex; align-items: center; justify-content: center; gap: 8px; min-block-size: 44px; padding: 0 16px;
   border-inline-start: 2px solid var(--wf-frame); color: var(--wf-ink); font-weight: 500; font-size: 0.875rem; text-decoration: none; white-space: nowrap; }
 .wf-cells > a:first-child { border-inline-start: 0; }
+@media (max-width: 480px) {  /* every section visible at once on a phone, no hidden scroll */
+  .wf-cells { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; }
+  .wf-cells > a { border-inline-start: 0; border-block-start: 2px solid var(--wf-frame); }
+  .wf-cells > a:nth-child(-n+2) { border-block-start: 0; }
+  .wf-cells > a:nth-child(even) { border-inline-start: 2px solid var(--wf-frame); }
+}
 .wf-cells > a:hover { background: var(--wf-paper-2); }
 .wf-cells > a[aria-current="page"] { background: var(--wf-ink); color: var(--wf-paper-3); }
 .wf-count { font-weight: 800; }
@@ -107,15 +118,22 @@
 .wf-key { display: inline-block; inline-size: 12px; block-size: 12px; border: 2px solid var(--wf-frame); margin-inline-end: 8px; vertical-align: -1px; }
 .wf-key--line { inline-size: 18px; block-size: 0; border: 0; border-top: 2px dashed var(--wf-bad); vertical-align: 4px; }
 
+/* Segmented choice (shift picker): the picked one is filled with ink, like the current section cell */
+.wf-choice { display: flex; min-block-size: 48px; align-items: center; justify-content: center; cursor: pointer;
+  border: 2px solid var(--wf-frame); font-weight: 500; }
+.wf-choice:has(:checked) { background: var(--wf-ink); color: var(--wf-paper); }
+.wf-choice:has(:focus-visible) { outline: 3px solid var(--wf-accent); outline-offset: 2px; }  /* the radio itself is sr-only */
+
 /* Tables and rows */
 .wf-table { inline-size: 100%; border-collapse: collapse; font-size: 0.875rem; }
 .wf-table th { text-align: start; vertical-align: bottom; font-weight: 500; color: var(--wf-muted); padding: 8px 12px; border-bottom: 2px solid var(--wf-frame); }
 .wf-table td { padding: 10px 12px; border-bottom: 1px solid var(--wf-rule); }
 .wf-table tr:last-child td { border-bottom: 0; }
+@media (max-width: 480px) { .wf-table .wf-wide { display: none; } }  /* ventilators and cylinders are on the board above */
 .wf-num, .wf-table th.wf-num { text-align: end; }
 .wf-list { list-style: none; margin: 0; padding: 0; }
 .wf-list > li + li { border-top: 1px solid var(--wf-rule); }
-.wf-rowlink { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 12px 16px; color: inherit; text-decoration: none; }
+.wf-rowlink { display: grid; gap: 4px; padding: 12px 16px; color: inherit; text-decoration: none; }
 .wf-rowlink:hover { background: var(--wf-paper-2); }
 .wf-tag { display: inline-block; padding: 2px 6px; border: 1px solid var(--wf-ink); font-size: 0.75rem; font-weight: 500; white-space: nowrap; }
 .wf-tag--bad { background: var(--wf-ink); color: var(--wf-paper-3); }

@@ -60,7 +60,7 @@ function Stepper({ label, value, onChange, error }: { label: string; value: stri
   const { t } = useTranslation('hospital')
   const id = `f-${label.replace(/\W+/g, '-')}`
   const n = Number(value) || 0
-  const step = `${btn} h-14 w-14 shrink-0 border-2 border-amber-700 bg-amber-100 text-2xl text-amber-900`
+  const step = `${btn} h-14 w-14 shrink-0 text-2xl`
   return (
     <div>
       <label htmlFor={id} className="block text-sm font-medium">{label}</label>
@@ -211,9 +211,9 @@ function ShiftUpdate() {
       <legend className="text-sm font-medium">{legend}</legend>
       <div className="mt-1 grid grid-cols-3 gap-2">
         {opts.map((o) => (
-          <label key={o} className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border-2 border-stone-300 font-semibold has-[:checked]:border-amber-700 has-[:checked]:bg-amber-100 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-amber-600">
+          <label key={o} className="wf-choice">
             <input type="radio" name={name} value={o} checked={val === o} onChange={() => onPick(o)} className="sr-only" />
-            {val === o ? '● ' : '○ '}{t(prefix + o)}
+            {t(prefix + o)}
           </label>
         ))}
       </div>
