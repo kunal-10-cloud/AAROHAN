@@ -159,7 +159,7 @@ export default function Nearby() {
 
   return (
     <div className="hx-page">
-      <Head title={t('nearbyTitle')} sub={t('nb.sub')} actions={<InfoTip label={t('nb.about')}><p>{t('nearbyHelp')}</p><p>{t('ca_privacy')}</p></InfoTip>} />
+      <Head title={t('nearbyTitle')} sub={t('nb.sub')} about={<InfoTip label={t('nb.about')}><p>{t('nearbyHelp')}</p><p>{t('ca_privacy')}</p></InfoTip>} />
       <QueryState q={q} />
       {c && (
         <>

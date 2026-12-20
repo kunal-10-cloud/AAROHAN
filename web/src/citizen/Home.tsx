@@ -13,6 +13,7 @@ import { Status } from './forms'
 import { useCareAccess } from './CareAccess'
 import { PlaceSwitcher, useViewPoint } from './Place'
 import { HistoryMark } from './Onboarding'
+import PageAbout from '../shared/PageAbout'
 
 export function LevelBadge({ level }: { level: Level }) {
   const { t } = useTranslation('citizen')
@@ -262,7 +263,7 @@ export default function Home({ household }: { household: Household }) {
         <section className={h.hero} aria-labelledby="home-h">
           <HeroArt />
           <div className={h.heroText}>
-            <h1 id="home-h" className={h.title}>{household.name ? `${greeting(t)}, ${household.name}` : greeting(t)}</h1>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 id="home-h" className={h.title}>{household.name ? `${greeting(t)}, ${household.name}` : greeting(t)}</h1><PageAbout /></div>
             <p className={h.sub}>{t('home2.sub')}</p>
             {lv && (
               <span className={s.row} role="status" style={{ gap: 'var(--gap-2)', flexWrap: 'wrap' }}>
@@ -354,7 +355,7 @@ export function Timeline({ household }: { household: Household }) {
   return (
     <section className="space-y-4">
       <Link to="/citizen" className={`${btnGhost}`}>← {t('back')}</Link>
-      <h1 className="text-2xl font-bold">{t('timeline.title', { name: m.nickname })}</h1>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 className="text-2xl font-bold">{t('timeline.title', { name: m.nickname })}</h1><PageAbout /></div>
       <p className="font-medium">{t('timeline.peak', { time: hhmm(m.peak.ts), score: m.peak.score })}</p>
       <p className="text-sm text-stone-600">{t('timeline.hint')}</p>
       {[...days].map(([day, idx]) => (

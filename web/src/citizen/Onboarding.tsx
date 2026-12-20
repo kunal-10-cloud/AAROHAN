@@ -12,6 +12,7 @@ import { districtOf, useSetHousehold, type Heating, type Household, type Member,
 import { HeatingField, MemberForm } from './forms'
 import HistoryEditor from './History'
 import LocationPicker, { type Spot } from './LocationPicker'
+import PageAbout from '../shared/PageAbout'
 
 export function useMemberMutations(h: Household | null) {
   const set = useSetHousehold()
@@ -112,7 +113,7 @@ export default function Onboarding({ household, onDone }: { household: Household
     <section className={cx(s.page, s.narrow)} aria-labelledby="ob-h">
       {step < 4 && <Stepper steps={steps} current={step} compact label={t('ob.progress')} onStepSelect={(i) => (i === 0 || household) && setStep(i)} />}
       <header className={s.stackSm}>
-        <h1 id="ob-h" className={s.h1} tabIndex={-1}>{titles[step]}</h1>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 id="ob-h" className={s.h1} tabIndex={-1}>{titles[step]}</h1><PageAbout page="onboarding" /></div>
         <p className={s.body} style={{ color: 'var(--text-secondary)' }}>{intros[step]}</p>
       </header>
 

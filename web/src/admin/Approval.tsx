@@ -11,6 +11,7 @@ import { api } from '../shared/api'
 import type { Role } from '../shared/auth'
 import districtsFile from '../../../contracts/districts.json'
 import a from './approval.module.css'
+import PageAbout from '../shared/PageAbout'
 
 type NewHospital = { name: string; districtId: string; lat: number; lon: number }
 export type Account = {
@@ -80,7 +81,7 @@ export function ApprovalStatus({ account, onContinue, busy }: { account: Account
         </motion.span>
         <div className={s.stackSm} style={{ gap: 'var(--gap-1)' }}>
           <div className={s.titleRow}>
-            <h1 id="st-h" className={s.h2}>{t(`st.head.${s2}`)}</h1>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 id="st-h" className={s.h2}>{t(`st.head.${s2}`)}</h1><PageAbout page="approvalStatus" /></div>
             <InfoTip label={t('st.about')}><p>{t('st.help')}</p></InfoTip>
           </div>
           <StatusMark tone={TONE[s2]}>{t(`st.word.${s2}`)}</StatusMark>
@@ -175,7 +176,7 @@ export function Approvals() {
     <div className={s.page} style={{ maxInlineSize: '44rem' }}>
       <header className={cx(s.row, s.between)}>
         <div className={s.titleRow}>
-          <h1 className={s.h1}>{t('approvals')}</h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 className={s.h1}>{t('approvals')}</h1><PageAbout /></div>
           <InfoTip label={t('st.aboutQueue')}><p>{t('st.queueHelp')}</p></InfoTip>
         </div>
         {q.data && <span className={s.chip}>{t('st.count', { count: items.length })}</span>}

@@ -10,6 +10,7 @@ import { api } from '../shared/api'
 import { ago, hhmm, type Hospital, type Household } from './data'
 import { useViewPoint } from './Place'
 import c from './Saathi.module.css'
+import PageAbout from '../shared/PageAbout'
 
 type Lang = 'en' | 'hi' | 'hinglish'
 type Tool = 'get_my_risk' | 'find_hospitals' | 'start_sos'
@@ -135,7 +136,7 @@ export default function Saathi({ household }: { household: Household }) {
       <header className={c.head}>
         <span className={c.avatar} aria-hidden="true"><Sparkles size={20} strokeWidth={1.75} /></span>
         <div className={c.headText}>
-          <h1 className={c.title}>{t('saathi.title')}</h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 className={c.title}>{t('saathi.title')}</h1><PageAbout /></div>
           <p className={c.sub}>{t(vp.isHome ? 'saathi.home' : 'saathi.away', { place: vp.name })}</p>
         </div>
         <button type="button" className={c.iconBtn} aria-label={t('saathi.about')} onClick={() => setAbout(true)}><Info {...icon} /></button>

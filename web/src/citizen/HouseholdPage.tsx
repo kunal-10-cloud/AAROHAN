@@ -12,6 +12,7 @@ import { HeatingField } from './forms'
 import HistoryEditor from './History'
 import LocationPicker, { type Spot } from './LocationPicker'
 import { HistoryMark, MembersEditor } from './Onboarding'
+import PageAbout from '../shared/PageAbout'
 
 /** Profile: home location, members and each member's medical history, editable any time. */
 export default function HouseholdPage({ household: h }: { household: Household }) {
@@ -31,7 +32,7 @@ export default function HouseholdPage({ household: h }: { household: Household }
   return (
     <div className={cx(s.page)} style={{ maxInlineSize: '48rem' }}>
       <header className={s.stackSm}>
-        <h1 className={s.h1}>{t('household.title')}</h1>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 className={s.h1}>{t('household.title')}</h1><PageAbout /></div>
         <p className={s.body} style={{ color: 'var(--text-secondary)' }}>{t('profile.intro')}</p>
       </header>
 

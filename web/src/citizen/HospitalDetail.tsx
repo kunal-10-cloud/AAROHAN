@@ -5,6 +5,7 @@ import { ago, btnGhost, btnPrimary, memberNeeds, type Household, type Member } f
 import { useCareAccess, type CareAccess, type CareHospital } from './CareAccess'
 import { useCenter } from './Help'
 import HospitalMap, { StatusPill } from './HospitalMap'
+import PageAbout from '../shared/PageAbout'
 
 function fits(h: CareHospital, need: 'icu' | 'oxygen' | 'paeds' | 'general') {
   const c = h.capacity
@@ -39,7 +40,7 @@ export default function HospitalDetail({ household }: { household: Household }) 
       {back}
       <header className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <h1 className="text-2xl font-bold leading-tight">{h.name}</h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 className="text-2xl font-bold leading-tight">{h.name}</h1><PageAbout /></div>
           <StatusPill status={h.status} />
         </div>
         <p className="mt-1 text-stone-700">
