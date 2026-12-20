@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
-Description: Aarohan backend (us-east-1). Tables here are also created locally by scripts/local_tables.py.
+Description: Aarohan backend (ap-south-1, D-51). Tables here are also created locally by scripts/local_tables.py.
 
 Parameters:
   Env:
@@ -658,7 +658,7 @@ Resources:
               Action: [bedrock:InvokeModel]  # Converse is authorised as InvokeModel
               Resource:
                 - !Sub "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-4-5*"
-                - !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/us.anthropic.claude-haiku-4-5*"
+                - !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/in.anthropic.claude-haiku-4-5*"
             - Effect: Allow
               Action: [polly:SynthesizeSpeech]
               Resource: "*"  # Polly has no resource-level permissions

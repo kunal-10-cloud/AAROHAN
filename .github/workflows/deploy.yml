@@ -9,7 +9,7 @@ on:
 concurrency: { group: deploy-demo, cancel-in-progress: false }
 permissions: { id-token: write, contents: read }
 env:
-  AWS_REGION: us-east-1
+  AWS_REGION: ap-south-1  # D-51: the demo account's free plan allows one region
   STACK: aarohan-demo
 jobs:
   deploy:

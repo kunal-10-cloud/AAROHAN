@@ -5,7 +5,7 @@
 # main and deploy branches can assume; the Amplify app with SPA rewrites. Then sets the repo variables and the
 # DEV_JWT_SECRET secret with gh (the secret is generated here and never printed). Safe to re-run.
 set -euo pipefail
-REGION=us-east-1
+REGION=ap-south-1  # D-51
 REPO=kunal-10-cloud/AAROHAN
 ROLE=aarohan-github-deploy
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
