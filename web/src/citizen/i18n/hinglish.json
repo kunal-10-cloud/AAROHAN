@@ -254,12 +254,7 @@
   },
   "saathi": {
     "title": "Sardi Saathi",
-    "intro": "Aaj ka khatra, hospital ya kya karein, poochhiye. Hindi ya English mein likhein ya bolein.",
-    "chips": [
-      "Kya aaj bahar jaana theek hai?",
-      "Sabse paas hospital",
-      "Aaj raat angithi ka khatra"
-    ],
+    "intro": "Saans, bukhaar, ghar mein dhuan, thand ya kis hospital jaayein, yeh poochhein. Hindi ya English mein likhein ya bolein.",
     "placeholder": "Apna sawaal likhein",
     "send": "Bhejein",
     "sending": "Saathi soch raha hai…",
@@ -273,7 +268,45 @@
     "emergencyTitle": "Emergency",
     "alertHospital": "Hospital ko alert",
     "icu": "ICU khaali {{n}}",
-    "notAdvice": "Saathi general salah deta hai, diagnosis nahi."
+    "notAdvice": "Saathi general salah deta hai, diagnosis nahi.",
+    "hello": "Namaste, aaj aapke parivaar ki kya madad karun?",
+    "topics": [
+      "Saans lene mein takleef",
+      "Bachche ko bukhaar hai",
+      "Aaj raat ghar mein dhuan",
+      "Paas ke kis hospital mein bed hain?",
+      "Dadi aaj kya karein?",
+      "Kya aaj bahar jaana theek hai?"
+    ],
+    "topicsLabel": "Sujhaaye gaye sawaal",
+    "follow": {
+      "hospitals": [
+        "Kismein ICU khaali hai?",
+        "Aaj raat hum kya karein?"
+      ],
+      "risk": [
+        "Bed wala sabse paas ka hospital",
+        "Kya aaj raat angithi theek hai?"
+      ]
+    },
+    "home": "Ghar ({{place}}) ke paas ke hospital aur hawa jaanta hai",
+    "away": "{{place}} aur aapka ghar dekh raha hai",
+    "about": "Saathi ke baare mein",
+    "aboutText": "Saathi aapke parivaar ki jaankari, ghar (aur jo ilaaka aap dekh rahe hain) ke paas ke hospital aur unke aakhri bataaye bed, ICU aur oxygen, aur aaj ki hawa aur thand dekhta hai. Salaah sirf tay health niyamon se aati hai. Emergency mein pehle 108 par call karne ko kehta hai.",
+    "settings": "Options",
+    "speakOn": "Jawaab padhkar sunaayein",
+    "speakOff": "Jawaab padhna band karein",
+    "clear": "Nayi baatcheet",
+    "failed": "Saathi jawaab nahi de paaya. Apna internet dekhein.",
+    "emergencyText": "Yeh gambhir ho sakta hai. Abhi 108 par ambulance ke liye call karein.",
+    "beds": "{{n}} bed khaali",
+    "oxygen": {
+      "ok": "oxygen theek",
+      "low": "oxygen kam",
+      "critical": "oxygen bahut kam"
+    },
+    "updated": "{{ago}} update",
+    "staleAt": "Is shift mein update nahi (aakhri {{ago}})"
   },
   "care": {
     "title": "Hospital warning",

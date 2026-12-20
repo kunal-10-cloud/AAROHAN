@@ -338,3 +338,57 @@ def test_slow_model_hands_over_to_templates_before_gateway_timeout(monkeypatch):
     llm = FakeLLM(("find_hospitals", {}), "never reached")
     r = chat("Nearest hospital", "en", [], tools([]), llm)
     assert len(llm.calls) == 1 and "LLR" in r["reply"]
+
+
+FAR = HOSPITAL | {"hospitalId": "UP-KNP-H02", "name": "Far", "lat": 26.60, "lon": 80.40}
+OTHER = HOSPITAL | {"hospitalId": "UP-LKO-H01", "districtId": "UP-LKO", "name": "Lucknow", "lat": 26.85, "lon": 80.95}
+OTHER_HH = {"householdId": "h2", "sk": "member#X", "nickname": "Secret", "ownerUserId": "u9", "districtId": "UP-LKO"}
+
+
+@pytest.fixture
+def tools_app(app, monkeypatch):
+    rows = {"Households": ITEMS + [OTHER_HH], "Readings": READINGS, "SurgeForecast": []}
+    monkeypatch.setattr(app, "query", lambda name, key, val, *a: [
+        r for r in rows[name] if name != "Households" or r["householdId"] == val])
+    monkeypatch.setattr(app, "scan", lambda name: [FAR, HOSPITAL, OTHER] if name == "Hospitals" else [SNAP])
+    monkeypatch.setattr(app, "air_at_point", lambda lat, lon, now: {"hours": [{"aqiIn": 180, "tempC": 9.0}]})
+    return app
+
+
+U1 = {"sub": "u1", "role": "citizen", "scopeId": "", "status": "active"}
+
+
+def _find(app, data):
+    meta, members = app._household(U1, "h1")
+    return app._tools(U1, meta, members, data, "en")["find_hospitals"]({})
+
+
+def test_find_hospitals_sorted_with_capacity_and_air(tools_app):
+    out = _find(tools_app, {})
+    home = out["places"]["home"]["hospitals"]
+    assert [h["distanceKm"] for h in home] == sorted(h["distanceKm"] for h in home)
+    assert home[0]["name"] == "LLR" and home[0]["capacity"]["icuFree"] == 1
+    assert home[0]["capacity"]["lastShiftUpdate"] and home[0]["status"] == "stale"  # SNAP is days old
+    assert out["places"]["home"]["airNow"]["aqiIn"] == 320
+    area = _find(tools_app, {"lat": 26.85, "lon": 80.95})
+    assert area["hospitals"][0]["name"] == "Lucknow" and area["places"]["area"]["airNow"]["aqiIn"] == 180
+
+
+def test_find_hospitals_never_leaks_other_households(tools_app):
+    blob = json.dumps(_find(tools_app, {"lat": 26.85, "lon": 80.95}))
+    assert "Secret" not in blob and "h2" not in blob and "u9" not in blob
+
+
+def test_red_flag_short_circuits_with_new_tool(tools_app):
+    class Boom:
+        def converse(self, *a):
+            raise AssertionError("model must not run")
+    meta, members = tools_app._household(U1, "h1")
+    out = chat("Papa can't breathe", "en", [], tools_app._tools(U1, meta, members, {}, "en"), Boom())
+    assert out["emergency"] and out["reply"].startswith("Call 112") and out["hospitals"]
+    assert "not updated this shift" in _render_find(out)
+
+
+def _render_find(out):
+    from aarohan_core.saathi import _render
+    return _render("find_hospitals", {"hospitals": out["hospitals"]}, "en")

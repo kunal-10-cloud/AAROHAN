@@ -8,10 +8,11 @@ from pathlib import Path
 
 from aarohan_core.adapters.dynamo import get, plain, query, scan
 from aarohan_core.advice import advice, template_advice
-from aarohan_core.air import place_readings
+from aarohan_core.air import air_at_point, place_readings
 from aarohan_core.auth import Unauthorized, identity
 from aarohan_core.authz import is_allowed
-from aarohan_core.hospitals import nearest, public
+from aarohan_core.care_access import status
+from aarohan_core.hospitals import haversine_km, nearest
 from aarohan_core.http import body, resp
 from aarohan_core.ingest import IST
 from aarohan_core.llm import get_llm, speak
@@ -96,13 +97,24 @@ def _tools(user: dict, meta: dict, members: list[dict], data: dict, lang: str) -
             for m in risk["members"] if m["memberId"] in wanted]}
 
     def find_hospitals(args):
-        snaps = {s["hospitalId"]: s for s in scan("HospitalSnapshot")}
-        hs = nearest(scan("Hospitals"), snaps, lat, lon) if lat is not None and lon is not None else []
-        if not hs or hs[0]["distanceKm"] > 100:  # phone far from home (travelling, VPN): use the home district
-            hs = [public(h, snaps.get(h["hospitalId"])) for h in plain(query("Hospitals", "districtId", meta["districtId"]))]
+        """Hospitals and air/weather around home and, when the user is looking at another area, around that area."""
+        now = _now()
+        snaps = {s["hospitalId"]: s for s in plain(scan("HospitalSnapshot"))}
+        hospitals = plain(scan("Hospitals"))
+        d = DISTRICTS.get(meta["districtId"], {})
+        home = (float(meta["lat"]), float(meta["lon"])) if meta.get("lat") is not None else (d.get("lat"), d.get("lon"))
+        places = {}
+        if home[0] is not None:
+            readings, _ = _readings(meta, now)
+            places["home"] = _place(home, hospitals, snaps, now, readings[0] if readings else None)
+        if lat is not None and lon is not None and (home[0] is None or haversine_km(*home, lat, lon) > 2):
+            area = _place((lat, lon), hospitals, snaps, now, None)
+            if area["hospitals"] and area["hospitals"][0]["distanceKm"] <= 100:  # far away (travel, VPN): ignore
+                places["area"] = area
+        hs = list((places.get("area") or places.get("home") or {"hospitals": []})["hospitals"])
         if args.get("need") == "icu":
             hs.sort(key=lambda h: not (h["capacity"] or {}).get("icuFree"))  # stable: keeps distance order within
-        return {"hospitals": hs[:3]}
+        return {"hospitals": hs[:3], "places": places}
 
     def start_sos(args):
         if not is_allowed(user, "createSos", "Sos", "new", {}):
@@ -112,6 +124,25 @@ def _tools(user: dict, meta: dict, members: list[dict], data: dict, lang: str) -
         return {"memberId": member["memberId"], "nickname": member["nickname"], "type": kind}
 
     return {"get_my_risk": get_my_risk, "find_hospitals": find_hospitals, "start_sos": start_sos}
+
+
+AIR_FIELDS = ("aqiIn", "pm25", "tempC", "windChillC", "visibilityM")
+
+
+def _place(origin: tuple[float, float], hospitals: list[dict], snaps: dict, now: datetime, reading: dict | None) -> dict:
+    """Nearest 5 hospitals (distance, phone, capacity with lastShiftUpdate, care-access status) and the air there.
+    Capacity is only ever what the hospital last reported; status 'stale' means no update this shift."""
+    rows = nearest(hospitals, snaps, *origin, limit=5)
+    for h in rows:
+        h["status"] = status(snaps.get(h["hospitalId"]),
+                             plain(query("SurgeForecast", "scope", f"hospital#{h['hospitalId']}")), now)
+    if reading is None:
+        try:
+            reading = air_at_point(*origin, now)["hours"][0]
+        except Exception:  # noqa: BLE001 - Open-Meteo down: the model says it has no air data
+            reading = None
+    return {"lat": origin[0], "lon": origin[1], "hospitals": rows,
+            "airNow": {k: reading.get(k) for k in AIR_FIELDS} if reading else None}
 
 
 def _check_chat(data: dict) -> dict:

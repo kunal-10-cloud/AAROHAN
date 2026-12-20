@@ -254,12 +254,7 @@
   },
   "saathi": {
     "title": "Sardi Saathi",
-    "intro": "Ask about today's risk, hospitals or what to do. Type or speak in Hindi or English.",
-    "chips": [
-      "Is it safe outside today?",
-      "Nearest hospital",
-      "Tonight's angithi risk"
-    ],
+    "intro": "Ask about breathing, fever, smoke at home, the cold, or which hospital to go to. Type or speak in Hindi or English.",
     "placeholder": "Type your question",
     "send": "Send",
     "sending": "Saathi is thinking…",
@@ -273,7 +268,45 @@
     "emergencyTitle": "Emergency",
     "alertHospital": "Alert hospital",
     "icu": "ICU free {{n}}",
-    "notAdvice": "Saathi gives general guidance, not a diagnosis."
+    "notAdvice": "Saathi gives general guidance, not a diagnosis.",
+    "hello": "Namaste, how can I help your family today?",
+    "topics": [
+      "Breathing trouble",
+      "Child has fever",
+      "Smoke at home tonight",
+      "Which hospital near me has beds?",
+      "What should Dadi do today?",
+      "Is it safe outside today?"
+    ],
+    "topicsLabel": "Suggested questions",
+    "follow": {
+      "hospitals": [
+        "Which one has ICU free?",
+        "What should we do tonight?"
+      ],
+      "risk": [
+        "Nearest hospital with beds",
+        "Is the angithi safe tonight?"
+      ]
+    },
+    "home": "Knows hospitals and air near home, {{place}}",
+    "away": "Looking at {{place}} and your home",
+    "about": "About Saathi",
+    "aboutText": "Saathi uses your family's details, the hospitals near your home (and the area you are viewing) with their last reported beds, ICU and oxygen, and today's air and cold. Advice comes only from fixed health rules. In an emergency it tells you to call 108 first.",
+    "settings": "Options",
+    "speakOn": "Read replies aloud",
+    "speakOff": "Stop reading replies aloud",
+    "clear": "Start a new chat",
+    "failed": "Saathi could not answer. Check your connection.",
+    "emergencyText": "This may be serious. Call 108 for an ambulance now.",
+    "beds": "{{n}} beds free",
+    "oxygen": {
+      "ok": "oxygen ok",
+      "low": "oxygen low",
+      "critical": "oxygen critical"
+    },
+    "updated": "Updated {{ago}}",
+    "staleAt": "Not updated this shift (last {{ago}})"
   },
   "care": {
     "title": "Hospital warning",

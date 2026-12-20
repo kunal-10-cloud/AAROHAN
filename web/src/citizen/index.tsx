@@ -18,7 +18,8 @@ import Triage from './Triage'
 
 function SosButton() {
   const { t } = useTranslation('citizen')
-  if (useLocation().pathname.startsWith('/citizen/sos')) return null
+  const path = useLocation().pathname
+  if (path.startsWith('/citizen/sos') || path.startsWith('/citizen/saathi')) return null // Saathi has its own SOS in its header
   return <Link to="/citizen/sos" className={s.sos} aria-label={t('sos.title')}><Siren size={24} strokeWidth={1.75} aria-hidden="true" />{t('sos.button')}</Link>
 }
 
@@ -37,7 +38,7 @@ export default function CitizenApp() {
       <Routes>
         <Route index element={<Home household={h} />} />
         <Route path="member/:memberId" element={<Timeline household={h} />} />
-        <Route path="saathi" element={<Saathi />} />
+        <Route path="saathi" element={<Saathi household={h} />} />
         <Route path="help" element={<Help household={h} />} />
         <Route path="hospitals/:hospitalId" element={<HospitalDetail household={h} />} />
         <Route path="household" element={<HouseholdPage household={h} />} />
