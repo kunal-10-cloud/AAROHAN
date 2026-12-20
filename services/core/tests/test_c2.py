@@ -34,8 +34,12 @@ def ev(route, role, sub, scope="", status="approved", body=None, path=None):
             "pathParameters": path, "body": json.dumps(body) if body else None}
 
 
+HOSPITALS = {"UP-KNP-H01": {"districtId": "UP-KNP", "hospitalId": "UP-KNP-H01", "name": "LLR Hallet"}}
+
+
 def fake_users(monkeypatch, app, users):
-    monkeypatch.setattr(app, "get", lambda name, key: users.get(key["userId"]))
+    monkeypatch.setattr(app, "get", lambda name, key: users.get(key["userId"]) if name == "Users"
+                        else HOSPITALS.get(key["hospitalId"]))
     monkeypatch.setattr(app, "put", lambda name, item, **kw: users.__setitem__(item["userId"], item))
     monkeypatch.setattr(app, "scan", lambda name: list(users.values()))
 
@@ -54,6 +58,9 @@ def test_signup_pending_then_admin_approves(monkeypatch):
         "statusCode"] == 409
     bad = {"role": "hospital_staff", "scopeId": "UP-KNP", "name": "x"}
     assert app.handler(ev("POST /accounts/signup", "citizen", "s3", body=bad), None)["statusCode"] == 400
+    unknown = {"role": "hospital_admin", "scopeId": "UP-KNP-H99", "name": "x"}
+    r = app.handler(ev("POST /accounts/signup", "citizen", "s4", status="new", body=unknown), None)
+    assert r["statusCode"] == 400 and "s4" not in users
 
     other = ev("GET /accounts/pending", "hospital_admin", "a2", "UP-KNP-H02")
     assert json.loads(app.handler(other, None)["body"]) == {"items": []}

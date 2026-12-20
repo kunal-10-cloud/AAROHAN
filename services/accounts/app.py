@@ -20,6 +20,9 @@ def handler(event, context):
     try:
         if r == "POST /accounts/signup":
             data = check_signup(body(event))
+            hid = data["scopeId"] if data["role"] in ("hospital_staff", "hospital_admin") else ""
+            if hid and get("Hospitals", {"districtId": hid[:6], "hospitalId": hid}) is None:
+                return resp(400, {"error": f"hospital {hid} not found"})
             existing = get("Users", {"userId": user["sub"]}) or {}
             if existing.get("role"):
                 return resp(409, {"error": "you have already signed up"})

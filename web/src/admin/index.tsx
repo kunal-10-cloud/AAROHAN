@@ -5,12 +5,83 @@ import { useTranslation } from 'react-i18next'
 import './i18n'
 import { api } from '../shared/api'
 import { AREA_OF, ROLES, getSession, saveSession, type Role } from '../shared/auth'
+import districtsFile from '../../../contracts/districts.json'
 
 type Account = { userId: string; name: string; role: Role; scopeId: string; status: 'new' | 'pending' | 'approved' | 'rejected'; createdAt?: string }
 
 const focus = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-amber-600'
 const btn = `inline-flex min-h-11 items-center justify-center rounded-xl px-4 font-semibold ${focus} disabled:opacity-60`
 const field = `mt-1 block w-full min-h-11 rounded-lg border border-stone-300 bg-white px-3 ${focus}`
+const { states: STATES, districts: DISTRICTS } = districtsFile
+const isHospitalRole = (r: Role) => r === 'hospital_staff' || r === 'hospital_admin'
+
+/** Locally (and on AWS until Cognito returns) a fresh user gets a dev token before calling the API. */
+async function ensureSession() {
+  if (getSession()) return
+  const sub = `dev-${crypto.randomUUID().slice(0, 8)}`
+  saveSession((await api<{ token: string }>(`/dev/login?${new URLSearchParams({ role: 'citizen', sub, status: 'new' })}`)).token)
+}
+
+function DistrictSelect({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <select id={id} required value={value} onChange={(e) => onChange(e.target.value)} className={field}>
+      <option value="" disabled>—</option>
+      {STATES.map((s) => (
+        <optgroup key={s.stateId} label={s.name}>
+          {DISTRICTS.filter((d) => d.stateId === s.stateId).map((d) => <option key={d.districtId} value={d.districtId}>{d.name}</option>)}
+        </optgroup>
+      ))}
+    </select>
+  )
+}
+
+/** Where the user works: state, district, or district then hospital, depending on the role. Sets scopeId. */
+function ScopePicker({ role, scopeId, onChange }: { role: Role; scopeId: string; onChange: (v: string) => void }) {
+  const { t } = useTranslation('admin')
+  const [district, setDistrict] = useState('')
+  const hq = useQuery({
+    queryKey: ['signup-hospitals', district],
+    enabled: isHospitalRole(role) && !!district,
+    queryFn: async () => { await ensureSession(); return api<{ hospitals: { hospitalId: string; name: string }[] }>(`/hospitals?districtId=${district}`) },
+  })
+  if (role === 'citizen') return null
+  if (role === 'health_authority') {
+    return (
+      <div>
+        <label htmlFor="su-state" className="font-medium">{t('state')}</label>
+        <select id="su-state" required value={scopeId} onChange={(e) => onChange(e.target.value)} className={field}>
+          <option value="" disabled>—</option>
+          {STATES.map((s) => <option key={s.stateId} value={s.stateId}>{s.name}</option>)}
+        </select>
+      </div>
+    )
+  }
+  const hospitals = hq.data?.hospitals ?? []
+  return (
+    <>
+      <div>
+        <label htmlFor="su-district" className="font-medium">{t('district')}</label>
+        <DistrictSelect id="su-district" value={role === 'district_officer' ? scopeId : district}
+          onChange={(d) => { if (role === 'district_officer') onChange(d); else { setDistrict(d); onChange('') } }} />
+      </div>
+      {isHospitalRole(role) && district && (
+        <div>
+          <label htmlFor="su-hospital" className="font-medium">{t('hospital')}</label>
+          {hq.isLoading && <p role="status" className="mt-1">{t('loading')}</p>}
+          {hq.isError && <p role="alert" className="mt-1 text-red-700">{t('error')}</p>}
+          {hq.isSuccess && (hospitals.length
+            ? (
+              <select id="su-hospital" required value={scopeId} onChange={(e) => onChange(e.target.value)} className={field}>
+                <option value="" disabled>—</option>
+                {hospitals.map((h) => <option key={h.hospitalId} value={h.hospitalId}>{h.name}</option>)}
+              </select>
+            )
+            : <p className="mt-1 text-stone-700">{t('noHospitals')}</p>)}
+        </div>
+      )}
+    </>
+  )
+}
 
 /** Approval queue. The API returns only the sign-ups this user may decide (super-admin: all; hospital admin: own staff). */
 export function Approvals() {
@@ -74,10 +145,7 @@ export function Signup() {
     setBusy(true)
     setError(false)
     try {
-      if (!getSession()) {
-        const sub = `dev-${crypto.randomUUID().slice(0, 8)}`
-        saveSession((await api<{ token: string }>(`/dev/login?${new URLSearchParams({ role: 'citizen', sub, status: 'new' })}`)).token)
-      }
+      await ensureSession()
       setResult(await api<Account>('/accounts/signup', { method: 'POST', body: JSON.stringify({ role, scopeId, name }) }))
     } catch {
       setError(true)
@@ -103,17 +171,13 @@ export function Signup() {
       </div>
       <div>
         <label htmlFor="su-role" className="font-medium">{t('role')}</label>
-        <select id="su-role" value={role} onChange={(e) => setRole(e.target.value as Role)} className={field}>
+        <select id="su-role" value={role} onChange={(e) => { setRole(e.target.value as Role); setScopeId('') }} className={field}>
           {ROLES.filter((r) => r !== 'super_admin').map((r) => <option key={r} value={r}>{tc(`roles.${r}`)}</option>)}
         </select>
       </div>
-      <div>
-        <label htmlFor="su-scope" className="font-medium">{t('scopeId')}</label>
-        <input id="su-scope" value={scopeId} onChange={(e) => setScopeId(e.target.value.trim().toUpperCase())} aria-describedby="su-hint" className={field} />
-        <p id="su-hint" className="mt-1 text-sm text-stone-600">{t('scopeHint')}</p>
-      </div>
+      <ScopePicker key={role} role={role} scopeId={scopeId} onChange={setScopeId} />
       {error && <p role="alert" className="text-red-700">{t('signupFailed')}</p>}
-      <button type="submit" disabled={busy} className={`${btn} w-full bg-amber-700 text-white hover:bg-amber-800`}>{busy ? t('submitting') : t('submit')}</button>
+      <button type="submit" disabled={busy || (role !== 'citizen' && !scopeId)} className={`${btn} w-full bg-amber-700 text-white hover:bg-amber-800`}>{busy ? t('submitting') : t('submit')}</button>
     </form>
   )
 }

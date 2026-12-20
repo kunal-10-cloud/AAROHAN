@@ -159,7 +159,14 @@ function Home() {
           <Link to="update" className={primary}>{t('shiftUpdate')}</Link>
         </div>
       </header>
-      {hq.isSuccess && stale && <p role="status" className="rounded-xl border-l-4 border-amber-600 bg-amber-50 p-3 font-semibold text-amber-950">⚠ {t('stale')} <Link to="update" className="underline">{t('shiftUpdate')}</Link></p>}
+      {hq.isSuccess && h && !c && (
+        <section className="rounded-2xl border-2 border-amber-600 bg-amber-50 p-4" aria-labelledby="setup-h">
+          <h2 id="setup-h" className="text-lg font-bold text-amber-950">{t('setupNeeded')}</h2>
+          <p className="mt-1 text-amber-950">{t('setupNeededHelp')}</p>
+          <Link to="setup" className={`${primary} mt-3`}>{t('setupStart')}</Link>
+        </section>
+      )}
+      {hq.isSuccess && c && stale && <p role="status" className="rounded-xl border-l-4 border-amber-600 bg-amber-50 p-3 font-semibold text-amber-950">⚠ {t('stale')} <Link to="update" className="underline">{t('shiftUpdate')}</Link></p>}
       <Status q={hq} />
       <nav aria-label={t('sections')} className="-mx-4 overflow-x-auto border-b border-stone-300 px-4">
         <ul className="flex gap-1">
@@ -663,10 +670,34 @@ function Ambulances() {
   )
 }
 
+/** First-time setup: a hospital with no capacity data yet adds it here (by hand now; CSV upload next). */
+function Setup() {
+  const { t } = useTranslation('hospital')
+  const steps = [['update', 'setupManual', 'setupManualHelp'], ['ambulances', 'setupAmbulances', 'setupAmbulancesHelp']] as const
+  return (
+    <div className="space-y-4">
+      <BackLink />
+      <h1 className="text-2xl font-bold">{t('setupTitle')}</h1>
+      <p className="text-stone-700">{t('setupNeededHelp')}</p>
+      <ol className="space-y-3">
+        {steps.map(([to, title, help], i) => (
+          <li key={to}>
+            <Link to={`../${to}`} className={`${card} block hover:border-amber-700 ${focus}`}>
+              <p className="text-lg font-semibold text-amber-900">{i + 1}. {t(title)} →</p>
+              <p className="text-sm text-stone-700">{t(help)}</p>
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
 export default function App() {
   return (
     <Routes>
       <Route index element={<Home />} />
+      <Route path="setup" element={<Setup />} />
       <Route path="update" element={<ShiftUpdate />} />
       <Route path="sos" element={<SosInbox />} />
       <Route path="transfers" element={<Transfers />} />

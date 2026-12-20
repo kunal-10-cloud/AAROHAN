@@ -3,7 +3,7 @@
   "scope": "Scope: {{scope}}", "since": "Applied {{time}}", "approve": "Approve", "reject": "Reject",
   "reason": "Reason for rejecting {{name}} (optional)", "failed": "That did not work. Try again.", "done": "{{name}}: {{status}}",
   "approved": "approved", "rejected": "rejected",
-  "signUp": "Sign up", "name": "Your name", "role": "I am a", "scopeId": "Hospital, district or state ID", "scopeHint": "Hospital ID (UP-KNP-H01), district ID (UP-KNP) or state (UP). Leave blank for citizens.",
+  "signUp": "Sign up", "name": "Your name", "role": "I am a", "state": "State", "district": "District", "hospital": "Hospital", "noHospitals": "No hospitals are listed in this district yet.",
   "submit": "Sign up", "submitting": "Signing up…", "signupFailed": "Sign-up failed. Check the fields and try again.",
   "pending": "Thanks. Your account is waiting for approval. We will notify you when it is approved.", "welcome": "You are signed up.", "continue": "Continue"
 }
