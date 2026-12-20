@@ -847,6 +847,17 @@ components:
         role: {type: string, enum: [citizen, hospital_staff, hospital_admin, ambulance_crew, district_officer, health_authority]}
         scopeId: {type: string, description: 'hospitalId for hospital roles, districtId for officers, state code (UP) for authority, empty for citizens'}
         name: {type: string, minLength: 1, maxLength: 80}
+        newHospital: {$ref: '#/components/schemas/NewHospital'}
+    NewHospital:
+      type: object
+      description: A hospital we do not list yet (hospital_admin with an empty scopeId). Created with the next free id when approved.
+      required: [name, districtId, lat, lon]
+      additionalProperties: false
+      properties:
+        name: {type: string, minLength: 3, maxLength: 120}
+        districtId: {$ref: '#/components/schemas/DistrictId'}
+        lat: {type: number, minimum: 6, maximum: 37.5}
+        lon: {type: number, minimum: 68, maximum: 97.5}
     AccountStatus: {type: string, enum: [new, pending, approved, rejected]}
     Account:
       type: object
@@ -863,6 +874,7 @@ components:
         decidedBy: {type: string}
         decidedAt: {$ref: '#/components/schemas/Timestamp'}
         reason: {type: string}
+        newHospital: {$ref: '#/components/schemas/NewHospital'}
     AccountList:
       type: object
       required: [items]

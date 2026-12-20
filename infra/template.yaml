@@ -335,6 +335,10 @@ Resources:
               Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:Scan]
               Resource: !GetAtt UsersTable.Arn
         - DynamoDBReadPolicy: { TableName: !Ref HospitalsTable }  # sign-up checks the hospital exists
+        - Statement:  # approving a "not listed" hospital admin creates the hospital row
+            - Effect: Allow
+              Action: [dynamodb:PutItem]
+              Resource: !GetAtt HospitalsTable.Arn
       Events:
         SignUp:
           Type: HttpApi

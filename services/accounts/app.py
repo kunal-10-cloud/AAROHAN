@@ -1,6 +1,6 @@
 """POST /accounts/signup, GET /me, GET /accounts/pending, POST /accounts/{userId}/approve|reject."""
 from aarohan_core.accounts import check_signup, new_user, view
-from aarohan_core.adapters.dynamo import get, put, scan
+from aarohan_core.adapters.dynamo import get, put, query, scan
 from aarohan_core.auth import Unauthorized, identity
 from aarohan_core.authz import is_allowed
 from aarohan_core.http import body, now_iso, resp
@@ -9,6 +9,18 @@ from aarohan_core.http import body, now_iso, resp
 def _can_decide(user: dict, target: dict) -> bool:
     return is_allowed(user, "approveAccount", "Account", target["userId"],
                       {"role": target.get("role", ""), "scopeId": target.get("scopeId", "")})
+
+
+def create_hospital(new: dict, admin_id: str) -> str | None:
+    """Gives the new hospital the first free id in its district (H01-H99); the conditional put settles a race."""
+    used = {h["hospitalId"] for h in query("Hospitals", "districtId", new["districtId"])}
+    for n in range(1, 100):
+        hid = f"{new['districtId']}-H{n:02d}"
+        row = {"districtId": new["districtId"], "hospitalId": hid, "name": new["name"], "lat": new["lat"],
+               "lon": new["lon"], "type": "hospital", "adminUserId": admin_id, "isDemoData": False}
+        if hid not in used and put("Hospitals", row, if_absent="hospitalId"):
+            return hid
+    return None
 
 
 def handler(event, context):
@@ -56,6 +68,11 @@ def handler(event, context):
         # shortcut: decision kept on the Users item (decidedBy/decidedAt/reason); no separate AuditLog table yet.
         target |= {"status": "approved" if r.endswith("/approve") else "rejected",
                    "decidedBy": user["sub"], "decidedAt": now_iso(), "reason": reason}
+        if target["status"] == "approved" and target.get("newHospital"):
+            hid = create_hospital(target.pop("newHospital"), target["userId"])
+            if hid is None:
+                return resp(409, {"error": "this district has no free hospital id left"})
+            target["scopeId"] = hid
         put("Users", {k: v for k, v in target.items() if v is not None})
         return resp(200, view(target))
     except ValueError as e:
