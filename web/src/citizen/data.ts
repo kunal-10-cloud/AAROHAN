@@ -17,7 +17,7 @@ export type MemberRisk = {
   memberId: string; nickname: string
   now: { score: number; level: Level; top: keyof Hazards }
   timeline: { ts: string; score: number; level: Level; hazards: Hazards }[]
-  peak: { ts: string; score: number }
+  peak: { ts: string; score: number; level?: Level; top?: keyof Hazards }
   actions: { id: string; text: string; priority: number }[]
   why: string[]
 }
@@ -84,10 +84,18 @@ export function useSetHousehold() {
   return (f: (h: Household) => Household) => {
     qc.setQueryData<Household | null>(['household'], (h) => (h ? f(h) : h))
     qc.invalidateQueries({ queryKey: ['risk'] })
+    qc.invalidateQueries({ queryKey: ['advice'] })  // advice follows members' health history
   }
 }
 
 /** Browser position, or null if denied/unavailable. */
+/** Great-circle distance in km (haversine). */
+export function kmBetween(a: { lat: number; lon: number }, b: { lat: number; lon: number }) {
+  const r = (x: number) => (x * Math.PI) / 180
+  const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lon - a.lon) / 2) ** 2
+  return 12742 * Math.asin(Math.sqrt(h))
+}
+
 export function getPosition(): Promise<{ lat: number; lon: number } | null> {
   return new Promise((resolve) => {
     if (!navigator.geolocation) return resolve(null)

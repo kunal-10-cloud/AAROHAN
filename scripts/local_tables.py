@@ -1,5 +1,6 @@
 """Create every DynamoDB table declared in infra/template.yaml on DynamoDB Local (single source of truth)."""
 import sys
+import time
 from pathlib import Path
 
 import boto3
@@ -37,7 +38,15 @@ def table_specs():
 def main(endpoint="http://localhost:8000"):
     ddb = boto3.client("dynamodb", endpoint_url=endpoint, region_name="us-east-1",
                        aws_access_key_id="local", aws_secret_access_key="local")
-    existing = set(ddb.list_tables()["TableNames"])
+    for attempt in range(20):  # DynamoDB Local needs a few seconds after `docker compose up`
+        try:
+            existing = set(ddb.list_tables()["TableNames"])
+            break
+        except Exception as e:  # botocore raises EndpointConnectionError/ConnectionClosedError while it boots
+            if attempt == 19:
+                raise
+            print("waiting for DynamoDB Local:", type(e).__name__)
+            time.sleep(1)
     for spec in table_specs():
         if spec["TableName"] in existing:
             print("exists ", spec["TableName"])

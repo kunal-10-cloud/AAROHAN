@@ -41,7 +41,9 @@ export function useCenter(household: Household) {
 
 export default function Help({ household }: { household: Household }) {
   const { t } = useTranslation('citizen')
-  const { geo, center } = useCenter(household)
+  const { geo } = useCenter(household)
+  // Where to look: 'gps' (current position), 'home' (saved home, else its district centre) or another district id.
+  const [near, setNear] = useState<string>('')
   const [text, setText] = useState('')
   const [filters, setFilters] = useState<Set<Filter>>(new Set())
   const [sort, setSort] = useState<Sort>('nearest')
@@ -49,10 +51,15 @@ export default function Help({ household }: { household: Household }) {
   const [selected, setSelected] = useState<string | null>(null)
   const [showMap, setShowMap] = useState(false)
 
-  const district = DISTRICTS.find((d) => d.name.toLowerCase() === text.trim().toLowerCase())
-  const where = district ? { lat: district.lat, lon: district.lon } : center
+  const place = near || (geo ? 'gps' : 'home')
+  const homeDistrict = DISTRICTS.find((d) => d.districtId === household.districtId)
+  const district = place === 'home' || place === 'gps' ? undefined : DISTRICTS.find((d) => d.districtId === place)
+  const where = place === 'gps' && geo ? geo
+    : district ? { lat: district.lat, lon: district.lon }
+    : household.lat != null && household.lon != null ? { lat: household.lat, lon: household.lon }
+    : homeDistrict ? { lat: homeDistrict.lat, lon: homeDistrict.lon } : null
   const q = useCareAccess(household.householdId, where)
-  const words = district ? '' : text.trim().toLowerCase()
+  const words = text.trim().toLowerCase()
   const list = useMemo(() => (q.data?.hospitals ?? [])
     .filter((h) => (h.distanceKm ?? 0) <= MAX_KM)
     .filter((h) => [...filters].every((f) => TEST[f](h)))
@@ -67,23 +74,34 @@ export default function Help({ household }: { household: Household }) {
   })
   const chip = (on: boolean) =>
     `inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-full border-2 px-4 text-sm font-semibold ${on ? 'border-amber-800 bg-amber-800 text-white' : 'border-stone-300 bg-white text-stone-800 hover:border-amber-700'} ${focus}`
-  const mapPos = district ? null : geo ?? null
+  const mapPos = place === 'gps' ? geo ?? null : null
 
   return (
     <section className="space-y-4">
       <header>
         <h1 className="text-2xl font-bold">{t('find.title')}</h1>
         <p className="text-sm text-stone-700" role="status">
-          {district ? t('find.inDistrict', { name: district.name }) : t(geo ? 'help.byLocation' : 'find.byHome')}
+          {district ? t('find.inDistrict', { name: district.name }) : place === 'gps' && geo ? t('help.byLocation') : t('find.byHomeIn', { name: homeDistrict?.name ?? household.districtId })}
         </p>
       </header>
 
       <div className="space-y-3 rounded-2xl border border-stone-200 bg-white p-3 shadow-sm">
-        <label className="block text-sm font-semibold text-stone-800">{t('find.search')}
-          <input type="search" list="fh-districts" className={input} value={text} placeholder={t('find.searchHint')}
-            onChange={(e) => { setText(e.target.value); setShown(PAGE) }} />
-          <datalist id="fh-districts">{DISTRICTS.map((d) => <option key={d.districtId} value={d.name} />)}</datalist>
-        </label>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block text-sm font-semibold text-stone-800">{t('find.near')}
+            <select className={input} value={place} onChange={(e) => { setNear(e.target.value); setShown(PAGE); setSelected(null) }}>
+              {geo && <option value="gps">{t('find.nearGps')}</option>}
+              <option value="home">{t('find.nearHome', { name: homeDistrict?.name ?? household.districtId })}</option>
+              <optgroup label={t('find.otherDistrict')}>
+                {[...DISTRICTS].sort((a, b) => a.name.localeCompare(b.name)).filter((d) => d.districtId !== household.districtId)
+                  .map((d) => <option key={d.districtId} value={d.districtId}>{d.name}</option>)}
+              </optgroup>
+            </select>
+          </label>
+          <label className="block text-sm font-semibold text-stone-800">{t('find.search')}
+            <input type="search" className={input} value={text} placeholder={t('find.searchHint')}
+              onChange={(e) => { setText(e.target.value); setShown(PAGE) }} />
+          </label>
+        </div>
         <div role="group" aria-label={t('find.filters')} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
           {FILTERS.map((f) => (
             <button key={f} type="button" aria-pressed={filters.has(f)} onClick={() => { toggle(f); setShown(PAGE) }} className={chip(filters.has(f))}>

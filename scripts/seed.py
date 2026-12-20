@@ -68,7 +68,8 @@ def main():
     data = json.loads((ROOT / "data/seed/personas.json").read_text())["households"]
     rng = random.Random(3)
     for hh in data:
-        hh["lat"], hh["lon"] = near(rng, hh["districtId"], km=3)
+        lat, lon = near(rng, hh["districtId"], km=3)  # always draw, so other personas keep their spots
+        hh["lat"], hh["lon"] = hh.get("lat", lat), hh.get("lon", lon)  # persona file can pin a spot (Sunita: next to Hallet)
     synthetic = list(synthetic_households(sorted({hh["districtId"] for hh in data})))
     for hh in synthetic:
         homes.put_item(Item=ddb({"householdId": hh["householdId"], "sk": "meta", "ownerUserId": "synthetic",

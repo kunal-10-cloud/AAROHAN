@@ -22,6 +22,7 @@ MULTIPLIERS = {  # trait -> (air, cold, fog, co, infection)
 }
 HAZARDS = ("air", "cold", "fog", "co", "infection")
 MULT_CAP = 2.0
+SEASON_CAP = 60  # seasonal infection is a flat month flag: it may raise a card to "high", never to "danger" alone
 LEVELS = [(75, "danger"), (50, "high"), (25, "caution"), (0, "safe")]
 _CONDITION_TRAIT = {"asthma": "asthma_copd", "copd": "asthma_copd", "cardiac": "cardiac_hypertension",
                     "hypertension": "cardiac_hypertension", "diabetes": "diabetes", "pregnant": "pregnant"}
@@ -103,6 +104,8 @@ def member_timeline(member: dict, readings: list[dict], terrain: str, heating: s
     for r in readings:
         raw = hazards(r, terrain, heating, flu_alert)
         adj = {h: round(min(100.0, raw[h] * mult[h])) for h in HAZARDS}
+        if not flu_alert:
+            adj["infection"] = min(adj["infection"], SEASON_CAP)
         s = combine(adj)
         out.append({"ts": r["ts"], "score": s, "level": level(s), "hazards": adj})
     return out
@@ -135,6 +138,10 @@ ACTIONS = [
      "{clearHour} se pehle gaadi na chalayein; low beam use karein."),
     ("air_mask", 6, lambda h, m: h["air"] >= 50, "Wear an N95 outdoors; cloth masks don't filter PM2.5.",
      "Bahar N95 mask pehnein; kapde ka mask PM2.5 nahi rokta."),
+    ("flu_season", 8, lambda h, m: h["infection"] >= 50,
+     "Flu season: wash hands often and avoid crowded indoor places; ask a doctor about a flu shot if 60+.",
+     "Flu ka mausam: haath baar baar dhoyein, bheed wali band jagah se bachein; "
+     "60+ hain to flu ke teeke ke baare mein poochein."),
     # Not in the spec table: guarantees "every danger level comes with at least one action".
     ("check_in", 9, lambda h, m: True, "Check on {nickname} today and keep them warm and indoors.",
      "Aaj {nickname} ka haal poochein aur unhein garam aur andar rakhein."),
@@ -160,20 +167,24 @@ def _clock(ts: str) -> str:
 
 def slots(timeline: list[dict], nickname: str) -> dict[str, str]:
     """bestHour: lowest-score daylight (07-17) hour; warmestHour: lowest cold daylight hour; clearHour: first
-    hour with fog < 60. Searched over the next 24 hours."""
-    day = [p for p in timeline[:24] if 7 <= _hour(p["ts"]) <= 17] or timeline[:24]
+    hour with fog < 60 after the first foggy hour (actions look 24 hours ahead). Searched over the next 24 hours."""
+    next24 = timeline[:24]
+    day = [p for p in next24 if 7 <= _hour(p["ts"]) <= 17] or next24
     best = min(day, key=lambda p: p["score"])
     warm = min(day, key=lambda p: p["hazards"]["cold"])
-    clear = next((p for p in timeline[:24] if p["hazards"]["fog"] < 60), timeline[0])
+    fog_at = next((i for i, p in enumerate(next24) if p["hazards"]["fog"] >= 60), 0)
+    clear = next((p for p in next24[fog_at:] if p["hazards"]["fog"] < 60), next24[-1])
     return {"bestHour": _clock(best["ts"]), "warmestHour": _clock(warm["ts"]), "clearHour": _clock(clear["ts"]),
             "nickname": nickname}
 
 
 def actions(member: dict, timeline: list[dict], lang: str = "en") -> list[dict]:
-    """Actions for the current hour (timeline[0]). check_in only fires when the score is danger and nothing else did."""
-    now = timeline[0]
-    hit = [a for a in ACTIONS if a[0] != "check_in" and a[2](now["hazards"], member)]
-    if not hit and now["level"] == "danger":
+    """Actions for the worst of each hazard over the next 24 hours, so tonight's angithi or tomorrow's cold
+    morning is acted on today. check_in only fires when that day reaches danger and nothing else did."""
+    day = timeline[:24]
+    worst = {h: max(p["hazards"][h] for p in day) for h in HAZARDS}
+    hit = [a for a in ACTIONS if a[0] != "check_in" and a[2](worst, member)]
+    if not hit and any(p["level"] == "danger" for p in day):
         hit = [ACTIONS[-1]]
     s = slots(timeline, member.get("nickname", ""))
     return [{"id": a[0], "priority": a[1], "text": (a[4] if lang == "hi" else a[3]).format(**s)} for a in hit[:3]]
@@ -188,18 +199,21 @@ def member_risk(member: dict, readings: list[dict], terrain: str, heating: str, 
         "memberId": member.get("memberId"), "nickname": member.get("nickname"),
         "now": {"score": now["score"], "level": now["level"], "top": top},
         "timeline": tl,
-        "peak": {"ts": peak["ts"], "score": peak["score"]},
+        "peak": {"ts": peak["ts"], "score": peak["score"], "level": peak["level"],
+                 "top": max(peak["hazards"], key=peak["hazards"].get)},
         "actions": actions(member, tl, member.get("lang", "en")),
         "why": why(member, now),
     }
 
 
 def household_risk(household: dict, members: list[dict], readings: list[dict], terrain: str,
-                   now: datetime) -> dict:
+                   now: datetime, lang: str | None = None) -> dict:
+    """lang (the reader's UI language) overrides each member's stored language for action text."""
     return {
         "householdId": household["householdId"], "districtId": household["districtId"],
         "generatedAt": now.isoformat(timespec="seconds"),
-        "members": [member_risk(m, readings, terrain, household.get("heating", "none")) for m in members],
+        "members": [member_risk(m | ({"lang": lang} if lang else {}), readings, terrain, household.get("heating", "none"))
+                    for m in members],
     }
 
 
@@ -209,4 +223,4 @@ def scoring_meta() -> dict:
             "multiplierCap": MULT_CAP, "levels": {name: floor for floor, name in LEVELS},
             "combination": "max hazard + 0.25 x sum of other hazards above 40, capped at 100",
             "co": "angithi/gasGeyser and <=10°C: 50; angithi, <=5°C, wind <5 km/h, 20:00-06:00: 100",
-            "infection": "Dec-Feb: 50; regional flu alert: 100; else 0"}
+            "infection": "Dec-Feb: 50 (adjusted score capped at 60 unless a flu alert); regional flu alert: 100; else 0"}

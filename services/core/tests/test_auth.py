@@ -70,3 +70,9 @@ def test_dev_login_handler():
     ok = mod.handler({"queryStringParameters": {"role": "citizen", "sub": "c1"}}, None)
     assert ok["statusCode"] == 200 and auth.identity(event(json.loads(ok["body"])["token"]))["sub"] == "c1"
     assert mod.handler({"queryStringParameters": {"role": "nope"}}, None)["statusCode"] == 400
+
+
+def test_identity_reads_authorization_header_in_any_case():
+    from aarohan_core.auth import identity, issue_dev_token
+    t = issue_dev_token("u1", "citizen")
+    assert identity({"headers": {"Authorization": f"Bearer {t}"}})["sub"] == "u1"  # sam local (Flask) title-cases

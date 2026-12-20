@@ -155,18 +155,25 @@ def handler(event, context):
             return resp(200, {"items": [update_view(x) for x in plain(rows)]})
 
         if r == "GET /hospitals/{hospitalId}/ambulances":
-            if not allowed(user, "readCapacity", hid):
+            if not (allowed(user, "readCapacity", hid) or allowed(user, "readAmbulances", hid)):
                 return resp(403, {"error": "forbidden"})
             rows = query("Ambulances", "hospitalId", hid)
             return resp(200, {"items": [{k: x[k] for k in AMB_FIELDS} for x in plain(rows)]})
 
         if r == "PUT /hospitals/{hospitalId}/ambulances/{ambulanceId}":
-            if not allowed(user, "updateCapacity", hid):
+            full = allowed(user, "updateCapacity", hid)  # staff/admin add and edit; crew only switch status
+            if not full and not allowed(user, "setAmbulanceStatus", hid):
                 return resp(403, {"error": "forbidden"})
             amb_id = p["ambulanceId"]
             if not amb_id.isalnum() or len(amb_id) > 20:
                 return resp(400, {"error": "ambulanceId must be 1-20 letters or digits"})
             item = check_ambulance(body(event)) | {"ambulanceId": amb_id, "updatedAt": now_iso()}
+            if not full:
+                old = get("Ambulances", {"hospitalId": hid, "sk": "amb#" + amb_id})
+                if old is None:
+                    return resp(404, {"error": "ambulance not found"})
+                if (old["regNo"], old["type"]) != (item["regNo"], item["type"]):
+                    return resp(403, {"error": "crew can change only the status"})
             put("Ambulances", item | {"hospitalId": hid, "sk": "amb#" + amb_id, "updatedBy": user["sub"]})
             return resp(200, item)
 

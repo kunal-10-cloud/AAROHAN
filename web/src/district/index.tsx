@@ -11,10 +11,11 @@ type Hospital = {
   hospitalId: string; name: string; isDemoData: boolean
   capacity: { bedsFree: number; icuFree: number; oxygenStatus: 'ok' | 'low' | 'critical'; lastShiftUpdate: string } | null
 }
-type Overview = { openSos: number; escalatedSos: number; alerts: { hospitalId: string; hospitalName: string; kind: string }[] }
+type Overview = { openSos: number; escalatedSos: number; alerts: { hospitalId: string; hospitalName: string; kind: string; capacityRatio?: number; date?: string }[]
+  recent?: { kind: 'sos' | 'transfer'; id: string; status: string; at: string; need: string; hospitalName: string }[] }
 // STUB: phase-5 surge forecast is built on another branch. Shape assumed from its TECH_SPEC
 // (GET /forecast/districts/{id}?days=7: "district series and hospital ranking"); replace with the contract type once merged.
-type ForecastStub = { hospitals?: { hospitalId: string; peakRatio: number }[] }
+type ForecastStub = { hospitals?: { hospitalId: string; peakRatio: number | null }[] }  // null: no capacity data yet
 
 const card = 'rounded-2xl border border-stone-200 bg-white p-4'
 const OX = { ok: 0, low: 1, critical: 2 }
@@ -49,7 +50,20 @@ export default function DistrictApp() {
           <section className={card} aria-labelledby="al">
             <h2 id="al" className="mb-2 text-lg font-semibold">{t('alerts')}</h2>
             {oq.data.alerts.length === 0 ? <p>{t('noAlerts')}</p> : (
-              <ul className="space-y-1">{oq.data.alerts.map((a) => <li key={a.hospitalId + a.kind}>⚠ <strong>{a.hospitalName}</strong>: {t(`k_${a.kind}`)}</li>)}</ul>
+              <ul className="space-y-1">{oq.data.alerts.map((a) => <li key={a.hospitalId + a.kind}>⚠ <strong>{a.hospitalName}</strong>: {t(`k_${a.kind}`, { pct: Math.round((a.capacityRatio ?? 0) * 100), day: a.date && new Date(`${a.date}T00:00:00`).toLocaleDateString(i18n.language === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'short', day: 'numeric', month: 'short' }) })}</li>)}</ul>
+            )}
+          </section>
+          <section className={card} aria-labelledby="ra">
+            <h2 id="ra" className="mb-2 text-lg font-semibold">{t('recent')}</h2>
+            {!oq.data.recent?.length ? <p>{t('noRecent')}</p> : (
+              <ul className="divide-y divide-stone-200">
+                {oq.data.recent.map((r) => (
+                  <li key={r.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2">
+                    <span><strong>{t(`r_${r.kind}`)}</strong> · {t(`need_${r.need}`, { defaultValue: r.need })} · {r.hospitalName}</span>
+                    <span className="text-sm text-stone-700">{t(`st_${r.status}`, { defaultValue: r.status })} · {new Date(r.at).toLocaleTimeString(i18n.language === 'hi' ? 'hi-IN' : 'en-IN', { hour: '2-digit', minute: '2-digit' })}</span>
+                  </li>
+                ))}
+              </ul>
             )}
           </section>
         </>
@@ -68,7 +82,7 @@ export default function DistrictApp() {
                 <td>{h.capacity?.bedsFree ?? '–'}</td><td>{h.capacity?.icuFree ?? '–'}</td>
                 <td className={h.capacity && h.capacity.oxygenStatus !== 'ok' ? 'font-bold text-red-800' : ''}>{h.capacity ? t(h.capacity.oxygenStatus) : '–'}</td>
                 <td>{h.capacity ? time(h.capacity.lastShiftUpdate) : t('never')}</td>
-                <td>{ratio.has(h.hospitalId) ? `${Math.round(ratio.get(h.hospitalId)! * 100)}%` : '–'}</td>
+                <td>{ratio.get(h.hospitalId) != null ? `${Math.round(ratio.get(h.hospitalId)! * 100)}%` : '–'}</td>
               </tr>
             ))}</tbody>
           </table>

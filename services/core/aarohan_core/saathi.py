@@ -5,12 +5,16 @@ chat works offline and every emergency reply is independent of the model.
 """
 
 import re
+import time
 from collections.abc import Callable
+from datetime import datetime
 
 from aarohan_core.llm import LLMPort
+from aarohan_core.risk import _clock
 
 LANGS = ("en", "hi", "hinglish")
 MAX_TOOL_ROUNDS = 3  # API Gateway caps a call at 30 s
+LLM_BUDGET_S = 14  # a call started at 14 s can take 3 s connect + 8 s read and still answer inside 29 s
 
 # Red flags -> SOS type (web SOS_TYPES). Checked before any model runs.
 RED_FLAGS = {
@@ -211,6 +215,15 @@ T = {  # (en, hi, hinglish)
         "माफ़ कीजिए, अभी यह जानकारी नहीं मिल पाई। फिर से कोशिश करें।",
         "Maaf kijiye, abhi yeh jaankari nahi mil paayi. Phir se koshish karein.",
     ),
+    "peak": ("Worst ahead: {when}, {level} ({hazard}).", "आगे सबसे ज़्यादा: {when}, {level} ({hazard})।",
+             "Aage sabse zyada: {when}, {level} ({hazard})."),
+    "hazard": (
+        {"air": "polluted air", "cold": "cold", "fog": "fog", "co": "angithi smoke", "infection": "infections"},
+        {"air": "प्रदूषित हवा", "cold": "ठंड", "fog": "कोहरा", "co": "अंगीठी का धुआँ", "infection": "संक्रमण"},
+        {"air": "pradushit hawa", "cold": "thand", "fog": "kohra", "co": "angithi ka dhuan", "infection": "infection"},
+    ),
+    "days": (["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], ["सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि", "रवि"],
+             ["Som", "Mangal", "Budh", "Guru", "Shukra", "Shani", "Ravi"]),
     "level": (
         {"safe": "safe", "caution": "caution", "high": "high risk", "danger": "danger"},
         {"safe": "सुरक्षित", "caution": "सावधानी", "high": "ज़्यादा खतरा", "danger": "बहुत खतरा"},
@@ -276,9 +289,18 @@ def _render(name: str, out: dict, lang: str) -> str:
     if name == "start_sos":
         return t("sosConfirm", lang, name=out["nickname"])
     levels = t("level", lang)
+    rank = list(levels)  # safe < caution < high < danger
+
+    def peak(m: dict) -> str:
+        p = m.get("peak") or {}
+        if not p.get("level") or rank.index(p["level"]) <= rank.index(m["level"]):
+            return ""
+        when = f"{t('days', lang)[datetime.fromisoformat(p['ts']).weekday()]} {_clock(p['ts'])}"
+        return t("peak", lang, when=when, level=levels[p["level"]], hazard=t("hazard", lang)[p["top"]])
+
     return "\n".join(
-        f"{m['nickname']}: {levels[m['level']]} ({m['score']}/100). {' '.join(m['advice'][:1])} "
-        f"{' '.join(m['actions'][:1])}".strip()
+        f"{m['nickname']}: {levels[m['level']]} ({m['score']}/100). {' '.join(m['advice'][:1])} {peak(m)} "
+        f"{' '.join(m['actions'][:1])}".replace("  ", " ").strip()
         for m in out.get("members", [])
     )
 
@@ -344,7 +366,10 @@ def _converse(llm: LLMPort, text: str, lang: str, history: list[dict], call) -> 
         msgs.pop(0)
     msgs.append({"role": "user", "content": [{"text": text}]})
     system = SYSTEM.format(language=LANG_NAME[lang])
+    start = time.monotonic()
     for _ in range(MAX_TOOL_ROUNDS + 1):
+        if time.monotonic() - start > LLM_BUDGET_S and len(msgs) > 1:
+            raise TimeoutError("model too slow")  # caller falls back to templates
         out = llm.converse(system, msgs, TOOL_SPECS)
         msg = out["output"]["message"]
         msgs.append(msg)

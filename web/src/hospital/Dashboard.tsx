@@ -56,7 +56,9 @@ const driverKeys = (ds: string[]) => DRIVERS.filter(([, re]) => ds.some((d) => r
 
 /** Per category: first vs last day of the 7-day forecast, total expected, drivers. */
 function illness(series: FPoint[]) {
-  return (['resp', 'cardiac', 'paeds'] as Cat[]).map((c) => {
+  // No ratio for a category while others have one = the hospital has no beds of that kind: hide it, don't show "0 expected".
+  const has = (c: Cat) => series.some((p) => p.category === c && p.capacityRatio != null)
+  return (['resp', 'cardiac', 'paeds'] as Cat[]).filter((c) => has(c) || !series.some((p) => p.capacityRatio != null)).map((c) => {
     const xs = series.filter((p) => p.category === c).sort((a, b) => a.date.localeCompare(b.date))
     const first = xs[0]?.expected ?? 0, last = xs.at(-1)?.expected ?? 0
     return { c, total: Math.round(xs.reduce((s, p) => s + p.expected, 0)), pct: first ? Math.round(((last - first) / first) * 100) : null, daily: xs.map((p) => p.expected), drivers: driverKeys(xs.flatMap((p) => p.drivers)) }

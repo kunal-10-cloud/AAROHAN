@@ -49,10 +49,10 @@
     "nicknameHint": "Like \"Papa\" or \"Riya\" (1–30 characters)",
     "relation": "Relation",
     "ageBand": "Age",
-    "conditions": "Health conditions",
+    "conditions": "Health history",
     "none": "None",
     "ageHelp": "Small children and people over 60 feel cold and smoke sooner, so their warnings come earlier.",
-    "conditionsHelp": "Optional. Asthma, heart or other long-term illness raises risk. Tick any that apply; you can change this later."
+    "conditionsHelp": "Does this person have any of these? Tick all that apply, or leave all unticked if none. Saathi uses this for advice; you can change it any time."
   },
   "relation": {
     "self": "Self",
@@ -108,6 +108,7 @@
     "refresh": "Refresh",
     "score": "Score {{score}}/100",
     "top": "Main worry: {{hazard}}",
+    "peakAhead": "Coming up: {{level}} on {{when}} ({{hazard}})",
     "actions": "What to do",
     "why": "Why?",
     "timeline": "See next 72 hours",
@@ -179,7 +180,7 @@
     "note": "Message from hospital",
     "checking": "Checking every 5 seconds",
     "history": "Timeline",
-    "fromHospital": "You came from {{name}}.",
+    "fromHospital": "This alert goes to {{name}} if it has free beds; otherwise to the best hospital nearby.",
     "callHospital": "Call {{name}}"
   },
   "triage": {
@@ -301,8 +302,8 @@
     "title": "Find a hospital",
     "byHome": "Showing hospitals near your home",
     "inDistrict": "Hospitals in {{name}}",
-    "search": "Area or district",
-    "searchHint": "Type a district (e.g. Kanpur) or hospital name",
+    "search": "Hospital name",
+    "searchHint": "e.g. Civil Hospital",
     "filters": "Filters",
     "filter": {
       "icu": "ICU free",
@@ -338,6 +339,7 @@
     "type": {
       "government": "Government",
       "private": "Private",
+      "hospital": "Hospital",
       "district_hospital": "District hospital",
       "medical_college": "Medical college",
       "chc": "Community health centre",
@@ -368,8 +370,13 @@
     "fitNo": "May not suit",
     "fitUnknown": "Unknown",
     "sosTitle": "Emergency at this hospital?",
-    "sosHelp": "SOS alerts the nearest hospital that can take you. You will confirm before anything is sent.",
-    "sosCta": "Start SOS"
+    "sosHelp": "SOS goes to this hospital if it has free beds; otherwise to the best hospital nearby. You will confirm before anything is sent.",
+    "sosCta": "Start SOS",
+    "near": "Show hospitals near",
+    "nearGps": "Where I am now",
+    "nearHome": "My home ({{name}})",
+    "otherDistrict": "Another district",
+    "byHomeIn": "Showing hospitals near your home in {{name}}"
   },
   "rise": {
     "kicker": "Rising around you",
@@ -432,12 +439,11 @@
     "s2Title": "Your home",
     "s2Intro": "This tells us which forecast to use.",
     "next": "Continue",
-    "s3Title": "Who lives with you?",
-    "s3Intro": "Add each person. A nickname is enough.",
+    "s3Title": "About you",
+    "s3Intro": "Your age and health history let Saathi give advice that fits you.",
     "added": "Added so far",
-    "s3Next": "I've added everyone",
-    "s4Title": "You're all set",
-    "s4Intro": "Here is your family's first risk card. We will update it every hour.",
+    "s4Title": "Anyone else at home?",
+    "s4Intro": "Optional. Add family members you look after, or skip if it's just you.",
     "goHome": "Go to my family's home page",
     "back": "Back"
   },

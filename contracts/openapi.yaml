@@ -20,6 +20,40 @@ paths:
         '200': {description: Token, content: {application/json: {schema: {$ref: '#/components/schemas/DevToken'}}}}
         '400': {$ref: '#/components/responses/Error'}
         '404': {description: Not the local profile}
+  /auth/register:
+    post:
+      operationId: registerWithEmail
+      summary: Create an email + password account (demo auth, D-49); it starts as a citizen
+      security: []
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/EmailPassword'}}}
+      responses:
+        '201': {description: Signed in, content: {application/json: {schema: {$ref: '#/components/schemas/DevToken'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /auth/login:
+    post:
+      operationId: loginWithEmail
+      summary: Sign in with email + password; the token carries the approved role
+      security: []
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/EmailPassword'}}}
+      responses:
+        '200':
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [token, signedUp]
+                additionalProperties: false
+                properties:
+                  token: {type: string}
+                  signedUp: {type: boolean, description: 'Has a staff sign-up (pending, approved or rejected)'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
   /households:
     post:
       operationId: createHousehold
@@ -490,6 +524,18 @@ paths:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/DistrictTrend'}}}}
         '400': {$ref: '#/components/responses/Error'}
         '503': {$ref: '#/components/responses/Error'}
+  /districts/{districtId}/readings:
+    parameters:
+      - {name: districtId, in: path, required: true, schema: {$ref: '#/components/schemas/DistrictId'}}
+      - {name: from, in: query, schema: {type: string, format: date-time}, description: Default now; no zone means India time}
+      - {name: to, in: query, schema: {type: string, format: date-time}, description: Default from + 72 h; capped at from + 7 days}
+    get:
+      operationId: getDistrictReadings
+      summary: Hourly modelled weather and AQI for a district (public, no personal data; landing page)
+      security: []
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {type: array, items: {type: object}}}}}
+        '400': {$ref: '#/components/responses/Error'}
   /saathi/chat:
     post:
       operationId: saathiChat
@@ -552,12 +598,19 @@ components:
       type: object
       required: [error]
       properties: {error: {type: string}}
-    Role: {type: string, enum: [citizen, hospital_staff, hospital_admin, district_officer, health_authority, super_admin]}
+    Role: {type: string, enum: [citizen, hospital_staff, hospital_admin, ambulance_crew, district_officer, health_authority, super_admin]}
     DistrictId: {type: string, pattern: '^[A-Z]{2}-[A-Z]{3}$', examples: [UP-KNP]}
     HospitalId: {type: string, pattern: '^[A-Z]{2}-[A-Z]{3}-H[0-9]{2}$', examples: [UP-KNP-H01]}
     Timestamp: {type: string, format: date-time}
     Level: {type: string, enum: [safe, caution, high, danger]}
     Heating: {type: string, enum: [angithi, gasGeyser, electric, none]}
+    EmailPassword:
+      type: object
+      required: [email, password]
+      additionalProperties: false
+      properties:
+        email: {type: string, maxLength: 254}
+        password: {type: string, minLength: 8, maxLength: 128}
     DevToken:
       type: object
       required: [token]
@@ -679,6 +732,8 @@ components:
           properties:
             ts: {$ref: '#/components/schemas/Timestamp'}
             score: {type: integer, minimum: 0, maximum: 100}
+            level: {$ref: '#/components/schemas/Level'}
+            top: {type: string, enum: [air, cold, fog, co, infection]}
         actions:
           type: array
           maxItems: 3
@@ -866,6 +921,7 @@ components:
         lat: {type: number}
         lon: {type: number}
         preciseLocation: {type: boolean, description: 'If false only geohash6 is stored'}
+        hospitalId: {$ref: '#/components/schemas/HospitalId', description: "Family's chosen hospital. Used while its data is fresh and it has free beds; otherwise the best nearby hospital."}
     SosStatus: {type: string, enum: [sent, routed, acknowledged, escalated, closed]}
     Sos:
       type: object
@@ -907,9 +963,20 @@ components:
       required: [role, name]
       additionalProperties: false
       properties:
-        role: {type: string, enum: [citizen, hospital_staff, hospital_admin, district_officer, health_authority]}
+        role: {type: string, enum: [citizen, hospital_staff, hospital_admin, ambulance_crew, district_officer, health_authority]}
         scopeId: {type: string, description: 'hospitalId for hospital roles, districtId for officers, state code (UP) for authority, empty for citizens'}
         name: {type: string, minLength: 1, maxLength: 80}
+        newHospital: {$ref: '#/components/schemas/NewHospital'}
+    NewHospital:
+      type: object
+      description: A hospital we do not list yet (hospital_admin with an empty scopeId). Created with the next free id when approved.
+      required: [name, districtId, lat, lon]
+      additionalProperties: false
+      properties:
+        name: {type: string, minLength: 3, maxLength: 120}
+        districtId: {$ref: '#/components/schemas/DistrictId'}
+        lat: {type: number, minimum: 6, maximum: 37.5}
+        lon: {type: number, minimum: 68, maximum: 97.5}
     AccountStatus: {type: string, enum: [new, pending, approved, rejected]}
     Account:
       type: object
@@ -926,6 +993,7 @@ components:
         decidedBy: {type: string}
         decidedAt: {$ref: '#/components/schemas/Timestamp'}
         reason: {type: string}
+        newHospital: {$ref: '#/components/schemas/NewHospital'}
     AccountList:
       type: object
       required: [items]
@@ -1082,6 +1150,7 @@ components:
         type: {type: string, enum: [aqiPeak, coldWave, fog]}
         from: {type: string, format: date}
         to: {type: string, format: date}
+        onsetAt: {type: string, format: date-time, description: "Documented time of the event from sourceUrl (the date; the hour only where the source gives one, else 00:00)"}
         whatHappened: {type: string}
         sourceUrl: {type: string, format: uri}
         verified: {type: boolean, description: Dates checked against sourceUrl}
@@ -1108,10 +1177,12 @@ components:
             additionalProperties: false
             properties:
               districtId: {$ref: '#/components/schemas/DistrictId'}
-              peakAt: {type: string, format: date-time, description: Top-scoring hour inside the event window}
+              peakAt: {type: string, format: date-time, description: "First danger hour on the documented day (onsetAt), or without one the top-scoring hour inside the window"}
               peakScore: {type: integer, minimum: 0, maximum: 100}
               warnedAt: {type: [string, 'null'], format: date-time, description: First danger hour within 72 h before the peak}
-              leadHours: {type: [integer, 'null'], minimum: 0}
+              leadHours: {type: [integer, 'null'], minimum: 0, description: Only when status is warned}
+              status: {type: string, enum: [warned, missed], description: "missed: no danger hour on the documented day"}
+              dangerHours: {type: integer, minimum: 0, description: Danger hours in the 72 h before the peak (how often the alarm was on)}
               hours:
                 type: array
                 items:
@@ -1143,7 +1214,23 @@ components:
             properties:
               hospitalId: {$ref: '#/components/schemas/HospitalId'}
               hospitalName: {type: string}
-              kind: {type: string, enum: [staleUpdate, oxygenLow, oxygenCritical, icuFull]}
+              kind: {type: string, enum: [staleUpdate, oxygenLow, oxygenCritical, icuFull, surgeForecast]}
+              capacityRatio: {type: number, description: 'surgeForecast only: peak forecast bed load, 0.85 = alert threshold'}
+              date: {type: string, format: date, description: 'surgeForecast only: day of that peak'}
+        recent:
+          type: array
+          description: SOS and transfers in the last 24 hours, newest first (max 20). Counts only, no names or locations.
+          items:
+            type: object
+            required: [kind, id, status, at, need, hospitalName]
+            additionalProperties: false
+            properties:
+              kind: {type: string, enum: [sos, transfer]}
+              id: {type: string}
+              status: {type: string}
+              at: {type: string, format: date-time}
+              need: {type: string}
+              hospitalName: {type: string}
     MedicalRecordInput:
       type: object
       required: [fileName, contentType, dataBase64]
