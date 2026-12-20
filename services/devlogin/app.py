@@ -38,12 +38,13 @@ def handler(event, context):
             sub = f"u-{secrets.token_hex(8)}"
             token = issue_dev_token(sub, "citizen", status="new")  # raises Unauthorized outside dev auth
             # shortcut: no email verification or rate limit; Cognito brings both.
-            if not put("Users", {"userId": f"email#{email}", "sub": sub, "passwordHash": hash_password(password)},
-                       if_absent="userId"):
+            # Own table: password hashes stay out of Users, which several functions scan.
+            if not put("Credentials", {"email": email, "sub": sub, "passwordHash": hash_password(password)},
+                       if_absent="email"):
                 return resp(409, {"error": "an account with this email already exists"})
             return resp(201, {"token": token})
         # POST /auth/login
-        cred = get("Users", {"userId": f"email#{email}"})
+        cred = get("Credentials", {"email": email})
         if not cred or not verify_password(password, cred["passwordHash"]):
             return resp(401, {"error": "wrong email or password"})
         user = get("Users", {"userId": cred["sub"]}) or {}

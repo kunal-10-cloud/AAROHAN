@@ -18,18 +18,18 @@ def test_password_hash_round_trip_and_salted():
 @pytest.fixture
 def app(monkeypatch):
     mod = load("devlogin")
-    users = {}
+    db = {"Users": {}, "Credentials": {}}
 
     def put(name, item, if_absent=None):
-        assert name == "Users"
-        if if_absent and item["userId"] in users:
+        assert name == "Credentials"  # sign-in never writes Users
+        if if_absent and item["email"] in db[name]:
             return False
-        users[item["userId"]] = item
+        db[name][item["email"]] = item
         return True
 
-    monkeypatch.setattr(mod, "get", lambda name, key: users.get(key["userId"]))
+    monkeypatch.setattr(mod, "get", lambda name, key: db[name].get(next(iter(key.values()))))
     monkeypatch.setattr(mod, "put", put)
-    mod.users = users
+    mod.users, mod.creds = db["Users"], db["Credentials"]
     return mod
 
 
@@ -47,7 +47,7 @@ def test_register_then_sign_in(app):
     check("registerWithEmail", r)
     sub = claims(r)["sub"]
     assert claims(r)["role"] == "citizen" and sub.startswith("u-")
-    stored = app.users["email#asha@example.com"]
+    stored = app.creds["asha@example.com"]
     assert stored["sub"] == sub and "winter-2026" not in json.dumps(stored)
 
     r = call(app, "POST /auth/login", {"email": "asha@example.com", "password": "winter-2026"})
@@ -58,7 +58,7 @@ def test_register_then_sign_in(app):
 
 def test_sign_in_carries_the_approved_role(app):
     call(app, "POST /auth/register", {"email": "nurse@example.com", "password": "winter-2026"})
-    sub = app.users["email#nurse@example.com"]["sub"]
+    sub = app.creds["nurse@example.com"]["sub"]
     app.users[sub] = {"userId": sub, "role": "hospital_staff", "scopeId": "UP-KNP-H01", "status": "pending"}
     r = call(app, "POST /auth/login", {"email": "nurse@example.com", "password": "winter-2026"})
     assert claims(r)["role"] == "citizen" and json.loads(r["body"])["signedUp"] is True  # pending: status page

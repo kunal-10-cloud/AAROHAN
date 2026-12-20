@@ -5,7 +5,7 @@ import { api } from '../shared/api'
 import { btnGhost, type Member } from './data'
 
 type Doc = { documentId: string; memberId: string; name: string; contentType: string; size: number; uploadedAt: string }
-const MAX = 350_000 // matches the API limit
+const MAX = 290_000 // matches the API limit
 const TYPES = ['application/pdf', 'image/jpeg', 'image/png']
 
 /** Phone photos are several MB: shrink to 1600 px JPEG so a report photo fits the limit and stays readable. */
@@ -48,11 +48,20 @@ export default function MemberDocuments({ householdId, member }: { householdId: 
     onSuccess: refresh,
     onError: (e) => setError(t((e as Error).message === 'tooBig' ? 'docs.tooBig' : 'docs.failed')),
   })
-  const remove = useMutation({ mutationFn: (id: string) => api(`${base}/${id}`, { method: 'DELETE' }), onSuccess: refresh })
+  const remove = useMutation({ mutationFn: (id: string) => api(`${base}/${id}`, { method: 'DELETE' }), onSuccess: refresh,
+    onError: () => setError(t('docs.failed')) })
   async function view(d: Doc) {
-    const full = await api<Doc & { data: string }>(`${base}/${d.documentId}`)
-    const bytes = Uint8Array.from(atob(full.data), (c) => c.charCodeAt(0))
-    window.open(URL.createObjectURL(new Blob([bytes], { type: d.contentType })), '_blank', 'noopener')
+    const w = window.open('', '_blank')  // opened inside the tap, or iOS Safari and Firefox block it after the fetch
+    setError('')
+    try {
+      const full = await api<Doc & { data: string }>(`${base}/${d.documentId}`)
+      const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(full.data), (c) => c.charCodeAt(0))], { type: d.contentType }))
+      if (w) w.location.href = url
+      setTimeout(() => URL.revokeObjectURL(url), 60_000)
+    } catch {
+      w?.close()
+      setError(t('docs.failed'))
+    }
   }
   function pick(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -80,7 +89,7 @@ export default function MemberDocuments({ householdId, member }: { householdId: 
           ))}
         </ul>
       )}
-      <label className={`${btnGhost} mt-2 cursor-pointer`}>
+      <label className={`${btnGhost} mt-2 cursor-pointer has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-amber-600`}>
         {upload.isPending ? t('docs.uploading') : t('docs.add')}
         <input type="file" accept={TYPES.join(',')} className="sr-only" onChange={pick} disabled={upload.isPending} />
       </label>

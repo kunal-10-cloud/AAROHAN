@@ -487,7 +487,7 @@
     "add": "Report ya parcha upload karein",
     "uploading": "Upload ho raha hai…",
     "view": "Dekhein",
-    "tooBig": "Yeh file 350 KB se badi hai. Zaroori page ki photo upload karein.",
+    "tooBig": "Yeh file 290 KB se badi hai. Zaroori page ki photo upload karein.",
     "badType": "PDF, JPEG ya PNG file chunein.",
     "failed": "Upload nahi ho saka. Phir koshish karein.",
     "confirmRemove": "{{name}} hatayein?"

@@ -175,7 +175,7 @@ function SignupForm() {
   const [result, setResult] = useState<Account | null>(null)
   const navigate = useNavigate()
   // Returning to /signup: show where this account's sign-up stands.
-  const me = useQuery({ queryKey: ['me'], retry: false, queryFn: () => api<Account>('/me') })
+  const me = useQuery({ queryKey: ['me', getSession()?.sub], retry: false, queryFn: () => api<Account>('/me') })
   const shown = result ?? me.data ?? null
   const ready = role === 'citizen' || !!scopeId || (newHospital?.name.trim().length ?? 0) >= 3
 
@@ -183,10 +183,18 @@ function SignupForm() {
     setResult((await me.refetch()).data ?? result)
   }
   async function continueAs(a: Account) {
-    // shortcut: demo sign-in (D-49) mints a token for the approved role; with Cognito the role comes from the user pool.
-    const q = new URLSearchParams({ role: a.role, scopeId: a.scopeId, sub: getSession()?.sub ?? a.userId })
-    saveSession((await api<{ token: string }>(`/dev/login?${q}`)).token)
-    navigate(`/${AREA_OF[a.role]}`, { replace: true })
+    setBusy(true)
+    setError(false)
+    try {
+      // shortcut: demo sign-in (D-49) mints a token for the approved role; with Cognito the role comes from the user pool.
+      const q = new URLSearchParams({ role: a.role, scopeId: a.scopeId, sub: getSession()?.sub ?? a.userId })
+      saveSession((await api<{ token: string }>(`/dev/login?${q}`)).token)
+      navigate(`/${AREA_OF[a.role]}`, { replace: true })
+    } catch {
+      setError(true)
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function submit(e: FormEvent) {
@@ -203,6 +211,7 @@ function SignupForm() {
     }
   }
 
+  if (me.isPending) return <p role="status" className="text-center">{t('loading')}</p>  // don't offer a second sign-up
   if (shown) {
     return (
       <section className="mx-auto max-w-sm space-y-4 rounded-2xl border border-amber-200 bg-white p-6" aria-live="polite">
@@ -212,7 +221,7 @@ function SignupForm() {
           <button type="button" onClick={checkAgain} disabled={me.isFetching} className={`${btn} w-full border-2 border-amber-700 text-amber-900`}>{t('checkApproval')}</button>
         )}
         {shown.status === 'approved' && (
-          <button type="button" onClick={() => continueAs(shown)} className={`${btn} w-full bg-amber-700 text-white`}>{t('continue')}</button>
+          <button type="button" onClick={() => continueAs(shown)} disabled={busy} className={`${btn} w-full bg-amber-700 text-white disabled:opacity-60`}>{t('continue')}</button>
         )}
       </section>
     )

@@ -63,11 +63,15 @@ def get(name: str, key: dict) -> dict | None:
     return plain(item) if item else None
 
 
-def put(name: str, item: dict, if_absent: str | None = None) -> bool:
-    """Write an item. With if_absent=<pk name>, refuse to overwrite and return False if it exists."""
+def put(name: str, item: dict, if_absent: str | None = None, only_if: tuple[str, str] | None = None) -> bool:
+    """Write an item. With if_absent=<pk name>, refuse to overwrite and return False if it exists; with
+    only_if=(attribute, value), write only while the stored item still has that value (else False)."""
     from botocore.exceptions import ClientError
 
     kwargs = {"ConditionExpression": f"attribute_not_exists({if_absent})"} if if_absent else {}
+    if only_if:
+        kwargs = {"ConditionExpression": "#a = :v", "ExpressionAttributeNames": {"#a": only_if[0]},
+                  "ExpressionAttributeValues": {":v": only_if[1]}}
     try:
         table(name).put_item(Item=_ddb(item), **kwargs)
     except ClientError as e:
