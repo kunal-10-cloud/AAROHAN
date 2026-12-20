@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Bell as BellIcon, Building2, Check, Clock, House, Languages, LogOut, MessageCircle, Moon, Sun, UserRound, Users } from 'lucide-react'
@@ -21,6 +21,7 @@ export default function Layout() {
   const session = getSession()
   const area = session ? AREA_OF[session.role] : null
   const unread = useNoteCount(!!session)
+  const { pathname } = useLocation()
   // Citizens get their own four sections; every other role keeps area + Time Machine.
   const links: [string, string, typeof House, boolean?][] = area === 'citizen'
     ? [['/citizen', t('nav.home', { ns: 'citizen' }), House, true], ['/citizen/help', t('nav.help', { ns: 'citizen' }), Building2],
@@ -40,6 +41,9 @@ export default function Layout() {
     qc.clear()  // the next person on this device must not see the last one's family or account
     navigate('/', { replace: true })
   }
+
+  // The hospital console brings its own shell (sidebar on desktop, tabs on phone).
+  if (area === 'hospital' && pathname.startsWith('/hospital')) return <Outlet />
 
   return (
     <div className={l.shell}>
