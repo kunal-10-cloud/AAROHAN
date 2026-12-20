@@ -57,9 +57,10 @@ export default function App() {
       <Suspense fallback={<Loading />}>
       <Routes>
         <Route path="/phone/*" element={<PhoneFrame />} />
+        {/* the landing page brings its own header and footer */}
+        <Route path="/" element={getSession() ? <Home /> : <Landing />} />
+        <Route path="/about" element={<Landing />} />
         <Route element={<Layout />}>
-          <Route path="/" element={getSession() ? <Home /> : <Landing />} />
-          <Route path="/about" element={<Landing />} />
           <Route path="/login" element={<Login />} />
           {AREAS.map((a) => <Route key={a} path={`/${a}/*`} element={<AreaPage area={a} />} />)}
           <Route path="/signup" element={<Signup />} />

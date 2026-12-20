@@ -1,256 +1,242 @@
+// Landing page: light editorial ground, product-proof hero, motion via `motion/react`.
 import './i18n'
-import '../hospital/hx.css'
-import './landing.css'
-import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import 'lenis/dist/lenis.css'
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useQuery } from '@tanstack/react-query'
-import {
-  ArrowRight, BarChart3, Bell, BedDouble, Building2, Check, ChevronDown, Clock, Database, Languages, Mail, Mouse, ShieldCheck,
-  Snowflake, ThermometerSnowflake, TrendingUp, UserRound, Users, Wind,
-} from 'lucide-react'
-import { api } from '../shared/api'
-import { LANGS } from '../shared/i18n'
-import districtsFile from '../../../contracts/districts.json'
+import Lenis from 'lenis'
+import { MotionConfig, motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
+import { Bento, Districts, Faq, Final, Hospitals, How, Stats, Statement, TimeMachine } from './sections'
+import { EASE, cx, FamilyMock, LangPills, Phone, PillLink, Wordmark } from './bits'
 
-// Fallback when the API is unreachable: a labelled snapshot from the local API on 19 Nov 2026.
+export default function Landing() {
+  const reduced = useReducedMotion()
+  // One smooth-scroll engine for the landing only; motion's useScroll reads the native scroll it drives.
+  useEffect(() => {
+    if (reduced) return
+    const lenis = new Lenis({ autoRaf: true, lerp: 0.1, anchors: { offset: -96 } })
+    return () => lenis.destroy()
+  }, [reduced])
+
+  return (
+    <MotionConfig reducedMotion="user" transition={{ ease: EASE, duration: 0.8 }}>
+      <div className="min-h-dvh bg-cream font-display text-coal antialiased selection:bg-coal selection:text-cream">
+        <Nav />
+        <main id="main">
+          <Hero />
+          <Districts />
+          <Statement />
+          <Bento />
+          <How />
+          <Stats />
+          <Hospitals />
+          <TimeMachine />
+          <Faq />
+          <Final />
+        </main>
+        <Footer />
+      </div>
+    </MotionConfig>
+  )
+}
+
+/* ---------- nav: a floating pill ---------- */
+
+function Nav() {
+  const { t } = useTranslation('landing')
+  const { scrollY } = useScroll()
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => scrollY.on('change', (y) => setScrolled(y > 40)), [scrollY])
+  const links = [['#product', t('nav.product')], ['#how', t('nav.how')], ['#hospitals', t('nav.hospitals')], ['#faq', t('nav.faq')]]
+  return (
+    <motion.header initial={{ y: -24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.9, delay: 0.1 }} className="fixed inset-x-0 top-3 z-50 px-3 sm:top-4">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-4 focus:rounded-full focus:bg-coal focus:px-4 focus:py-2 focus:text-cream">{t('skip')}</a>
+      <div className={cx('mx-auto flex h-14 max-w-[1120px] items-center justify-between gap-3 rounded-full pr-2 pl-5 transition-[background-color,box-shadow] duration-500',
+        scrolled ? 'bg-white/75 shadow-[0_8px_30px_-12px_rgb(14_15_17/.25)] ring-1 ring-coal/5 backdrop-blur-xl' : 'bg-transparent')}>
+        <Link to="/" aria-label={t('home')}><Wordmark /></Link>
+        <nav aria-label={t('nav.label')} className="hidden items-center gap-1 lg:flex">
+          {links.map(([href, label]) => (
+            <a key={href} href={href} className="rounded-full px-3.5 py-2 text-[14px] text-coal-2 transition-colors hover:bg-coal/5 hover:text-coal">{label}</a>
+          ))}
+        </nav>
+        <div className="flex items-center gap-2">
+          <div className="hidden md:block"><LangPills /></div>
+          <Link to="/login" className="hidden h-10 items-center rounded-full px-4 text-[14px] font-medium text-coal hover:bg-coal/5 sm:inline-flex">{t('nav.signIn')}</Link>
+          <Link to="/login?for=family" className="inline-flex h-10 items-center rounded-full bg-coal px-4 text-[14px] font-medium text-cream transition-colors hover:bg-coal-2">{t('nav.start')}</Link>
+        </div>
+      </div>
+    </motion.header>
+  )
+}
+
+/* ---------- hero ---------- */
+
+// shortcut: GET /districts/{id}/trend needs a token, so signed-out visitors see a labelled snapshot
+// taken from the local API on 19 Nov 2026; upgrade by making that read public if the demo needs live numbers.
 const EXAMPLE = [
-  { id: 'UP-KNP', name: 'Kanpur', aqi: 250, minTempC: 14.6, visM: 5100 },
+  { id: 'UP-KNP', name: 'Kanpur Nagar', aqi: 250, minTempC: 14.6, visM: 5100 },
   { id: 'DL-NDL', name: 'New Delhi', aqi: 221, minTempC: 14.4, visM: 6300 },
   { id: 'UP-LKO', name: 'Lucknow', aqi: 294, minTempC: 14.9, visM: 4920 },
 ]
-// From GET /replay?eventId=north-india-coldwave-jan-2024, UP-KNP leadHours (documented-day definition).
-const KANPUR_LEAD_HOURS = 43
-// CPCB National AQI bands (same cut-offs as hospital/Overview.tsx; inlined so the landing chunk stays small).
-const BANDS = [[50, 'good'], [100, 'satisfactory'], [200, 'moderate'], [300, 'poor'], [400, 'veryPoor'], [Infinity, 'severe']] as const
-const band = (aqi: number) => BANDS.find(([hi]) => aqi <= hi)![1]
 
-const DISTRICTS = [...districtsFile.districts].sort((a, b) => a.name.localeCompare(b.name))
-type Reading = { ts: string; aqiIn?: number | null; tempC?: number | null; visibilityM?: number | null }
-type Today = { aqi: number; minTempC: number | null; visM: number | null; series?: number[] }
+function Hero() {
+  const { t, i18n } = useTranslation('landing')
+  // Instrument Serif has no Devanagari; a synthetic italic looks broken, so Hindi takes a lighter weight instead.
+  const accentClass = i18n.language === 'hi' ? 'font-normal text-coal-2' : 'font-serif font-normal tracking-[-0.02em] italic'
+  const ref = useRef<HTMLElement>(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
+  const p = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 })
+  const rotateX = useTransform(p, [0, 0.45], [18, 0])
+  const scale = useTransform(p, [0, 0.45], [0.92, 1])
+  const leftY = useTransform(p, [0, 1], [0, -140])
+  const rightY = useTransform(p, [0, 1], [0, -220])
+  const glowY = useTransform(p, [0, 1], [0, 160])
 
-/** Next 24 h of public district readings: AQI now (and its 24 h curve), coldest temperature and lowest visibility. */
-function useToday(id: string) {
-  return useQuery({
-    queryKey: ['landing-readings', id],
-    queryFn: async (): Promise<Today> => {
-      const to = new Date(Date.now() + 24 * 3600_000).toISOString()
-      const rs = (await api<Reading[]>(`/districts/${id}/readings?to=${encodeURIComponent(to)}`)).slice(0, 24)
-      const nums = (k: keyof Reading) => rs.map((r) => r[k]).filter((v): v is number => typeof v === 'number')
-      if (!rs.length || !nums('aqiIn').length) throw new Error('no readings')
-      const min = (k: keyof Reading) => { const v = nums(k); return v.length ? Math.min(...v) : null }
-      return { aqi: Math.round(nums('aqiIn')[0]), minTempC: min('tempC'), visM: min('visibilityM'), series: nums('aqiIn') }
-    },
-    retry: 1,
-    staleTime: 5 * 60_000,
-  })
-}
+  const words = [...t('hero.pre').split(' ').filter(Boolean).map((w) => ({ w, accent: false })),
+    ...t('hero.accent').split(' ').map((w) => ({ w, accent: true })),
+    ...t('hero.post').split(' ').filter(Boolean).map((w) => ({ w, accent: false }))]
 
-function Spark({ values }: { values: number[] }) {
-  if (values.length < 2) return null
-  const lo = Math.min(...values), hi = Math.max(...values), span = hi - lo || 1
-  const pts = values.map((v, i) => `${(i / (values.length - 1)) * 120},${36 - ((v - lo) / span) * 32}`).join(' ')
   return (
-    <svg className="ld-spark" viewBox="0 0 120 40" aria-hidden="true">
-      <polygon points={`0,40 ${pts} 120,40`} fill="var(--hx-accent-soft)" />
-      <polyline points={pts} fill="none" stroke="var(--hx-accent)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-    </svg>
-  )
-}
+    <section ref={ref} className="relative overflow-hidden pt-32 pb-24 sm:pt-40">
+      {/* the air: two slow colour fields and grain */}
+      <motion.div aria-hidden style={{ y: glowY }} className="pointer-events-none absolute inset-0">
+        <div className="lp-blob-a absolute -top-40 left-[8%] size-[620px] rounded-full bg-mist opacity-70 blur-[110px]" />
+        <div className="lp-blob-b absolute top-10 right-[2%] size-[560px] rounded-full bg-peach opacity-60 blur-[120px]" />
+      </motion.div>
+      <div aria-hidden className="lp-grain pointer-events-none absolute inset-0 opacity-[.18] mix-blend-multiply" />
 
-const FLAKES = Array.from({ length: 28 }, (_, i) => ({ x: (i * 53) % 520, y: (i * 37) % 300, r: 1.4 + (i % 4) * .6, d: 6 + (i % 5) * 2, o: -(i % 7) }))
+      <div className="relative mx-auto max-w-[1120px] px-5 text-center">
+        <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
+          className="inline-flex items-center gap-2 rounded-full bg-white/70 py-1.5 pr-4 pl-2 text-[13px] font-medium text-coal-2 ring-1 ring-coal/5 backdrop-blur">
+          <span className="relative ml-1 size-2 rounded-full bg-ember lp-dot" />
+          {t('hero.badge')}
+        </motion.p>
 
-/** Drawn hospital in snow. Decorative: the facts sit in the floating cards next to it. */
-function HospitalScene() {
-  const windows = []
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) windows.push(<rect key={`${r}-${c}`} x={196 + c * 34} y={150 + r * 34} width="22" height="22" rx="2" className="ld-win" />)
-  return (
-    <svg className="ld-scene" viewBox="0 0 520 400" aria-hidden="true">
-      <defs>
-        <linearGradient id="ld-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--ld-sky-1)" /><stop offset="1" stopColor="var(--ld-sky-2)" /></linearGradient>
-        <clipPath id="ld-clip"><path d="M110 20 H460 Q500 20 500 60 V350 Q500 390 460 390 H60 Q20 390 20 350 V190 Q20 150 50 125 L80 40 Q90 20 110 20 Z" /></clipPath>
-      </defs>
-      <g clipPath="url(#ld-clip)">
-        <rect width="520" height="400" fill="url(#ld-sky)" />
-        <path d="M0 250 Q120 200 240 240 T520 220 V400 H0 Z" className="ld-hill" />
-        <rect x="70" y="200" width="120" height="140" className="ld-wing" />
-        {[0, 1, 2].map((r) => [0, 1, 2].map((c) => <rect key={`w${r}${c}`} x={84 + c * 34} y={218 + r * 34} width="20" height="20" rx="2" className="ld-win" />))}
-        <rect x="66" y="194" width="128" height="10" rx="5" className="ld-snowcap" />
-        <rect x="180" y="110" width="230" height="230" className="ld-block" />
-        {windows}
-        <rect x="174" y="102" width="242" height="12" rx="6" className="ld-snowcap" />
-        <rect x="262" y="290" width="66" height="50" rx="3" className="ld-door" />
-        <rect x="282" y="62" width="26" height="26" rx="4" className="ld-sign" />
-        <path d="M295 67 v16 M287 75 h16" stroke="var(--hx-accent)" strokeWidth="4" strokeLinecap="round" />
-        {[[40, 300, 1], [440, 290, 1.2], [482, 312, .9]].map(([x, y, sc]) => (
-          <g key={x} transform={`translate(${x} ${y}) scale(${sc})`}>
-            <path d="M0 -70 L26 -20 H12 L32 20 H-32 L-12 -20 H-26 Z" className="ld-tree" />
-            <path d="M0 -70 L14 -44 H-14 Z M-8 -20 H8 L14 -8 H-14 Z" className="ld-snowcap" />
-            <rect x="-4" y="20" width="8" height="14" className="ld-trunk" />
-          </g>
-        ))}
-        <path d="M0 340 Q140 322 260 338 T520 330 V400 H0 Z" className="ld-ground" />
-        <g className="ld-flakes">
-          {FLAKES.map((f, i) => <circle key={i} cx={f.x} cy={f.y} r={f.r} style={{ animationDuration: `${f.d}s`, animationDelay: `${f.o}s` }} />)}
-        </g>
-      </g>
-    </svg>
-  )
-}
+        <h1 aria-label={`${t('hero.pre')} ${t('hero.accent')} ${t('hero.post')}`.trim()}
+          className="mx-auto mt-7 max-w-[15ch] text-[44px] leading-[0.98] font-semibold tracking-[-0.045em] text-balance sm:text-[72px] lg:text-[92px]">
+          {words.map(({ w, accent }, i) => (
+            <span key={i} aria-hidden className="inline-block overflow-hidden pb-[0.12em] align-bottom">
+              <motion.span className={cx('inline-block', accent && accentClass)}
+                initial={{ y: '105%' }} animate={{ y: 0 }} transition={{ duration: 1, delay: 0.25 + Math.pow(i, 0.8) * 0.06 }}>
+                {w}&nbsp;
+              </motion.span>
+            </span>
+          ))}
+        </h1>
 
-function List({ id, title, items, icon: I }: { id?: string; title: string; items: string[]; icon: typeof Check }) {
-  return (
-    <section id={id} className="hx-panel">
-      <header><h2><I size={18} aria-hidden="true" />{title}</h2></header>
-      <ul className="hx-pad ld-list">{items.map((x) => <li key={x}><Check size={16} aria-hidden="true" />{x}</li>)}</ul>
+        <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.75 }}
+          className="mx-auto mt-6 max-w-[44rem] text-[17px] leading-relaxed text-coal-2 sm:text-[19px]">
+          {t('hero.sub')}
+        </motion.p>
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 }} className="mt-9 flex flex-wrap justify-center gap-3">
+          <PillLink to="/login?for=family">{t('hero.ctaFamily')}</PillLink>
+          <PillLink to="/login?for=hospital" variant="ghost">{t('hero.ctaHospital')}</PillLink>
+        </motion.div>
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.1 }} className="mt-4 text-[13px] text-stone">{t('hero.note')}</motion.p>
+      </div>
+
+      {/* product proof: the phone tilts flat as you scroll, cards drift at their own depth */}
+      <div className="relative mx-auto mt-16 max-w-[1120px] px-5 [perspective:1400px] sm:mt-20">
+        <motion.div initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.2, delay: 0.6 }}>
+          <motion.div style={{ rotateX, scale, transformOrigin: '50% 0%' }} className="relative mx-auto w-[300px] sm:w-[340px]">
+            <Phone><FamilyMock /></Phone>
+          </motion.div>
+        </motion.div>
+
+        <motion.div style={{ y: leftY }} className="absolute top-16 left-5 hidden w-[300px] lg:block">
+          <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 1, delay: 1.1 }}><LiveCard /></motion.div>
+        </motion.div>
+        <motion.div style={{ y: rightY }} className="absolute top-28 right-5 hidden w-[290px] space-y-4 lg:block">
+          <motion.div initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 1, delay: 1.25 }}><HospitalChip /></motion.div>
+          <motion.div initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 1, delay: 1.4 }} className="ml-10"><FogChip /></motion.div>
+        </motion.div>
+        <div className="mx-auto mt-8 max-w-[340px] lg:hidden"><LiveCard /></div>
+      </div>
     </section>
   )
 }
 
-export default function Landing() {
-  const { t, i18n } = useTranslation('landing')
-  const [id, setId] = useState('UP-KNP')
-  const live = useToday(id)
-  const d: Today | undefined = live.data ?? EXAMPLE.find((x) => x.id === id)
-  const dash = live.isPending ? '…' : '—'
-  const place = DISTRICTS.find((x) => x.districtId === id)?.name ?? id
-  const { hash, pathname } = useLocation()
-  useEffect(() => {
-    const target = hash ? hash.slice(1) : pathname === '/about' ? 'about' : ''
-    if (target) document.getElementById(target)?.scrollIntoView()
-  }, [hash, pathname])
-  const arr = (k: string) => t(k, { returnObjects: true }) as string[]
-  const source = live.data ? t('todayLive') : d ? t('todayExample') : live.isPending ? t('todayLoading') : t('todayUnavailable')
-  const features = [[BedDouble, 'f1'], [Bell, 'f2'], [BarChart3, 'f3'], [Users, 'f4']] as const
-  const here = (h: string) => (hash || '#home') === h ? 'true' : undefined
+const glass = 'rounded-3xl bg-white/80 p-5 text-left ring-1 ring-coal/5 shadow-[0_24px_60px_-28px_rgb(14_15_17/.35)] backdrop-blur-xl'
 
+/** A labelled snapshot (see EXAMPLE). */
+function LiveCard() {
+  const { t } = useTranslation('landing')
+  const [d, setD] = useState(EXAMPLE[0])
   return (
-    <div className="hx ld" lang={i18n.language === 'hi' ? 'hi' : 'en'}>
-      <a href="#ld-main" className="hx-sr">{t('ud.skip')}</a>
-      <header className="ld-top">
-        <Link to="/" className="hx-brand ld-brand">
-          <span className="hx-logo" aria-hidden="true">आ</span>
-          <span><b>{t('appName', { ns: 'translation' })}</b><small>{t('ud.tagline')}</small></span>
-        </Link>
-        <nav className="ld-nav" aria-label={t('ud.navLabel')}>
-          <a href="#home" aria-current={here('#home')}>{t('ud.home')}</a>
-          <a href="#about" aria-current={here('#about')}>{t('ud.about')}</a>
-          <a href="#contact" aria-current={here('#contact')}>{t('ud.contact')}</a>
-        </nav>
-        <div className="ld-topact">
-          <label className="hx-pillbtn">
-            <Languages size={16} aria-hidden="true" /><span className="hx-sr">{t('language', { ns: 'translation' })}</span>
-            <select value={i18n.language} onChange={(e) => i18n.changeLanguage(e.target.value)}>
-              {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
-            </select>
-          </label>
-          <Link to="/login" className="hx-btn hx-btn--primary">{t('ud.getStarted')}<ArrowRight size={16} aria-hidden="true" /></Link>
+    <div className={glass}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[12px] font-medium text-coal-2">{t('live.label')}</span>
+        <label className="sr-only" htmlFor="lp-district">{t('live.district')}</label>
+        <select id="lp-district" value={d.id} onChange={(e) => setD(EXAMPLE.find((x) => x.id === e.target.value)!)}
+          className="max-w-[160px] cursor-pointer truncate rounded-full bg-coal/5 px-3 py-1 text-[12px] font-medium text-coal focus:outline-none focus-visible:ring-2 focus-visible:ring-coal">
+          {EXAMPLE.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+        </select>
+      </div>
+      <div className="mt-4 flex items-end justify-between">
+        <div>
+          <p className="text-[12px] text-stone">{t('live.aqi')}</p>
+          <p className="mt-1 text-[48px] leading-none font-semibold tracking-[-0.04em] tabular-nums">{d.aqi}</p>
         </div>
-      </header>
-
-      <main id="ld-main">
-        <section id="home" className="ld-hero" aria-labelledby="ld-h1">
-          <div className="ld-copy">
-            <span className="ld-chip"><Snowflake size={16} aria-hidden="true" />{t('ud.chip')}</span>
-            <h1 id="ld-h1">{t('ud.h1a')} <span>{t('ud.h1b')}</span></h1>
-            <p>{t('ud.lead')}</p>
-            <div className="ld-ctas">
-              <Link to="/login?as=citizen" className="hx-btn hx-btn--primary hx-btn--lg"><UserRound size={20} aria-hidden="true" />{t('ud.patient')}</Link>
-              <Link to="/login?as=hospital" className="hx-btn hx-btn--lg ld-outline"><Building2 size={20} aria-hidden="true" />{t('ud.hospital')}</Link>
-            </div>
-          </div>
-
-          <div className="ld-visual">
-            <HospitalScene />
-            <section className="ld-float ld-float--a" aria-label={t('ud.cardAqi', { place })}>
-              <p className="ld-float-h"><TrendingUp size={18} aria-hidden="true" />{t('ud.cardAqi', { place })}</p>
-              <div className="ld-float-row">
-                <p className="ld-big num">{d?.aqi ?? dash}{d && <small>{t(`ud.band.${band(d.aqi)}`)}</small>}</p>
-                {live.data?.series && <Spark values={live.data.series} />}
-              </div>
-              <p className="ld-float-s">{live.data ? t('ud.cardAqiSub') : t('ud.cardExample')}</p>
-            </section>
-            <section className="ld-float ld-float--b" aria-label={t('ud.cardCold')}>
-              <p className="ld-float-h"><ThermometerSnowflake size={18} aria-hidden="true" />{t('ud.cardCold')}</p>
-              <p className="ld-big num">{d?.minTempC != null ? `${d.minTempC.toFixed(1)}°C` : dash}</p>
-              <p className="ld-float-s"><Wind size={14} aria-hidden="true" />{t('ud.lowVis')} {d?.visM != null ? `${(d.visM / 1000).toFixed(1)} km` : dash}</p>
-            </section>
-          </div>
-        </section>
-
-        <ul className="ld-features">
-          {features.map(([I, k]) => (
-            <li key={k}>
-              <span className="ld-ficon"><I size={26} strokeWidth={1.6} aria-hidden="true" /></span>
-              <span><b>{t(`ud.${k}`)}</b><span>{t(`ud.${k}s`)}</span></span>
-            </li>
-          ))}
-        </ul>
-
-        <a href="#how" className="ld-scroll"><Mouse size={26} strokeWidth={1.5} aria-hidden="true" />{t('ud.scroll')}<ChevronDown size={18} aria-hidden="true" /></a>
-
-        <section id="how" className="ld-sec" aria-labelledby="ld-how">
-          <h2 id="ld-how">{t('howTitle')}</h2>
-          <ol className="ld-steps">
-            {['how1', 'how2', 'how3'].map((k, i) => <li key={k}><span className="ld-n" aria-hidden="true">{i + 1}</span><p>{t(k)}</p></li>)}
-          </ol>
-          <div className="ld-two">
-            <section className="hx-panel" aria-labelledby="ld-today">
-              <header>
-                <h2 id="ld-today">{t('todayTitle')}</h2>
-                <label className="ld-pick">{t('district')}
-                  <select className="hx-select" value={id} onChange={(e) => setId(e.target.value)}>
-                    {DISTRICTS.map((x) => <option key={x.districtId} value={x.districtId}>{x.name}</option>)}
-                  </select>
-                </label>
-              </header>
-              <dl className="hx-kpis ld-kpis">
-                <div className="hx-kpi"><dt>{t('aqi')}</dt><dd><span className="hx-fig">{d?.aqi ?? dash}</span>{d && <span className="hx-delta">{t(`ud.band.${band(d.aqi)}`)}</span>}</dd></div>
-                <div className="hx-kpi"><dt>{t('minTemp')}</dt><dd><span className="hx-fig">{d?.minTempC != null ? `${d.minTempC.toFixed(1)}°C` : dash}</span></dd></div>
-                <div className="hx-kpi"><dt>{t('visibility')}</dt><dd><span className="hx-fig">{d?.visM != null ? `${(d.visM / 1000).toFixed(1)} km` : dash}</span></dd></div>
-              </dl>
-              <p className="hx-foot" role="status"><span className="hx-tag">{t('badgeModelled').split(':')[0]}</span> {source}</p>
-            </section>
-            <section className="hx-panel" aria-labelledby="ld-tm">
-              <header><h2 id="ld-tm"><Clock size={18} aria-hidden="true" />{t('tmTitle')}</h2></header>
-              <div className="hx-pad ld-tm">
-                <p className="hx-fig num">{KANPUR_LEAD_HOURS}<small> {t('ud.hoursEarly')}</small></p>
-                <p>{t('tmBody', { hours: KANPUR_LEAD_HOURS })}</p>
-                <Link to="/timemachine" className="hx-btn">{t('tmCta')}<ArrowRight size={16} aria-hidden="true" /></Link>
-              </div>
-            </section>
-          </div>
-        </section>
-
-        <section id="about" className="ld-sec" aria-labelledby="ld-about">
-          <h2 id="ld-about">{t('ud.aboutTitle')}</h2>
-          <p className="ld-sub">{t('ud.aboutBody')}</p>
-          <div className="ld-two">
-            <List title={t('familiesTitle')} items={arr('families')} icon={UserRound} />
-            <List title={t('hospitalsTitle')} items={arr('hospitals')} icon={Building2} />
-            <section id="data" className="hx-panel">
-              <header><h2><Database size={18} aria-hidden="true" />{t('honestTitle')}</h2></header>
-              <ul className="hx-pad ld-list">{arr('honest').map((x) => <li key={x}><Check size={16} aria-hidden="true" />{x}</li>)}</ul>
-              <p className="hx-foot">{t('badgeModelled')} {t('badgeDemo')}</p>
-            </section>
-            <List id="privacy" title={t('privacyTitle')} items={arr('privacy')} icon={ShieldCheck} />
-          </div>
-        </section>
-
-        <section id="contact" className="ld-sec ld-contact" aria-labelledby="ld-contact">
-          <span className="ld-ficon"><Mail size={26} strokeWidth={1.6} aria-hidden="true" /></span>
-          <div>
-            <h2 id="ld-contact">{t('ud.contactTitle')}</h2>
-            <p>{t('ud.contactBody')}</p>
-          </div>
-          <div className="ld-ctas">
-            <Link to="/login?as=citizen" className="hx-btn hx-btn--primary">{t('ud.patient')}</Link>
-            <Link to="/login?as=hospital" className="hx-btn">{t('ud.hospital')}</Link>
-          </div>
-        </section>
-      </main>
-
-      <footer className="ld-foot"><p>{t('footer.sources', { ns: 'translation' })}</p></footer>
+        <div className="text-right">
+          <p className="text-[12px] text-stone">{t('live.coldest')}</p>
+          <p className="mt-1 text-[22px] leading-none font-semibold tabular-nums">{Math.round(d.minTempC)}<span className="text-[14px] text-stone">°C</span></p>
+          <p className="mt-2 text-[12px] text-stone">{t('live.vis')} <span className="font-semibold text-coal tabular-nums">{(d.visM / 1000).toFixed(1)} km</span></p>
+        </div>
+      </div>
+      <p className="mt-4 text-[11px] text-stone">{t('live.source')}</p>
     </div>
+  )
+}
+
+function HospitalChip() {
+  const { t } = useTranslation('landing')
+  return (
+    <div className={glass}>
+      <div className="flex items-center gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-mist/60 text-[18px] font-semibold text-coal">+</span>
+        <div>
+          <p className="text-[14px] font-semibold">{t('mock.hospital')}</p>
+          <p className="text-[13px] text-coal-2">{t('mock.hospitalDo')}</p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function FogChip() {
+  const { t } = useTranslation('landing')
+  return (
+    <div className={cx(glass, 'flex items-center justify-between gap-4 py-4')}>
+      <div>
+        <p className="text-[14px] font-semibold">{t('mock.fog')}</p>
+        <p className="text-[13px] text-coal-2">{t('mock.fogWhen')}</p>
+      </div>
+      <span className="rounded-full bg-ember/10 px-2.5 py-1 text-[12px] font-semibold text-ember">{t('level.high')}</span>
+    </div>
+  )
+}
+
+/* ---------- footer ---------- */
+
+function Footer() {
+  const { t } = useTranslation('landing')
+  const { t: tc } = useTranslation()
+  return (
+    <footer className="px-5 pt-10 pb-12">
+      <div className="mx-auto flex max-w-[1120px] flex-wrap items-start justify-between gap-8 border-t border-coal/10 pt-10">
+        <div className="max-w-[46ch]">
+          <Wordmark />
+          <p className="mt-4 text-[13px] leading-relaxed text-stone">{tc('footer.sources')}</p>
+        </div>
+        <div className="flex flex-col items-start gap-4 sm:items-end">
+          <LangPills />
+          <div className="flex gap-5 text-[14px] text-coal-2">
+            <a href="#product" className="hover:text-coal">{t('nav.product')}</a>
+            <Link to="/timemachine" className="hover:text-coal">{t('tm.label')}</Link>
+            <Link to="/login" className="hover:text-coal">{t('nav.signIn')}</Link>
+          </div>
+        </div>
+      </div>
+    </footer>
   )
 }
