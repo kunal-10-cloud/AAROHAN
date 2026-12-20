@@ -46,6 +46,9 @@
   --hx-warn-soft: color-mix(in oklab, oklch(80% .13 75) 14%, var(--surface));
   --hx-ok-soft: color-mix(in oklab, var(--success) 14%, var(--surface));
 }
+/* One palette for every signed-in area: the app's Arc accent turns ice blue inside the shell, so shared components match. */
+.hx-shell { --accent: oklch(52% .14 245); --accent-strong: oklch(42% .13 248); --accent-subtle: oklch(52% .14 245 / .1); --background: var(--hx-bg); }
+:root[data-theme="dark"] .hx-shell { --accent: oklch(74% .11 230); --accent-strong: oklch(82% .09 228); --accent-subtle: oklch(74% .11 230 / .16); }
 .hx :lang(hi), .hx[lang="hi"] { line-height: 1.6; }
 .hx *, .hx *::before, .hx *::after { box-sizing: border-box; }
 .hx h1, .hx h2, .hx h3, .hx p, .hx ul, .hx ol, .hx dl, .hx dd { margin: 0; }
