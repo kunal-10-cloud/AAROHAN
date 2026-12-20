@@ -13,7 +13,7 @@ import tm from './tm.module.css'
 
 type Level = 'safe' | 'caution' | 'high' | 'danger'
 type Hour = { ts: string; score: number; level: Level; top: string; aqiIn: number | null; windChillC: number; visibilityM: number | null }
-type DistrictReplay = { districtId: string; peakAt: string; peakScore: number; warnedAt: string | null; leadHours: number | null; hours: Hour[] }
+type DistrictReplay = { districtId: string; peakAt: string; peakScore: number; warnedAt: string | null; leadHours: number | null; status?: 'warned' | 'missed'; dangerHours?: number; hours: Hour[] }
 type ReplayEvent = { eventId: string; title: string; from: string; to: string; whatHappened: string; sourceUrl: string; verified: boolean; districtIds: string[] }
 type Replay = { event: ReplayEvent; coreVersion: string; districts: DistrictReplay[] }
 

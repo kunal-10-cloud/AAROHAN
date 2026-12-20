@@ -12,11 +12,13 @@
   "signingIn": "Signing in…",
   "mainNav": "Main navigation",
   "comingSoon": "Screens for this area are coming soon.",
+  "loading": "Loading…",
   "signedInAs": "Signed in as {{role}}",
   "roles": {
     "citizen": "Citizen",
     "hospital_staff": "Hospital staff",
     "hospital_admin": "Hospital admin",
+    "ambulance_crew": "Ambulance crew",
     "district_officer": "District officer",
     "health_authority": "Health authority",
     "super_admin": "Super admin"
@@ -24,6 +26,7 @@
   "areas": {
     "citizen": "My health",
     "hospital": "Hospital",
+    "ambulance": "Ambulance",
     "district": "District",
     "authority": "Health authority",
     "admin": "Admin"
@@ -50,11 +53,20 @@
   "login": {
     "title": "Sign in or create an account",
     "sub": "One account for your family's winter warnings.",
-    "google": "Continue with Google",
-    "email": "Continue with email",
-    "awsNote": "Google and email sign-in are coming on AWS. On this local demo, use the buttons below.",
     "newFamily": "Try as a new family",
     "staffSignup": "Hospital or district staff? Request access",
+    "signIn": "Sign in",
+    "create": "Create account",
+    "emailLabel": "Email",
+    "passwordLabel": "Password",
+    "passwordHelp": "At least 8 characters.",
+    "iAm": "I am",
+    "kindFamily": "Looking after my family",
+    "kindStaff": "Hospital, ambulance or district staff",
+    "createSubmit": "Create account",
+    "wrong": "Wrong email or password.",
+    "taken": "An account with this email already exists. Sign in instead.",
+    "invalid": "Check the email, and use a password of at least 8 characters.",
     "demoTitle": "Demo accounts",
     "demoSub": "One-click sign-in with sample data. For testing only.",
     "demo": {
@@ -62,6 +74,7 @@
       "arjun": "Arjun, family in Delhi",
       "staff": "Kanpur hospital staff",
       "hadmin": "Kanpur hospital admin",
+      "crew": "Kanpur ambulance crew",
       "district": "Kanpur district officer",
       "super": "Super admin"
     }

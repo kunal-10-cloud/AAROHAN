@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Bell as BellIcon, Building2, Check, Clock, House, Languages, LogOut, MessageCircle, Moon, Sun, UserRound, Users } from 'lucide-react'
 import { useState } from 'react'
@@ -32,8 +33,10 @@ export default function Layout() {
     localStorage.setItem(THEME_KEY, next)
     setDark(!dark)
   }
+  const qc = useQueryClient()
   const signOut = () => {
     clearSession()
+    qc.clear()  // the next person on this device must not see the last one's family or account
     navigate('/', { replace: true })
   }
 

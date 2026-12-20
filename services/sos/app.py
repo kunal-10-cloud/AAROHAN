@@ -54,7 +54,7 @@ def handler(event, context):
             if increment("Households", rate_key(hid, datetime.now(IST)), "sosCount", int(time.time()) + 7200) > RATE_LIMIT:
                 return resp(429, {"error": f"at most {RATE_LIMIT} SOS per household per hour; call 112 or 108"})
             snaps = {s["hospitalId"]: s for s in scan("HospitalSnapshot")}
-            hospital = route(scan("Hospitals"), snaps, data["lat"], data["lon"])
+            hospital = route(scan("Hospitals"), snaps, data["lat"], data["lon"], preferred=data.get("hospitalId"))
             sos = new_sos("sos_" + uuid.uuid4().hex[:12], hid, member, data, hospital, now_iso())
             _save(sos, user["sub"])
             publish("sos.created", {"sosId": sos["sosId"], "householdId": hid, "hospitalId": sos.get("routedHospitalId"),

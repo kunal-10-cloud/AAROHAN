@@ -3,7 +3,8 @@
   "scope": "Daayra: {{scope}}", "since": "Aavedan {{time}}", "approve": "Manzoor karein", "reject": "Asvikaar karein",
   "reason": "{{name}} ko asvikaar karne ka kaaran (optional)", "failed": "Yeh nahi ho paaya. Phir koshish karein.", "done": "{{name}}: {{status}}",
   "approved": "manzoor", "rejected": "asvikaar",
-  "signUp": "Sign up", "name": "Aapka naam", "role": "Main hoon", "scopeId": "Hospital, zila ya rajya ID", "scopeHint": "Hospital ID (UP-KNP-H01), zila ID (UP-KNP) ya rajya (UP). Citizen khaali chhodein.",
+  "signUp": "Sign up", "name": "Aapka naam", "role": "Main hoon", "state": "Rajya", "district": "Zila", "hospital": "Aspatal", "noHospitals": "Is zile mein abhi koi aspatal list mein nahi hai.",
   "submit": "Sign up karein", "submitting": "Sign up ho raha hai…", "signupFailed": "Sign up nahi hua. Jaankari jaanchein aur phir koshish karein.",
-  "pending": "Dhanyavaad. Aapka account manzoori ka intezaar kar raha hai. Manzoor hone par hum aapko batayenge.", "welcome": "Aapka sign up ho gaya.", "continue": "Aage badhein"
+  "pending": "Dhanyavaad. Aapka account manzoori ka intezaar kar raha hai. Manzoor hone par hum aapko batayenge.", "welcome": "Aapka sign up ho gaya.", "continue": "Aage badhein",
+  "notListed": "Mera aspatal list mein nahi hai", "newHospital": "Aapka aspatal", "newHospitalName": "Aspatal ka naam", "useLocation": "Meri location lein (aspatal par)", "locationSet": "Location mil gayi ✓", "locationHelp": "Iske bina hum zile ka centre lenge; ambulance aur mareez routing ke liye asli location chahiye.", "locationFailed": "Location nahi mili. Hum zile ka centre lenge.", "newHospitalScope": "Naya aspatal: {{name}} ({{district}})", "checkApproval": "Manzoori check karein", "rejectedMsg": "Aapka sign-up manzoor nahi hua."
 }

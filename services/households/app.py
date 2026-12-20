@@ -84,10 +84,15 @@ def handler(event, context):
         if not is_allowed(user, "writeHousehold", "Household", hid, {"ownerId": hh["ownerUserId"]}):
             return resp(403, {"error": "forbidden"})
 
+
         if route == "PATCH /households/{householdId}":
             data = check_household(body(event), patch=True)
             meta = get("Households", {"householdId": hid, "sk": "meta"})
-            put("Households", meta | data)
+            new = meta | data
+            if new["districtId"] != meta["districtId"] and "lat" not in data:
+                new.pop("lat", None)  # the old GPS point belongs to the old home
+                new.pop("lon", None)
+            put("Households", new)
             return resp(200, _household(hid))
 
         if route == "POST /households/{householdId}/members":

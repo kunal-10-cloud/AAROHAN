@@ -289,6 +289,9 @@ def test_chat_matches_contract(app):
     assert json.loads(r["body"])["sosDraft"]["nickname"] == "Papa"  # a draft only; Saathi never writes an SOS
     assert not hasattr(app, "put")
     assert app.handler(event("POST /saathi/chat", "citizen", "u1", {"text": ""}), None)["statusCode"] == 400
+    big = [{"role": "user", "text": "x" * 1001}]
+    r = app.handler(event("POST /saathi/chat", "citizen", "u1", {"text": "hi", "history": big}), None)
+    assert r["statusCode"] == 400
     assert app.handler(event("POST /saathi/chat", "citizen", "u2", {"text": "hi"}), None)["statusCode"] == 403
 
 
@@ -308,3 +311,30 @@ def test_red_flag_catches_natural_phrasing():
         assert red_flag(text), text
     for text in ["Is it safe to go out today?", "blue sweater for the cold?"]:
         assert not red_flag(text), text
+
+
+def test_template_reply_mentions_coming_peak():
+    from aarohan_core.saathi import _render
+    out = {"members": [{"nickname": "Ramesh", "level": "high", "score": 60, "top": "infection", "advice": [],
+                        "actions": ["Skip the early walk; go after 11 AM."],
+                        "peak": {"ts": "2026-12-21T07:00:00+05:30", "level": "danger", "top": "cold"}}]}
+    reply = _render("get_my_risk", out, "en")
+    assert "danger" in reply and "7 AM" in reply and "Skip the early walk" in reply
+
+
+def test_pick_member_by_relation_word():
+    pick = load("saathi")._pick
+    fam = [{"nickname": "Sunita", "relation": "self"}, {"nickname": "Ramesh", "relation": "father"},
+           {"nickname": "Riya", "relation": "child"}]
+    assert [m["nickname"] for m in pick(fam, "Papa ko subah walk pe jaana chahiye kya?")] == ["Ramesh"]
+    assert [m["nickname"] for m in pick(fam, "क्या पापा को टहलना चाहिए?")] == ["Ramesh"]
+    assert [m["nickname"] for m in pick(fam, "can my daughter play outside")] == ["Riya"]
+    assert len(pick(fam, "is it safe today?")) == 3
+
+
+def test_slow_model_hands_over_to_templates_before_gateway_timeout(monkeypatch):
+    from aarohan_core import saathi
+    monkeypatch.setattr(saathi, "LLM_BUDGET_S", 0)  # budget spent after the first round
+    llm = FakeLLM(("find_hospitals", {}), "never reached")
+    r = chat("Nearest hospital", "en", [], tools([]), llm)
+    assert len(llm.calls) == 1 and "LLR" in r["reply"]

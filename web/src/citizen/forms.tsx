@@ -15,7 +15,8 @@ export function MemberForm({ initial, submitLabel, busy, onSubmit, onCancel }: {
   const [v, setV] = useState<MemberInput>(initial ?? empty)
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    await onSubmit({ ...v, nickname: v.nickname.trim(), conditions: v.conditions.filter((c) => c !== 'pregnant' || v.ageBand === '18-59') })
+    // Only the editable fields: an edited Member also carries memberId/linkedUserId, which the API rejects.
+    await onSubmit({ nickname: v.nickname.trim(), relation: v.relation, ageBand: v.ageBand, conditions: v.conditions.filter((c) => c !== 'pregnant' || v.ageBand === '18-59') })
     if (!initial) setV(empty)
   }
   const relations = RELATIONS.includes(v.relation) ? RELATIONS : [v.relation, ...RELATIONS]

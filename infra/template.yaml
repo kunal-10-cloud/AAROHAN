@@ -1,15 +1,21 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
-Description: Aarohan backend (us-east-1). Tables here are also created locally by scripts/local_tables.py.
+Description: Aarohan backend (ap-south-1, D-51). Tables here are also created locally by scripts/local_tables.py.
 
 Parameters:
   Env:
     Type: String
     Default: dev
     AllowedValues: [dev, demo]
+  DevJwtSecret:  # signs demo-account tokens (D-49); pass with --parameter-overrides, never commit it
+    Type: String
+    NoEcho: true
+    MinLength: 32
 
 Globals:
   Function:
+    # Every role this stack creates carries this boundary; the GitHub deploy role may only create roles that do.
+    PermissionsBoundary: !Sub "arn:aws:iam::${AWS::AccountId}:policy/aarohan-boundary"
     Runtime: python3.12
     Architectures: [arm64]
     Timeout: 15
@@ -18,6 +24,8 @@ Globals:
       Variables:
         SARDI_PROFILE: aws
         SARDI_TABLE_PREFIX: !Sub "aarohan-${Env}-"
+        SARDI_AUTH_MODE: dev  # D-49: one-click demo accounts on AWS; Cognito comes back with web sign-in
+        SARDI_DEV_JWT_SECRET: !Ref DevJwtSecret
         POWERTOOLS_SERVICE_NAME: aarohan
 
 Resources:
@@ -28,33 +36,40 @@ Resources:
         AllowOrigins: ["*"]  # shortcut: open CORS, restrict to the Amplify domain in Phase 9
         AllowMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
         AllowHeaders: [authorization, content-type]
-      Auth:  # C2: Cognito id tokens (role/scopeId/status claims from PreTokenFunction). shortcut: untested on AWS
-        DefaultAuthorizer: CognitoJwt
-        Authorizers:
-          CognitoJwt:
-            IdentitySource: $request.header.Authorization
-            JwtConfiguration:
-              issuer: !Sub "https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}"
-              audience: [!Ref UserPoolClient]
 
   CoreLayer:
     Type: AWS::Serverless::LayerVersion
     Properties:
       ContentUri: ../services/core/
       CompatibleRuntimes: [python3.12]
+      CompatibleArchitectures: [arm64]
     Metadata:
       BuildMethod: python3.12
+      BuildArchitecture: arm64  # must match the functions: native wheels (cedarpy) built for x86 fail to import
 
-  DevLoginFunction:  # returns 404 unless AUTH_MODE=dev (local profile only)
+  DevLoginFunction:  # returns 404 unless AUTH_MODE=dev (local, and AWS demo per D-49)
     Type: AWS::Serverless::Function
     Properties:
       CodeUri: ../services/devlogin/
       Handler: app.handler
       Layers: [!Ref CoreLayer]
+      MemorySize: 256  # scrypt password hashing needs ~16 MB and is CPU-bound
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref CredentialsTable }
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem]  # the approved role, at sign-in
+              Resource: !GetAtt UsersTable.Arn
       Events:
         DevLogin:
           Type: HttpApi
-          Properties: { ApiId: !Ref Api, Path: /dev/login, Method: GET, Auth: { Authorizer: NONE } }
+          Properties: { ApiId: !Ref Api, Path: /dev/login, Method: GET }
+        Register:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /auth/register, Method: POST }
+        Login:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /auth/login, Method: POST }
 
   HealthFunction:
     Type: AWS::Serverless::Function
@@ -64,7 +79,7 @@ Resources:
       Events:
         Health:
           Type: HttpApi
-          Properties: { ApiId: !Ref Api, Path: /health, Method: GET, Auth: { Authorizer: NONE } }
+          Properties: { ApiId: !Ref Api, Path: /health, Method: GET }
 
   IngestFunction:  # Phase 1: hourly Open-Meteo pull for all districts into Readings
     Type: AWS::Serverless::Function
@@ -81,7 +96,8 @@ Resources:
       Events:
         Hourly:
           Type: ScheduleV2
-          Properties: { ScheduleExpression: "cron(5 * * * ? *)" }
+          Properties: { ScheduleExpression: "cron(5 * * * ? *)",
+                        PermissionsBoundary: !Sub "arn:aws:iam::${AWS::AccountId}:policy/aarohan-boundary" }
 
   RiskFunction:  # Phase 2 risk + Phase 1 readings API + "How we score"
     Type: AWS::Serverless::Function
@@ -137,7 +153,7 @@ Resources:
               Action: [bedrock:InvokeModel]  # reads uploaded records; Converse is authorised as InvokeModel
               Resource:
                 - !Sub "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-4-5*"
-                - !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/us.anthropic.claude-haiku-4-5*"
+                - !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/in.anthropic.claude-haiku-4-5*"
         - Statement:
             - Effect: Allow
               Action: [dynamodb:GetItem, dynamodb:UpdateItem]
@@ -272,6 +288,16 @@ Resources:
         - { AttributeName: householdId, KeyType: HASH }
         - { AttributeName: sk, KeyType: RANGE }
 
+  CredentialsTable:  # email -> password hash; only DevLoginFunction can read it
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "aarohan-${Env}-Credentials"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: email, AttributeType: S }
+      KeySchema:
+        - { AttributeName: email, KeyType: HASH }
+
   UsersTable:
     Type: AWS::DynamoDB::Table
     Properties:
@@ -373,6 +399,11 @@ Resources:
             - Effect: Allow
               Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:Scan]
               Resource: !GetAtt UsersTable.Arn
+        - DynamoDBReadPolicy: { TableName: !Ref HospitalsTable }  # sign-up checks the hospital exists
+        - Statement:  # approving a "not listed" hospital admin creates the hospital row
+            - Effect: Allow
+              Action: [dynamodb:PutItem]
+              Resource: !GetAtt HospitalsTable.Arn
       Events:
         SignUp:
           Type: HttpApi
@@ -398,9 +429,11 @@ Resources:
       Layers: [!Ref CoreLayer]
       Environment:
         Variables:
-          SES_SENDER: !Sub "noreply@aarohan-${Env}.example"  # shortcut: replace with the SES-verified sender (A-08)
+          # D-50: in-app only on AWS until a VAPID key (Secrets Manager aarohan/vapid) and an SES-verified sender exist;
+          # then set SARDI_NOTIFY_CHANNELS back to "push,email" and restore VAPID_PRIVATE_KEY from the secret.
+          SARDI_NOTIFY_CHANNELS: log
+          SES_SENDER: !Sub "noreply@aarohan-${Env}.example"
           VAPID_SUBJECT: "mailto:team@aarohan.example"
-          VAPID_PRIVATE_KEY: "{{resolve:secretsmanager:aarohan/vapid:SecretString:privateKey}}"
       Policies:
         - DynamoDBReadPolicy: { TableName: !Ref HouseholdsTable }
         - DynamoDBCrudPolicy: { TableName: !Ref NotificationsTable }
@@ -439,63 +472,6 @@ Resources:
             Action: [events:PutEvents]
             Resource: !Sub "arn:aws:events:${AWS::Region}:${AWS::AccountId}:event-bus/default"
 
-  UserPool:
-    Type: AWS::Cognito::UserPool
-    Properties:
-      UserPoolName: !Sub "aarohan-${Env}-users"
-      UsernameAttributes: [email]
-      AutoVerifiedAttributes: [email]
-      Policies:
-        PasswordPolicy: { MinimumLength: 8 }
-
-  GoogleIdentityProvider:  # client id/secret from the team's Google Cloud project (A-01), kept in Secrets Manager
-    Type: AWS::Cognito::UserPoolIdentityProvider
-    Properties:
-      UserPoolId: !Ref UserPool
-      ProviderName: Google
-      ProviderType: Google
-      ProviderDetails:
-        client_id: "{{resolve:secretsmanager:aarohan/google-oauth:SecretString:clientId}}"
-        client_secret: "{{resolve:secretsmanager:aarohan/google-oauth:SecretString:clientSecret}}"
-        authorize_scopes: openid email profile
-      AttributeMapping: { email: email, name: name }
-
-  UserPoolClient:
-    Type: AWS::Cognito::UserPoolClient
-    DependsOn: GoogleIdentityProvider
-    Properties:
-      UserPoolId: !Ref UserPool
-      GenerateSecret: false
-      SupportedIdentityProviders: [COGNITO, Google]
-      AllowedOAuthFlowsUserPoolClient: true
-      AllowedOAuthFlows: [code]
-      AllowedOAuthScopes: [openid, email, profile]
-      CallbackURLs: ["http://localhost:5173/login"]  # shortcut: add the Amplify domain in Phase 9
-      LogoutURLs: ["http://localhost:5173/login"]
-      ExplicitAuthFlows: [ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
-
-  UserPoolDomain:
-    Type: AWS::Cognito::UserPoolDomain
-    Properties:
-      UserPoolId: !Ref UserPool
-      Domain: !Sub "aarohan-${Env}"
-
-  PreTokenFunction:  # adds role, scopeId, status claims from Users to the id token
-    Type: AWS::Serverless::Function
-    Properties:
-      CodeUri: ../services/accounts/
-      Handler: pretoken.handler
-      Layers: [!Ref CoreLayer]
-      Policies:
-        - Statement:
-            - Effect: Allow
-              Action: [dynamodb:GetItem]
-              Resource: !GetAtt UsersTable.Arn
-      Events:
-        PreToken:
-          Type: Cognito
-          Properties: { UserPool: !Ref UserPool, Trigger: PreTokenGeneration }
-
   ReplayFunction:  # Phase 6 Time Machine (serves replays computed from bundled history/)
     Type: AWS::Serverless::Function
     Properties:
@@ -520,6 +496,8 @@ Resources:
         - DynamoDBReadPolicy: { TableName: !Ref HospitalsTable }
         - DynamoDBReadPolicy: { TableName: !Ref HospitalSnapshotTable }
         - DynamoDBReadPolicy: { TableName: !Ref SosTable }
+        - DynamoDBReadPolicy: { TableName: !Ref SurgeForecastTable }  # surge alerts on the overview
+        - DynamoDBReadPolicy: { TableName: !Ref TransfersTable }
       Events:
         Overview:
           Type: HttpApi
@@ -554,7 +532,8 @@ Resources:
       Events:
         EveryMinute:
           Type: ScheduleV2
-          Properties: { ScheduleExpression: "rate(1 minute)" }
+          Properties: { ScheduleExpression: "rate(1 minute)",
+                        PermissionsBoundary: !Sub "arn:aws:iam::${AWS::AccountId}:policy/aarohan-boundary" }
 
   TriageFunction:  # Phase 8c X-05: child symptom triage, fixed rules, stores nothing
     Type: AWS::Serverless::Function
@@ -587,7 +566,8 @@ Resources:
       Events:
         Daily:  # 06:00 IST
           Type: ScheduleV2
-          Properties: { ScheduleExpression: "cron(30 0 * * ? *)" }
+          Properties: { ScheduleExpression: "cron(30 0 * * ? *)",
+                        PermissionsBoundary: !Sub "arn:aws:iam::${AWS::AccountId}:policy/aarohan-boundary" }
         HospitalForecast:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Path: "/forecast/hospitals/{hospitalId}", Method: GET }
@@ -719,7 +699,7 @@ Resources:
               Action: [bedrock:InvokeModel]  # Converse is authorised as InvokeModel
               Resource:
                 - !Sub "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-4-5*"
-                - !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/us.anthropic.claude-haiku-4-5*"
+                - !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/in.anthropic.claude-haiku-4-5*"
             - Effect: Allow
               Action: [polly:SynthesizeSpeech]
               Resource: "*"  # Polly has no resource-level permissions
@@ -737,7 +717,3 @@ Resources:
 Outputs:
   ApiUrl:
     Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com"
-  UserPoolId:
-    Value: !Ref UserPool
-  UserPoolClientId:
-    Value: !Ref UserPoolClient

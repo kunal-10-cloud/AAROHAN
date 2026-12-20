@@ -6,18 +6,23 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 # (general beds, ICU beds) by type. See README.md for the reasoning.
-TOTALS = {"medical_college": (600, 40), "district_hospital": (200, 12), "chc": (30, 0), "private": (100, 10)}
+TOTALS = {"medical_college": (600, 40), "district_hospital": (200, 12), "chc": (30, 0), "hospital": (100, 10)}
 
 
 def hospital_type(name: str) -> str:
     n = name.lower()
+    # named exceptions: OSM names that do not say what they are (all UP government hospitals)
+    if "lala lajpat rai" in n:  # Hallet, the GSVM Medical College hospital
+        return "medical_college"
+    if any(k in n for k in ("ursula horsman", "kanshiram")):
+        return "district_hospital"
     if any(k in n for k in ("medical college", "aiims", "pgi", "institute of medical")):
         return "medical_college"
     if any(k in n for k in ("district", "civil", "sadar", "government", "govt", "zonal", "regional")):
         return "district_hospital"
     if any(k in n for k in ("chc", "phc", "community health", "primary health")):
         return "chc"
-    return "private"
+    return "hospital"  # unknown operator: neutral, not a guess of private
 
 
 def build() -> list[dict]:

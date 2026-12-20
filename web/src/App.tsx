@@ -1,17 +1,28 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import Layout from './shared/Layout'
 import Login from './shared/Login'
 import { AREA_OF, getSession, type Area } from './shared/auth'
-import CitizenApp from './citizen'
-import HospitalApp from './hospital'
-import AdminApp, { Approvals, Signup } from './admin'
 import NotificationsPage from './shared/Notifications'
-import DistrictApp from './district'
-import TimeMachine from './timemachine'
 import Landing from './landing'
 
-const AREAS: Area[] = ['citizen', 'hospital', 'district', 'authority', 'admin']
+// Role areas are lazy so the landing/login path does not download maplibre-gl or the dashboards.
+const CitizenApp = lazy(() => import('./citizen'))
+const HospitalApp = lazy(() => import('./hospital'))
+const CrewApp = lazy(() => import('./hospital').then((m) => ({ default: m.CrewApp })))
+const AdminApp = lazy(() => import('./admin'))
+const Approvals = lazy(() => import('./admin').then((m) => ({ default: m.Approvals })))
+const Signup = lazy(() => import('./admin').then((m) => ({ default: m.Signup })))
+const DistrictApp = lazy(() => import('./district'))
+const TimeMachine = lazy(() => import('./timemachine'))
+
+const AREAS: Area[] = ['citizen', 'hospital', 'ambulance', 'district', 'authority', 'admin']
+
+function Loading() {
+  const { t } = useTranslation()
+  return <p role="status" aria-busy="true" className="p-4 text-stone-700">{t('loading')}</p>
+}
 
 function AreaPage({ area }: { area: Area }) {
   const { t } = useTranslation()
@@ -20,6 +31,7 @@ function AreaPage({ area }: { area: Area }) {
   if (AREA_OF[s.role] !== area) return <Navigate to={`/${AREA_OF[s.role]}`} replace />
   if (area === 'citizen') return <CitizenApp />
   if (area === 'hospital') return <HospitalApp />
+  if (area === 'ambulance') return <CrewApp />
   if (area === 'admin') return <AdminApp />
   if (area === 'district') return <DistrictApp />
   return (
@@ -43,6 +55,7 @@ function Home() {
 export default function App() {
   return (
     <BrowserRouter>
+      <Suspense fallback={<Loading />}>
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={getSession() ? <Home /> : <Landing />} />
@@ -56,6 +69,7 @@ export default function App() {
           <Route path="*" element={<Home />} />
         </Route>
       </Routes>
+      </Suspense>
     </BrowserRouter>
   )
 }
