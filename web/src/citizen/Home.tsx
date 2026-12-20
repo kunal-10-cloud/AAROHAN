@@ -1,18 +1,14 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowRight, BarChart3, Building2, CalendarDays, ChevronRight, ClipboardList, CloudFog, FileUp, Flame, ListChecks, MapPin, OctagonAlert, RefreshCw, ShieldAlert, Snowflake, Stethoscope, Users, Wind } from 'lucide-react'
-import { Button } from '@/components/arc/button/button'
+import { ArrowRight, BarChart3, Building2, CalendarDays, CircleAlert, ClipboardList, CloudFog, FileUp, Flame, ListChecks, MapPin, RefreshCw, ShieldCheck, Thermometer, Users, Wind } from 'lucide-react'
 import { Alert } from '@/components/arc/alert/alert'
 import { InfoTip, QueryView, StatusMark, cx, s, icon, type Tone } from '@/theme/kit'
-import n from './Nearby.module.css'
 import h from './Home.module.css'
 import { LEVEL_STYLE, aqiTone, btnGhost, focus, hhmm, useAir, useRecommendations, useRisk, type Hazards, type Household, type Level } from './data'
-import { reasonText } from './i18n'
 import { Status } from './forms'
 import { useCareAccess } from './CareAccess'
 import { PlaceSwitcher, useViewPoint } from './Place'
-import { HistoryMark } from './Onboarding'
 import PageAbout from '../shared/PageAbout'
 
 export function LevelBadge({ level }: { level: Level }) {
@@ -80,17 +76,6 @@ function HistoryPrompt({ household }: { household: Household }) {
 const ORDER: Level[] = ['safe', 'caution', 'high', 'danger']
 const worse = (a: Level, b: Level) => (ORDER.indexOf(b) > ORDER.indexOf(a) ? b : a)
 
-/** Soft winter hills and snow; decorative only. */
-function HeroArt() {
-  return (
-    <svg className={h.heroArt} viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
-      <path className={h.far} d="M0 70 L120 30 L230 62 L360 18 L480 60 L600 26 L720 64 L860 22 L980 58 L1100 28 L1200 50 V120 H0 Z" />
-      <path className={h.near} d="M0 96 Q150 60 300 90 T600 88 T900 84 T1200 80 V120 H0 Z" />
-      {[[80, 20], [260, 44], [420, 14], [540, 50], [700, 30], [880, 12], [1010, 40], [1150, 18]].map(([x, y]) => <circle key={x} className={h.snow} cx={x} cy={y} r="3" />)}
-    </svg>
-  )
-}
-
 function greeting(t: (k: string) => string) {
   const hr = new Date().getHours()
   return t(hr < 12 ? 'home2.morning' : hr < 17 ? 'home2.afternoon' : 'home2.evening')
@@ -112,11 +97,11 @@ function NowStrip({ household }: { household: Household }) {
   const vp = useViewPoint(household)
   const air = useAir(vp)
   return (
-    <section className={h.strip} aria-labelledby="now-h">
-      <div className={h.stripHead}>
-        <h2 id="now-h" className={s.h3}>{t('cond.title')}</h2>
-        <span className={s.row} style={{ gap: 'var(--gap-1)' }}>
-          <a href="#fc-h" className={s.link}>{t('home2.next72')}<ArrowRight {...icon} /></a>
+    <section className={cx('hx-panel', h.panel)} aria-labelledby="now-h">
+      <div className={h.panelHead}>
+        <h2 id="now-h" className={h.h2}>{t('cond.title')}</h2>
+        <span className={h.headSide}>
+          <Link to="/citizen/forecast" className={h.link}>{t('home2.next72')}<ArrowRight size={18} aria-hidden="true" /></Link>
           <InfoTip label={t('cond.about')}><p>{t('air.sourceNote', { time: air.data ? hhmm(air.data.fetchedAt) : '' })}</p></InfoTip>
         </span>
       </div>
@@ -131,17 +116,17 @@ function NowStrip({ household }: { household: Household }) {
           <dl className={h.cells}>
             <div className={cx(h.cell, h.aqi)}>
               <Gauge aqi={now.aqiIn!} tone={at} />
-              <span className={s.stackSm} style={{ gap: 'var(--gap-1)' }}>
-                <dt className={s.small}>{t('cond.aqi')}</dt>
-                <dd style={{ margin: 0, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--gap-2)' }}>
+              <span className={h.aqiText}>
+                <dt>{t('cond.aqi')}</dt>
+                <dd className={h.aqiRow}>
                   <span className={h.bigValue}>{now.aqiIn}<span className={h.unit}>AQI</span></span>
                   <StatusMark tone={at}>{t(`air.band.${at}`)}</StatusMark>
                 </dd>
-                <span className={cx(s.small, s.row)} style={{ gap: 'var(--gap-1)' }}><MapPin size={16} aria-hidden="true" />{vp.name} · {hhmm(now.ts)}</span>
+                <dd className={h.where}><MapPin size={16} aria-hidden="true" />{vp.name} · {hhmm(now.ts)}</dd>
               </span>
             </div>
             <div className={h.cell}>
-              <dt><Snowflake size={16} aria-hidden="true" />{t('cond.feels')}</dt>
+              <dt><Thermometer size={16} aria-hidden="true" />{t('cond.feels')}</dt>
               <dd><span className={h.value}>{chill == null ? '–' : `${Math.round(chill)}°C`}</span><StatusMark tone={coldTone}>{t(`cond.cold.${coldTone}`)}</StatusMark></dd>
             </div>
             <div className={h.cell}>
@@ -179,19 +164,19 @@ function Forecast({ household }: { household: Household }) {
   const list = [...days.values()].slice(0, 3)
   const pts = list.map((d, i) => [((i + 0.5) / list.length) * 300, 40 - (d.score / 100) * 32] as const)
   return (
-    <section className={s.card} aria-labelledby="fc-h">
-      <div className={cx(s.row, s.between)}>
-        <h2 id="fc-h" className={cx(s.h2, s.row)}><BarChart3 {...icon} color="var(--accent)" />{t('home2.fcTitle')}</h2>
+    <section className={cx('hx-panel', h.panel)} aria-labelledby="fc-h">
+      <div className={h.panelHead}>
+        <h2 id="fc-h" className={h.h2}><BarChart3 size={20} aria-hidden="true" className={h.accentIcon} />{t('home2.fcTitle')}</h2>
         <InfoTip label={t('home2.fcAbout')}><p>{t('home2.fcNote')}</p></InfoTip>
       </div>
       <QueryView q={risk} lines={4} empty={list.length === 0} emptyTitle={t('home.noMembers')}>{() => (
-        <div className={s.stackSm}>
+        <div className={h.fcBody}>
           <ol className={h.days}>
             {list.map((d, i) => (
               <li key={d.ts} className={h.day}>
-                <span className={s.small}>{i === 0 ? t('home2.today') : new Date(d.ts).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+                <span className="hx-small hx-muted">{i === 0 ? t('home2.today') : new Date(d.ts).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
                 <LevelBadge level={d.level} />
-                {d.hi != null && <span className={cx(s.small, s.num)}>AQI {d.lo === d.hi ? d.hi : `${d.lo}–${d.hi}`}</span>}
+                {d.hi != null && <span className="hx-small num">AQI {d.lo === d.hi ? d.hi : `${d.lo}–${d.hi}`}</span>}
               </li>
             ))}
           </ol>
@@ -201,7 +186,7 @@ function Forecast({ household }: { household: Household }) {
               {pts.map(([x, y], i) => <circle key={x} className={cx(h.dot, s[list[i].level])} cx={x} cy={y} r="5" />)}
             </svg>
           )}
-          {ms[0] && <Link to={`member/${ms[0].memberId}`} className={s.link}>{t('home.timeline')}<ChevronRight {...icon} /></Link>}
+          <Link to="/citizen/forecast" className={h.link}>{t('home.timeline')}<ArrowRight size={18} aria-hidden="true" /></Link>
         </div>
       )}</QueryView>
     </section>
@@ -213,35 +198,35 @@ function Advisory({ household }: { household: Household }) {
   const { t, i18n } = useTranslation('citizen')
   const q = useRecommendations(household.householdId, i18n.language)
   return (
-    <section className={cx(s.card, h.advisory)} aria-labelledby="adv-h">
-      <h2 id="adv-h" className={cx(s.h2, s.row)}><ShieldAlert {...icon} color="var(--accent)" />{t('home2.advTitle')}</h2>
+    <section className={cx('hx-panel', h.panel, h.advisory)} aria-labelledby="adv-h">
+      <h2 id="adv-h" className={h.h2}><ShieldCheck size={20} aria-hidden="true" className={h.accentIcon} />{t('home2.advTitle')}</h2>
       <QueryView q={q} lines={3} empty={!!q.data && q.data.general.length === 0} emptyTitle={t('recs.emptyTitle')} emptyText={t('recs.emptyText')}>{() => (
-        <ul className={s.bullets}>{q.data!.general.slice(0, 3).map((g) => <li key={g} className={s.body}>{g}</li>)}</ul>
+        <ul className={h.bullets}>{q.data!.general.slice(0, 3).map((g) => <li key={g}>{g}</li>)}</ul>
       )}</QueryView>
-      <Link to="saathi" className={s.link}>{t('recs.ask')}<ArrowRight {...icon} /></Link>
+      <Link to="/citizen/saathi" className={h.link}>{t('recs.ask')}<ArrowRight size={18} aria-hidden="true" /></Link>
     </section>
   )
 }
 
-function QuickAccess({ planTo }: { planTo: string }) {
+function QuickAccess() {
   const { t } = useTranslation('citizen')
   const items = [
-    { to: 'household', I: Users, k: 'family' },
-    { to: 'help', I: Building2, k: 'hosp' },
-    { to: planTo, I: CalendarDays, k: 'plan' },
-    { to: 'sos', I: OctagonAlert, k: 'sos' },
+    { to: '/citizen/family', I: Users, k: 'family' },
+    { to: '/citizen/help', I: Building2, k: 'hosp' },
+    { to: '/citizen/forecast', I: CalendarDays, k: 'plan' },
+    { to: '/citizen/sos', I: CircleAlert, k: 'sos' },
   ]
   return (
-    <section className={s.stack} aria-labelledby="qa-h">
-      <h2 id="qa-h" className={s.h2}>{t('home2.qaTitle')}</h2>
+    <section className={h.qaWrap} aria-labelledby="qa-h">
+      <h2 id="qa-h" className={h.h2lg}>{t('home2.qaTitle')}</h2>
       <ul className={h.quick}>
         {items.map(({ to, I, k }) => (
           <li key={k}>
             <Link to={to} className={cx(h.qa, k === 'sos' && h.qaSos)}>
-              <I className={h.qaIcon} size={24} strokeWidth={1.75} aria-hidden="true" />
+              <I className={h.qaIcon} size={28} strokeWidth={1.6} aria-hidden="true" />
               <span className={h.qaTitle}>{t(`home2.qa.${k}`)}</span>
-              <ArrowRight className={h.qaArrow} {...icon} />
-              <span className={s.small}>{t(`home2.qa.${k}Text`)}</span>
+              <ArrowRight className={h.qaArrow} size={20} aria-hidden="true" />
+              <span className={h.qaText}>{t(`home2.qa.${k}Text`)}</span>
             </Link>
           </li>
         ))}
@@ -258,81 +243,37 @@ export default function Home({ household }: { household: Household }) {
   const coPeak = Math.max(0, ...ms.flatMap((m) => m.timeline.slice(0, 12).map((x) => x.hazards.co)))
   const lv = ms.length ? ms.map((m) => m.now.level).reduce(worse) : null
   return (
-    <div className={s.page} style={{ gap: 'var(--gap-6)' }}>
-      <div>
-        <section className={h.hero} aria-labelledby="home-h">
-          <HeroArt />
-          <div className={h.heroText}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 id="home-h" className={h.title}>{household.name ? `${greeting(t)}, ${household.name}` : greeting(t)}</h1><PageAbout /></div>
-            {lv && (
-              <span className={s.row} role="status" style={{ gap: 'var(--gap-2)', flexWrap: 'wrap' }}>
-                <LevelBadge level={lv} /><span className={s.body}>{t(`hero.${lv}`)}</span>
-                {risk.data && <span className={s.small}>{t('home.updated', { time: hhmm(risk.data.generatedAt) })}</span>}
-                <Button variant="ghost" size="sm" onClick={() => risk.refetch()} loading={risk.isFetching} aria-label={t('home.refresh')}><RefreshCw {...icon} /></Button>
-              </span>
-            )}
-          </div>
-          <div className={h.heroBtns}>
-            <a href="#fc-h" className={h.primary}>{t('home2.viewForecast')}<ArrowRight {...icon} /></a>
-            <Link to="help" className={h.secondary}>{t('home2.nearby')}</Link>
-          </div>
-        </section>
-        <NowStrip household={household} />
-      </div>
+    <div className={cx('hx-page', h.page)}>
+      <section className={h.hero} aria-labelledby="home-h">
+        <div className={h.titleRow}><h1 id="home-h" className={h.title}>{household.name ? `${greeting(t)}, ${household.name}` : greeting(t)}</h1><PageAbout /></div>
+        {lv && (
+          <p className={h.status} role="status">
+            <LevelBadge level={lv} /><span>{t(`hero.${lv}`)}</span>
+            {risk.data && <span className="hx-muted">· {t('home.updated', { time: hhmm(risk.data.generatedAt) })}</span>}
+            <button type="button" className={h.refresh} onClick={() => risk.refetch()} disabled={risk.isFetching} aria-label={t('home.refresh')}>
+              <RefreshCw size={18} aria-hidden="true" className={risk.isFetching ? h.spin : undefined} />
+            </button>
+          </p>
+        )}
+        <div className={h.heroBtns}>
+          <Link to="/citizen/forecast" className="hx-btn hx-btn--primary hx-btn--lg">{t('home2.viewForecast')}<ArrowRight size={18} aria-hidden="true" /></Link>
+          <Link to="/citizen/help" className={cx('hx-btn hx-btn--lg', h.outline)}>{t('home2.nearby')}</Link>
+        </div>
+      </section>
+      <NowStrip household={household} />
       <Warnings household={household} />
       <TonightCo household={household} coPeak={coPeak} />
       <HistoryPrompt household={household} />
       <PlaceSwitcher household={household} />
-      {!vp.isHome && <p className={s.small} role="note">{t('place.awayNote')}</p>}
+      {!vp.isHome && <p className="hx-small hx-muted" role="note">{t('place.awayNote')}</p>}
       <div className={h.row2}>
         <Forecast household={household} />
         <Advisory household={household} />
       </div>
-      <QuickAccess planTo={ms[0] ? `member/${ms[0].memberId}` : 'household'} />
-      <section className={s.stack} aria-labelledby="fam-h">
-        <div className={cx(s.row, s.between)}>
-          <h2 id="fam-h" className={s.h2}>{t('home.family')}</h2>
-          <Link to="household" className={s.link}>{t('home.editFamily')}<ChevronRight {...icon} /></Link>
-        </div>
-        <QueryView q={risk} lines={4} empty={ms.length === 0} emptyTitle={t('home.noMembers')}>
-          {() => (
-            <ul className={n.family} style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 20rem), 1fr))' }}>
-              {ms.map((m) => {
-                const mem = household.members.find((x) => x.memberId === m.memberId)
-                const act = [...m.actions].sort((a, b) => a.priority - b.priority)[0]
-                return (
-                  <li key={m.memberId} className={cx(s.card, s.edge, s[m.now.level], s.stackSm)} aria-labelledby={`m-${m.memberId}`}>
-                    <div className={cx(s.row, s.between)}>
-                      <h3 id={`m-${m.memberId}`} className={s.h3}>{m.nickname}</h3>
-                      <span className={s.row} style={{ gap: 'var(--gap-1)' }}>
-                        <LevelBadge level={m.now.level} />
-                        {m.why.length > 0 && (
-                          <InfoTip label={t('home.why')}>
-                            <p>{t('home.score', { score: m.now.score })} · {t('home.top', { hazard: t(`hazard.${m.now.top}`) })}</p>
-                            <ul className={s.bullets}>{m.why.map((w) => <li key={w}>{reasonText(t, w)}</li>)}</ul>
-                          </InfoTip>
-                        )}
-                      </span>
-                    </div>
-                    {act && <p className={s.body}>{act.text}</p>}
-                    <div className={cx(s.row, s.between)}>
-                      {mem && <HistoryMark m={mem} />}
-                      <Link to={`member/${m.memberId}`} className={s.link}>{t('home.timeline')}<ChevronRight {...icon} /></Link>
-                    </div>
-                    {CHILD_BANDS.has(mem?.ageBand ?? '') && <Link to={`triage/${m.memberId}`} className={s.btnLink}><Stethoscope {...icon} />{t('triage.entryFor', { name: m.nickname })}</Link>}
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </QueryView>
-        <Link to="triage" className={s.btnLink} style={{ justifySelf: 'start' }}><Stethoscope {...icon} />{t('triage.entry')}</Link>
-      </section>
+      <QuickAccess />
     </div>
   )
 }
-
-const CHILD_BANDS = new Set(['0-4', '5-17'])
 
 const HAZARDS: (keyof Hazards)[] = ['cold', 'air', 'fog', 'co', 'infection']
 

@@ -49,7 +49,7 @@
       "rejected": "Not approved"
     },
     "about": "How approval works",
-    "help": "Staff and ambulance crews are approved by their hospital's admin. Hospital admins, district officers, state authorities and new hospitals are checked by the Aarohan team. You can close this page; we notify you when it changes.",
+    "help": "Hospital staff are approved by their hospital's admin. Hospital admins, district officers, state authorities and new hospitals are checked by the Aarohan team. You can close this page; we notify you when it changes.",
     "sent": "Request sent",
     "review": "Being checked by {{who}}",
     "approvedBy": "Approved by {{who}}",
@@ -76,5 +76,61 @@
     "count_one": "{{count}} waiting",
     "count_other": "{{count}} waiting",
     "noneText": "New requests appear here. The person is told as soon as you decide."
+  },
+  "ud": {
+    "portal": "Super admin",
+    "nav": {
+      "overview": "Overview and approvals",
+      "hospitals": "Hospitals",
+      "timeMachine": "Time Machine",
+      "grpAdmin": "Administration",
+      "grpInsights": "Insights"
+    },
+    "title": "Approvals",
+    "sub": "Decide who gets access to Aarohan. Every decision is kept for at least 72 hours.",
+    "kpi": {
+      "pending": "Waiting for a decision",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "window": "Last 72 hours",
+      "newHosp": "New hospitals requested",
+      "newHospSub": "In the queue"
+    },
+    "queue": "Waiting for a decision",
+    "queueMeta": "Oldest first",
+    "reasonLabel": "Why are you rejecting {{name}}?",
+    "reasonHint": "The person sees this reason.",
+    "log": "Decisions in the last 72 hours",
+    "logMeta": "Newest first",
+    "logEmpty": "No decisions in the last 72 hours",
+    "logEmptySub": "Approvals and rejections appear here as soon as they are made.",
+    "col": {
+      "who": "Requested by",
+      "role": "Role",
+      "where": "Hospital or area",
+      "decision": "Decision",
+      "by": "Decided by",
+      "when": "When",
+      "reason": "Reason"
+    },
+    "you": "You",
+    "h": {
+      "title": "Hospitals",
+      "sub": "Hospitals listed in each district, with the capacity they last reported.",
+      "count_one": "{{count}} hospital",
+      "count_other": "{{count}} hospitals",
+      "name": "Hospital",
+      "beds": "Beds free",
+      "icu": "ICU free",
+      "oxygen": "Oxygen",
+      "updated": "Last update",
+      "never": "Not reported yet",
+      "demo": "Demo data",
+      "oxy": {
+        "ok": "Enough",
+        "low": "Low",
+        "critical": "Critical"
+      }
+    }
   }
 }

@@ -1,0 +1,4 @@
+{"items": [
+  {"userId": "dev-staff-3", "name": "Rahul Mishra", "role": "hospital_staff", "scopeId": "UP-KNP-H01", "status": "rejected", "createdAt": "2026-12-18T16:05:00+05:30", "decidedBy": "dev-superadmin", "decidedAt": "2026-12-19T09:20:00+05:30", "reason": "Could not confirm employment with the hospital"},
+  {"userId": "dev-officer-3", "name": "Neha Saxena", "role": "district_officer", "scopeId": "UP-LKO", "status": "approved", "createdAt": "2026-12-18T11:30:00+05:30", "decidedBy": "dev-superadmin", "decidedAt": "2026-12-18T14:45:00+05:30"}
+]}

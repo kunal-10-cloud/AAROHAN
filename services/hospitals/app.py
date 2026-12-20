@@ -1,4 +1,4 @@
-"""Hospitals: list, shift update, latest snapshot, ambulances, and patient transfers (Phase 11)."""
+"""Hospitals: list, shift update, latest snapshot and patient transfers (Phase 11)."""
 import uuid
 from datetime import datetime, timedelta
 
@@ -18,7 +18,6 @@ from aarohan_core.hospitals import (
     TRANSFER_MOVES,
     attrs,
     candidates,
-    check_ambulance,
     check_shift_update,
     check_transfer,
     nearest,
@@ -29,7 +28,6 @@ from aarohan_core.http import body, now_iso, resp
 from aarohan_core.validate import DISTRICT, enum
 
 SNAPSHOT_FIELDS = ("hospitalId", "beds", "icu", "oxygen", "lastShiftUpdate", *LOGISTICS)
-AMB_FIELDS = ("ambulanceId", "regNo", "type", "status", "updatedAt")
 
 
 def snapshots() -> dict[str, dict]:
@@ -153,29 +151,6 @@ def handler(event, context):
             since = (datetime.fromisoformat(now_iso()) - timedelta(days=days)).isoformat()
             rows = query("HospitalUpdates", "hospitalId", hid, ("ts#" + since, "ts#~"))
             return resp(200, {"items": [update_view(x) for x in plain(rows)]})
-
-        if r == "GET /hospitals/{hospitalId}/ambulances":
-            if not (allowed(user, "readCapacity", hid) or allowed(user, "readAmbulances", hid)):
-                return resp(403, {"error": "forbidden"})
-            rows = query("Ambulances", "hospitalId", hid)
-            return resp(200, {"items": [{k: x[k] for k in AMB_FIELDS} for x in plain(rows)]})
-
-        if r == "PUT /hospitals/{hospitalId}/ambulances/{ambulanceId}":
-            full = allowed(user, "updateCapacity", hid)  # staff/admin add and edit; crew only switch status
-            if not full and not allowed(user, "setAmbulanceStatus", hid):
-                return resp(403, {"error": "forbidden"})
-            amb_id = p["ambulanceId"]
-            if not amb_id.isalnum() or len(amb_id) > 20:
-                return resp(400, {"error": "ambulanceId must be 1-20 letters or digits"})
-            item = check_ambulance(body(event)) | {"ambulanceId": amb_id, "updatedAt": now_iso()}
-            if not full:
-                old = get("Ambulances", {"hospitalId": hid, "sk": "amb#" + amb_id})
-                if old is None:
-                    return resp(404, {"error": "ambulance not found"})
-                if (old["regNo"], old["type"]) != (item["regNo"], item["type"]):
-                    return resp(403, {"error": "crew can change only the status"})
-            put("Ambulances", item | {"hospitalId": hid, "sk": "amb#" + amb_id, "updatedBy": user["sub"]})
-            return resp(200, item)
 
         if r == "GET /hospitals/{hospitalId}/transfer-candidates":
             if not allowed(user, "handleTransfers", hid):

@@ -1,0 +1,12 @@
+/* Automatic SOS countdown (citizen/autoSos.tsx). */
+.hx .uc-auto-back { position: fixed; inset: 0; z-index: 60; display: grid; align-items: start; padding: 16px;
+  background: oklch(20% .02 230 / .45); }
+.hx .uc-auto { display: grid; gap: 12px; inline-size: 100%; max-inline-size: 72rem; margin: 8vh auto 0; padding: 20px;
+  border: 2px solid var(--hx-crit); border-radius: var(--hx-r); background: var(--hx-surface); box-shadow: 0 20px 60px oklch(20% .05 20 / .3); }
+.hx .uc-auto h2 { font-size: clamp(1.25rem, 2.4vw, 1.625rem); font-weight: 650; color: var(--hx-crit); font-variant-numeric: tabular-nums; }
+.hx .uc-auto-icon { color: var(--hx-crit); }
+.hx .uc-auto-bar { block-size: 8px; border-radius: 4px; background: var(--hx-crit-soft); overflow: hidden; }
+.hx .uc-auto-bar > span { display: block; block-size: 100%; background: var(--hx-crit); transition: inline-size 1s linear; }
+.hx .uc-auto-act { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hx .uc-auto-inline { display: grid; gap: 10px; border-color: var(--hx-crit); background: var(--hx-crit-soft); }
+@media (prefers-reduced-motion: reduce) { .hx .uc-auto-bar > span { transition: none; } }

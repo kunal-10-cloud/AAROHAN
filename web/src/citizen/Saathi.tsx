@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { ArrowUp, Info, Mic, MicOff, Phone, RotateCcw, Settings2, Siren, Sparkles, TriangleAlert } from 'lucide-react'
+import { ArrowRight, ArrowUp, Building2, Flame, HeartPulse, Hospital as HospitalIcon, Info, MessageCircle, Mic, MicOff, Phone, RotateCcw, ShieldCheck, Siren, SlidersHorizontal, Sparkles, Thermometer, TriangleAlert, Users, Zap } from 'lucide-react'
 import { Dialog, DialogContent } from '@/components/arc/dialog/dialog'
 import { DropdownMenu } from '@/components/arc/dropdown-menu/dropdown-menu'
 import { cx, icon } from '@/theme/kit'
@@ -123,28 +123,43 @@ export default function Saathi({ household }: { household: Household }) {
     r.start()
     setListening(true)
   }
-  const topics = t('saathi.topics', { returnObjects: true }) as string[]
+  const caps = [
+    { I: MessageCircle, k: 'guide' }, { I: Building2, k: 'care' }, { I: Users, k: 'family' }, { I: ShieldCheck, k: 'safe' },
+  ] as const
+  const cards = [
+    { I: HeartPulse, k: 'breath' }, { I: Thermometer, k: 'fever' }, { I: Flame, k: 'smoke' }, { I: HospitalIcon, k: 'hosp' },
+  ] as const
+  const tries = t('ub.saathi.try', { returnObjects: true }) as string[]
   const last = msgs.at(-1)
   const follow = last?.r && !last.r.emergency
     ? t(last.r.toolsUsed.includes('find_hospitals') ? 'saathi.follow.hospitals' : 'saathi.follow.risk', { returnObjects: true }) as string[]
     : []
+  const started = msgs.length > 0
 
   return (
     <section className={c.page}>
-      <div className={c.aurora} aria-hidden="true"><span /><span /><span /></div>
-
-      <header className={c.head}>
-        <span className={c.avatar} aria-hidden="true"><Sparkles size={20} strokeWidth={1.75} /></span>
-        <div className={c.headText}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 className={c.title}>{t('saathi.title')}</h1><PageAbout /></div>
-          <p className={c.sub}>{t(vp.isHome ? 'saathi.home' : 'saathi.away', { place: vp.name })}</p>
-        </div>
-        <button type="button" className={c.iconBtn} aria-label={t('saathi.about')} onClick={() => setAbout(true)}><Info {...icon} /></button>
-        <DropdownMenu label={t('saathi.settings')} icon={<Settings2 size={16} strokeWidth={1.75} />} items={[
+      <div className={c.topbar}>
+        <DropdownMenu label={t('saathi.settings')} icon={<SlidersHorizontal size={16} strokeWidth={1.75} />} items={[
+          { label: t('saathi.about'), onSelect: () => setAbout(true) },
           { label: t(voice ? 'saathi.speakOff' : 'saathi.speakOn'), onSelect: () => setVoice((v) => !v) },
-          ...(msgs.length ? [{ label: t('saathi.clear'), onSelect: () => { setMsgs([]); send.reset() }, separatorBefore: true }] : []),
+          ...(started ? [{ label: t('saathi.clear'), onSelect: () => { setMsgs([]); send.reset() }, separatorBefore: true }] : []),
         ]} />
         <Link to="/citizen/sos" className={c.sosPill}><Siren {...small} />{t('sos.button')}</Link>
+      </div>
+
+      <header className={cx(c.hero, started && c.heroSmall)}>
+        <span className={c.avatar} aria-hidden="true"><Sparkles size={started ? 20 : 28} strokeWidth={1.75} /></span>
+        <div className={c.titleRow}>
+          <h1 className={c.title}>{t('ub.saathi.title')}</h1>
+          <span className={c.beta}>{t('ub.saathi.beta')}</span>
+          <PageAbout />
+        </div>
+        <p className={c.sub}>{started ? t(vp.isHome ? 'saathi.home' : 'saathi.away', { place: vp.name }) : t('ub.saathi.sub')}</p>
+        {!started && (
+          <ul className={c.caps}>
+            {caps.map(({ I, k }) => <li key={k}><I size={20} strokeWidth={1.75} aria-hidden="true" />{t(`ub.saathi.caps.${k}`)}</li>)}
+          </ul>
+        )}
       </header>
 
       <Dialog open={about} onOpenChange={setAbout}>
@@ -154,13 +169,29 @@ export default function Saathi({ household }: { household: Household }) {
       </Dialog>
 
       <div className={c.thread}>
-        {msgs.length === 0 && (
+        {!started && (
           <div className={c.welcome}>
-            <span className={c.bigAvatar} aria-hidden="true"><Sparkles size={28} strokeWidth={1.75} /></span>
-            <p className={c.hello}>{t('saathi.hello')}</p>
-            <p className={c.helloSub}>{t('saathi.intro')}</p>
+            <div className={c.greet}>
+              <span className={c.greetAvatar} aria-hidden="true"><Sparkles size={22} strokeWidth={1.75} /></span>
+              <div className={c.greetBubble}>
+                <p className={c.hello}>{t('ub.saathi.hello')}</p>
+                <p className={c.helloSub}>{t('ub.saathi.helloSub')}</p>
+              </div>
+            </div>
+            <ul className={c.cards}>
+              {cards.map(({ I, k }) => (
+                <li key={k}>
+                  <button type="button" className={c.card} data-k={k} onClick={() => ask(t(`ub.saathi.cards.${k}.ask`))}>
+                    <span className={c.cardIc} aria-hidden="true"><I size={22} strokeWidth={1.75} /></span>
+                    <span className={c.cardTitle}>{t(`ub.saathi.cards.${k}.title`)}<ArrowRight {...small} /></span>
+                    <span className={c.cardText}>{t(`ub.saathi.cards.${k}.text`)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <h2 className={c.tryHead}><Zap size={20} strokeWidth={1.75} aria-hidden="true" />{t('ub.saathi.tryTitle')}</h2>
             <ul className={c.topics} aria-label={t('saathi.topicsLabel')}>
-              {topics.map((q) => <li key={q}><button type="button" className={c.chip} onClick={() => ask(q)}>{q}</button></li>)}
+              {tries.map((q) => <li key={q}><button type="button" className={c.chip} onClick={() => ask(q)}>“{q}”</button></li>)}
             </ul>
           </div>
         )}
@@ -206,8 +237,8 @@ export default function Saathi({ household }: { household: Household }) {
       <form className={c.composer} onSubmit={(e) => { e.preventDefault(); ask(text) }}>
         {listening && <p role="status" className={c.listening}>{t('saathi.listening')}</p>}
         <div className={c.field}>
-          <label className={c.srOnly} htmlFor="saathi-input">{t('saathi.placeholder')}</label>
-          <textarea id="saathi-input" className={c.input} rows={1} maxLength={500} value={text} placeholder={t('saathi.placeholder')}
+          <label className={c.srOnly} htmlFor="saathi-input">{t('ub.saathi.placeholder')}</label>
+          <textarea id="saathi-input" className={c.input} rows={1} maxLength={500} value={text} placeholder={t('ub.saathi.placeholder')}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(text) } }} />
           {RecognitionCtor && (
@@ -217,7 +248,7 @@ export default function Saathi({ household }: { household: Household }) {
           )}
           <button type="submit" className={c.sendBtn} aria-label={t('saathi.send')} disabled={send.isPending}><ArrowUp {...icon} /></button>
         </div>
-        <p className={c.disclaimer}>{t('saathi.notAdvice')}</p>
+        <p className={c.disclaimer}><Info size={14} strokeWidth={1.75} aria-hidden="true" />{t('ub.saathi.disclaimer')} <Link to="/citizen/sos" className={c.discSos}>{t('sos.button')}</Link>.</p>
       </form>
     </section>
   )

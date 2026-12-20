@@ -18,7 +18,6 @@
     "citizen": "Citizen",
     "hospital_staff": "Hospital staff",
     "hospital_admin": "Hospital admin",
-    "ambulance_crew": "Ambulance crew",
     "district_officer": "District officer",
     "health_authority": "Health authority",
     "super_admin": "Super admin"
@@ -26,7 +25,6 @@
   "areas": {
     "citizen": "My health",
     "hospital": "Hospital",
-    "ambulance": "Ambulance",
     "district": "District",
     "authority": "Health authority",
     "admin": "Admin"
@@ -62,7 +60,7 @@
     "passwordHelp": "At least 8 characters.",
     "iAm": "I am",
     "kindFamily": "Looking after my family",
-    "kindStaff": "Hospital, ambulance or district staff",
+    "kindStaff": "Hospital or district staff",
     "createSubmit": "Create account",
     "wrong": "Wrong email or password.",
     "taken": "An account with this email already exists. Sign in instead.",
@@ -74,8 +72,6 @@
       "arjun": "Arjun, family in Delhi",
       "staff": "Kanpur hospital staff",
       "hadmin": "Kanpur hospital admin",
-      "crew": "Kanpur ambulance crew",
-      "district": "Kanpur district officer",
       "super": "Super admin"
     }
   },
@@ -100,9 +96,8 @@
     "hTransfers": "Patient transfers to and from other hospitals. Accept or decline incoming requests.",
     "hTrNew": "Send a patient to another hospital. Options are ranked by free capacity and distance.",
     "hUpdate": "Enter this shift's beds, ICU and oxygen by hand or import a CSV or Excel sheet. Families, transfers and the district use these numbers.",
-    "hFleet": "Your ambulances and whether each is available.",
     "hNearby": "Registered people around your hospital by risk group. Only totals are shown; numbers under 5 show as fewer than 5.",
-    "hSetup": "Add your beds, ICU, oxygen and ambulances once so the dashboard and transfers can use them.",
+    "hSetup": "Add your beds, ICU and oxygen once so the dashboard and transfers can use them.",
     "district": "Every hospital in the district, current alerts, and SOS and transfers in the last 24 hours.",
     "approvals": "People and hospitals waiting for your approval. Check their details, then approve or reject.",
     "approvalStatus": "Where your sign up request is. This page refreshes on its own.",

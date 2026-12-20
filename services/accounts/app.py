@@ -1,5 +1,6 @@
-"""POST /accounts/signup, GET /me, GET /accounts/pending, POST /accounts/{userId}/approve|reject."""
+"""POST /accounts/signup, GET /me, GET /accounts/pending, GET /accounts/decided, POST /accounts/{userId}/approve|reject."""
 import json
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from aarohan_core.accounts import check_signup, new_user, view
@@ -7,6 +8,7 @@ from aarohan_core.adapters.dynamo import get, put, query, scan
 from aarohan_core.auth import Unauthorized, identity
 from aarohan_core.authz import is_allowed
 from aarohan_core.http import body, now_iso, resp
+from aarohan_core.ingest import IST
 
 DISTRICTS = {d["districtId"] for d in json.loads((Path(__file__).parent / "districts.json").read_text())["districts"]}
 
@@ -14,6 +16,14 @@ DISTRICTS = {d["districtId"] for d in json.loads((Path(__file__).parent / "distr
 def _can_decide(user: dict, target: dict) -> bool:
     return is_allowed(user, "approveAccount", "Account", target["userId"],
                       {"role": target.get("role", ""), "scopeId": target.get("scopeId", "")})
+
+
+def decided_within(users: list[dict], viewer: dict, hours: int, now: datetime) -> list[dict]:
+    """Decisions (approved/rejected) made in the last `hours` that the viewer may decide, newest first."""
+    since = now - timedelta(hours=hours)
+    out = [u for u in users if u.get("status") in ("approved", "rejected") and u.get("decidedAt")
+           and datetime.fromisoformat(u["decidedAt"]) >= since and _can_decide(viewer, u)]
+    return sorted(out, key=lambda u: datetime.fromisoformat(u["decidedAt"]), reverse=True)
 
 
 def create_hospital(new: dict, admin_id: str) -> str | None:
@@ -39,7 +49,7 @@ def handler(event, context):
             data = check_signup(body(event))
             if data.get("newHospital") and data["newHospital"]["districtId"] not in DISTRICTS:
                 return resp(400, {"error": "unknown district"})
-            hid = data["scopeId"] if data["role"] in ("hospital_staff", "hospital_admin", "ambulance_crew") else ""
+            hid = data["scopeId"] if data["role"] in ("hospital_staff", "hospital_admin") else ""
             if hid and get("Hospitals", {"districtId": hid[:6], "hospitalId": hid}) is None:
                 return resp(400, {"error": f"hospital {hid} not found"})
             existing = get("Users", {"userId": user["sub"]}) or {}
@@ -59,6 +69,14 @@ def handler(event, context):
             # shortcut: full scan of Users; add a status GSI when there are thousands of users.
             items = [u for u in scan("Users") if u.get("status") == "pending" and _can_decide(user, u)]
             return resp(200, {"items": [view(u) for u in sorted(items, key=lambda u: u.get("createdAt", ""))]})
+
+        if r == "GET /accounts/decided":
+            raw = (event.get("queryStringParameters") or {}).get("hours", "72")
+            if not raw.isdigit() or not 1 <= int(raw) <= 720:
+                return resp(400, {"error": "hours is a whole number from 1 to 720"})
+            # shortcut: full scan of Users, as for /pending; decisions live on the Users item, which has no TTL.
+            items = decided_within(scan("Users"), user, int(raw), datetime.now(IST))
+            return resp(200, {"items": [view(u) for u in items]})
 
         # POST /accounts/{userId}/approve | /reject
         target = get("Users", {"userId": (event.get("pathParameters") or {}).get("userId", "")})

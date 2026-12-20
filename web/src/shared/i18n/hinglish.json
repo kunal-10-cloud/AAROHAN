@@ -18,7 +18,6 @@
     "citizen": "Nagrik",
     "hospital_staff": "Hospital staff",
     "hospital_admin": "Hospital admin",
-    "ambulance_crew": "Ambulance crew",
     "district_officer": "District officer",
     "health_authority": "Health authority",
     "super_admin": "Super admin"
@@ -26,7 +25,6 @@
   "areas": {
     "citizen": "Meri sehat",
     "hospital": "Hospital",
-    "ambulance": "Ambulance",
     "district": "District",
     "authority": "Health authority",
     "admin": "Admin"
@@ -62,7 +60,7 @@
     "passwordHelp": "Kam se kam 8 characters.",
     "iAm": "Main",
     "kindFamily": "Apne parivaar ki dekhbhaal karta/karti hoon",
-    "kindStaff": "Hospital, ambulance ya district staff hoon",
+    "kindStaff": "Hospital ya district staff hoon",
     "createSubmit": "Account banayein",
     "wrong": "Email ya password galat hai.",
     "taken": "Is email se account pehle se hai. Sign in karein.",
@@ -74,8 +72,6 @@
       "arjun": "Arjun, Delhi ki family",
       "staff": "Kanpur hospital staff",
       "hadmin": "Kanpur hospital admin",
-      "crew": "Kanpur ambulance crew",
-      "district": "Kanpur district officer",
       "super": "Super admin"
     }
   },
@@ -100,9 +96,8 @@
     "hTransfers": "Doosre hospitals se aane-jaane wale patient transfers. Aane wali requests accept ya decline karein.",
     "hTrNew": "Patient ko doosre hospital bhejein. Options khaali capacity aur doori ke hisaab se hain.",
     "hUpdate": "Is shift ke bed, ICU aur oxygen haath se bharein ya CSV ya Excel sheet import karein. Parivaar, transfers aur district yeh numbers use karte hain.",
-    "hFleet": "Aapki ambulances aur har ek available hai ya nahi.",
     "hNearby": "Aapke hospital ke aaspaas registered log, risk group ke hisaab se. Sirf total dikhta hai; 5 se kam ko 5 se kam likha jaata hai.",
-    "hSetup": "Apne bed, ICU, oxygen aur ambulances ek baar jodein taaki dashboard aur transfers unka use kar sakein.",
+    "hSetup": "Apne bed, ICU aur oxygen ek baar jodein taaki dashboard aur transfers unka use kar sakein.",
     "district": "District ke sabhi hospitals, current alerts, aur pichhle 24 ghanton ke SOS aur transfers.",
     "approvals": "Aapki approval ka intezaar kar rahe log aur hospitals. Details dekhein, phir approve ya reject karein.",
     "approvalStatus": "Aapki sign up request kahan hai. Yeh page apne aap refresh hota hai.",

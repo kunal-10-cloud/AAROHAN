@@ -4,7 +4,9 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import './i18n'
 import { api } from '../shared/api'
-import { ApprovalStatus, Approvals, type Account } from './Approval'
+import { ApprovalStatus, type Account } from './Approval'
+import AdminApp, { ApprovalsPage } from './Console'
+import HospitalShell from '../hospital/Shell'
 import { AREA_OF, ROLES, getSession, saveSession, type Role } from '../shared/auth'
 import districtsFile from '../../../contracts/districts.json'
 import PageAbout from '../shared/PageAbout'
@@ -16,7 +18,9 @@ const focus = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visi
 const btn = `inline-flex min-h-11 items-center justify-center rounded-xl px-4 font-semibold ${focus} disabled:opacity-60`
 const field = `mt-1 block w-full min-h-11 rounded-lg border border-stone-300 bg-white px-3 ${focus}`
 const { states: STATES, districts: DISTRICTS } = districtsFile
-const isHospitalRole = (r: Role) => r === 'hospital_staff' || r === 'hospital_admin' || r === 'ambulance_crew'
+const isHospitalRole = (r: Role) => r === 'hospital_staff' || r === 'hospital_admin'
+// Roles a person can ask for; ambulance crew is no longer offered (super admin is never self-service).
+const SIGNUP_ROLES = ROLES.filter((r) => r !== 'super_admin')
 
 /** Locally (and on AWS until Cognito returns) a fresh user gets a dev token before calling the API. */
 function DistrictSelect({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
@@ -179,7 +183,7 @@ function SignupForm() {
       <div>
         <label htmlFor="su-role" className="font-medium">{t('role')}</label>
         <select id="su-role" value={role} onChange={(e) => { setRole(e.target.value as Role); setScopeId(''); setNewHospital(null) }} className={field}>
-          {ROLES.filter((r) => r !== 'super_admin').map((r) => <option key={r} value={r}>{tc(`roles.${r}`)}</option>)}
+          {SIGNUP_ROLES.map((r) => <option key={r} value={r}>{tc(`roles.${r}`)}</option>)}
         </select>
       </div>
       <ScopePicker key={role} role={role} scopeId={scopeId} onChange={setScopeId} newHospital={newHospital} onNewHospital={setNewHospital} />
@@ -189,5 +193,9 @@ function SignupForm() {
   )
 }
 
-export { Approvals }
-export default Approvals
+/** A hospital admin's queue (own staff only), inside the hospital console. */
+export function Approvals() {
+  return <HospitalShell><ApprovalsPage /></HospitalShell>
+}
+
+export default AdminApp

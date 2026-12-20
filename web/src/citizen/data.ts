@@ -170,3 +170,12 @@ export function aqiTone(aqi: number | null | undefined): Level | null {
   if (aqi == null) return null
   return aqi <= 100 ? 'safe' : aqi <= 200 ? 'caution' : aqi <= 300 ? 'high' : 'danger'
 }
+
+/** POST /sos for a member. GPS for yourself, or when near home; a family member far away is raising the alert for someone at home. */
+export async function postSos(household: Household, memberId: string, type: string, hospitalId?: string) {
+  const home = homePoint(household)
+  const gps = await getPosition()
+  const self = household.members.find((m) => m.memberId === memberId)?.relation === 'self'
+  const p = gps && (self || kmBetween(gps, home) <= 50) ? gps : { lat: home.lat, lon: home.lon }
+  return api<Sos>('/sos', { method: 'POST', body: JSON.stringify({ memberId, type, ...p, preciseLocation: false, ...(hospitalId ? { hospitalId } : {}) }) })
+}

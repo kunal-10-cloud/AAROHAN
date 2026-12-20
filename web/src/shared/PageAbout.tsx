@@ -8,9 +8,9 @@ const KEYS: [RegExp, string][] = [
   [/^\/citizen\/hospitals\//, 'hospital'], [/^\/citizen\/household/, 'household'], [/^\/citizen\/sos/, 'sos'],
   [/^\/citizen\/triage/, 'triage'], [/^\/citizen/, 'home'],
   [/^\/hospital\/infrastructure/, 'hInfra'], [/^\/hospital\/sos/, 'hSos'], [/^\/hospital\/transfers\/new/, 'hTrNew'],
-  [/^\/hospital\/transfers/, 'hTransfers'], [/^\/hospital\/update/, 'hUpdate'], [/^\/hospital\/ambulances/, 'hFleet'],
+  [/^\/hospital\/transfers/, 'hTransfers'], [/^\/hospital\/update/, 'hUpdate'],
   [/^\/hospital\/nearby/, 'hNearby'], [/^\/hospital\/setup/, 'hSetup'], [/^\/hospital/, 'hOverview'],
-  [/^\/ambulance/, 'hFleet'], [/^\/district/, 'district'], [/^\/approvals/, 'approvals'], [/^\/notifications/, 'notifications'],
+  [/^\/district/, 'district'], [/^\/approvals/, 'approvals'], [/^\/notifications/, 'notifications'],
 ]
 
 /** The "i" next to a page heading: what this page is for. */
