@@ -17,6 +17,10 @@ import ackSos from '../../../contracts/fixtures/ackSos.json'
 import addMember from '../../../contracts/fixtures/addMember.json'
 import createHousehold from '../../../contracts/fixtures/createHousehold.json'
 import createSos from '../../../contracts/fixtures/createSos.json'
+import uploadMedicalRecord from '../../../contracts/fixtures/uploadMedicalRecord.json'
+import listMedicalRecords from '../../../contracts/fixtures/listMedicalRecords.json'
+import getAirAtPoint from '../../../contracts/fixtures/getAirAtPoint.json'
+import getRecommendations from '../../../contracts/fixtures/getRecommendations.json'
 import getCareAccess from '../../../contracts/fixtures/getCareAccess.json'
 import getHouseholdRisk from '../../../contracts/fixtures/getHouseholdRisk.json'
 import getMyHousehold from '../../../contracts/fixtures/getMyHousehold.json'
@@ -57,6 +61,11 @@ handlers.push(
   http.delete('*/households/:householdId/members/:memberId', () => new HttpResponse(null, { status: 204 })),
   http.get('*/households/:householdId/risk', json(getHouseholdRisk)),
   http.get('*/households/:householdId/care-access', json(getCareAccess)),
+  http.get('*/households/:householdId/members/:memberId/records', json(listMedicalRecords)),
+  http.post('*/households/:householdId/members/:memberId/records', () => HttpResponse.json(uploadMedicalRecord, { status: 201 })),
+  http.delete('*/households/:householdId/members/:memberId/records/:recordId', () => new HttpResponse(null, { status: 204 })),
+  http.get('*/households/:householdId/recommendations', json(getRecommendations)),
+  http.get('*/air', json(getAirAtPoint)),
   http.get('*/hospitals', json(listHospitals)),
   http.post('*/hospitals/:hospitalId/updates', json(postShiftUpdate)),
   http.get('*/hospitals/:hospitalId/sos', json(getSosInbox)),
