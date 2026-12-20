@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import './i18n'
@@ -21,12 +21,6 @@ const { states: STATES, districts: DISTRICTS } = districtsFile
 const isHospitalRole = (r: Role) => r === 'hospital_staff' || r === 'hospital_admin' || r === 'ambulance_crew'
 
 /** Locally (and on AWS until Cognito returns) a fresh user gets a dev token before calling the API. */
-async function ensureSession() {
-  if (getSession()) return
-  const sub = `dev-${crypto.randomUUID().slice(0, 8)}`
-  saveSession((await api<{ token: string }>(`/dev/login?${new URLSearchParams({ role: 'citizen', sub, status: 'new' })}`)).token)
-}
-
 function DistrictSelect({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
   return (
     <select id={id} required value={value} onChange={(e) => onChange(e.target.value)} className={field}>
@@ -49,7 +43,7 @@ function ScopePicker({ role, scopeId, onChange, newHospital, onNewHospital }: {
   const hq = useQuery({
     queryKey: ['signup-hospitals', district],
     enabled: isHospitalRole(role) && !!district,
-    queryFn: async () => { await ensureSession(); return api<{ hospitals: { hospitalId: string; name: string }[] }>(`/hospitals?districtId=${district}`) },
+    queryFn: () => api<{ hospitals: { hospitalId: string; name: string }[] }>(`/hospitals?districtId=${district}`),
   })
   if (role === 'citizen') return null
   if (role === 'health_authority') {
@@ -164,7 +158,12 @@ export function Approvals() {
 }
 
 /** Sign-up form. Locally it first gets a dev token for a fresh user; on AWS the Cognito session is already there. */
+/** Staff ask for access from their signed-in email account; without one, create it first. */
 export function Signup() {
+  return getSession() ? <SignupForm /> : <Navigate to="/login?staff=1" replace />
+}
+
+function SignupForm() {
   const { t } = useTranslation('admin')
   const { t: tc } = useTranslation()
   const [role, setRole] = useState<Role>('hospital_staff')
@@ -175,8 +174,8 @@ export function Signup() {
   const [error, setError] = useState(false)
   const [result, setResult] = useState<Account | null>(null)
   const navigate = useNavigate()
-  // Returning to /signup: show where an earlier sign-up from this browser stands.
-  const me = useQuery({ queryKey: ['me'], enabled: !!getSession(), retry: false, queryFn: () => api<Account>('/me') })
+  // Returning to /signup: show where this account's sign-up stands.
+  const me = useQuery({ queryKey: ['me'], retry: false, queryFn: () => api<Account>('/me') })
   const shown = result ?? me.data ?? null
   const ready = role === 'citizen' || !!scopeId || (newHospital?.name.trim().length ?? 0) >= 3
 
@@ -195,7 +194,6 @@ export function Signup() {
     setBusy(true)
     setError(false)
     try {
-      await ensureSession()
       const body = newHospital ? { role, scopeId: '', name, newHospital: { ...newHospital, name: newHospital.name.trim() } } : { role, scopeId, name }
       setResult(await api<Account>('/accounts/signup', { method: 'POST', body: JSON.stringify(body) }))
     } catch {
@@ -210,7 +208,6 @@ export function Signup() {
       <section className="mx-auto max-w-sm space-y-4 rounded-2xl border border-amber-200 bg-white p-6" aria-live="polite">
         <p className="text-lg">{t(shown.status === 'pending' ? 'pending' : shown.status === 'rejected' ? 'rejectedMsg' : 'welcome')}</p>
         {shown.status === 'rejected' && shown.reason && <p className="text-stone-700">{shown.reason}</p>}
-        <p className="rounded-xl bg-amber-50 p-3">{t('yourCode')} <strong className="font-mono text-lg">{shown.userId}</strong><br /><span className="text-sm text-stone-700">{t('yourCodeHelp')}</span></p>
         {shown.status === 'pending' && (
           <button type="button" onClick={checkAgain} disabled={me.isFetching} className={`${btn} w-full border-2 border-amber-700 text-amber-900`}>{t('checkApproval')}</button>
         )}

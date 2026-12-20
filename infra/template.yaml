@@ -51,10 +51,19 @@ Resources:
       CodeUri: ../services/devlogin/
       Handler: app.handler
       Layers: [!Ref CoreLayer]
+      MemorySize: 256  # scrypt password hashing needs ~16 MB and is CPU-bound
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref UsersTable }
       Events:
         DevLogin:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Path: /dev/login, Method: GET }
+        Register:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /auth/register, Method: POST }
+        Login:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /auth/login, Method: POST }
 
   HealthFunction:
     Type: AWS::Serverless::Function

@@ -20,6 +20,40 @@ paths:
         '200': {description: Token, content: {application/json: {schema: {$ref: '#/components/schemas/DevToken'}}}}
         '400': {$ref: '#/components/responses/Error'}
         '404': {description: Not the local profile}
+  /auth/register:
+    post:
+      operationId: registerWithEmail
+      summary: Create an email + password account (demo auth, D-49); it starts as a citizen
+      security: []
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/EmailPassword'}}}
+      responses:
+        '201': {description: Signed in, content: {application/json: {schema: {$ref: '#/components/schemas/DevToken'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /auth/login:
+    post:
+      operationId: loginWithEmail
+      summary: Sign in with email + password; the token carries the approved role
+      security: []
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/EmailPassword'}}}
+      responses:
+        '200':
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [token, signedUp]
+                additionalProperties: false
+                properties:
+                  token: {type: string}
+                  signedUp: {type: boolean, description: 'Has a staff sign-up (pending, approved or rejected)'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
   /households:
     post:
       operationId: createHousehold
@@ -519,6 +553,13 @@ components:
     Timestamp: {type: string, format: date-time}
     Level: {type: string, enum: [safe, caution, high, danger]}
     Heating: {type: string, enum: [angithi, gasGeyser, electric, none]}
+    EmailPassword:
+      type: object
+      required: [email, password]
+      additionalProperties: false
+      properties:
+        email: {type: string, maxLength: 254}
+        password: {type: string, minLength: 8, maxLength: 128}
     DevToken:
       type: object
       required: [token]
