@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ChevronDown, ChevronUp } from 'lucide-react'
@@ -15,15 +16,17 @@ import { HistoryMark, MembersEditor } from './Onboarding'
 /** Profile: home location, members and each member's medical history, editable any time. */
 export default function HouseholdPage({ household: h }: { household: Household }) {
   const { t } = useTranslation('citizen')
+  const { hash } = useLocation()
+  useEffect(() => { if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' }) }, [hash])
   const set = useSetHousehold()
-  const [spot, setSpot] = useState<Spot>({ districtId: h.districtId, lat: h.lat, lon: h.lon })
+  const [spot, setSpot] = useState<Spot>({ districtId: h.districtId, lat: h.lat, lon: h.lon, placeName: h.placeName })
   const [heating, setHeating] = useState<Heating>(h.heating)
   const [name, setName] = useState(h.name ?? '')
   const [open, setOpen] = useState<string | null>(null)
   const save = useMutation({
     mutationFn: () => api<Household>(`/households/${h.householdId}`, { method: 'PATCH',
-      body: JSON.stringify({ districtId: spot.districtId, heating, name: name.trim() || undefined, lat: spot.lat, lon: spot.lon }) }),
-    onSuccess: () => set((x) => ({ ...x, districtId: spot.districtId, heating, name: name.trim() || x.name, lat: spot.lat ?? x.lat, lon: spot.lon ?? x.lon })),
+      body: JSON.stringify({ districtId: spot.districtId, heating, name: name.trim() || undefined, lat: spot.lat, lon: spot.lon, placeName: spot.placeName }) }),
+    onSuccess: () => set((x) => ({ ...x, districtId: spot.districtId, heating, name: name.trim() || x.name, lat: spot.lat ?? x.lat, lon: spot.lon ?? x.lon, placeName: spot.placeName ?? x.placeName })),
   })
   return (
     <div className={cx(s.page)} style={{ maxInlineSize: '48rem' }}>

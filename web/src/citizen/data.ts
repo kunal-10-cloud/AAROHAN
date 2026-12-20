@@ -11,7 +11,7 @@ export type MedicalHistory = {
 }
 export type MemberInput = { nickname: string; relation: string; ageBand: string; conditions: string[]; history?: MedicalHistory }
 export type Member = MemberInput & { memberId: string; linkedUserId?: string | null; recordCount?: number }
-export type Household = { householdId: string; ownerUserId: string; districtId: string; heating: Heating; name?: string; lat?: number; lon?: number; members: Member[] }
+export type Household = { householdId: string; ownerUserId: string; districtId: string; heating: Heating; name?: string; placeName?: string; lat?: number; lon?: number; members: Member[] }
 export type Hazards = Record<'air' | 'cold' | 'fog' | 'co' | 'infection', number>
 export type MemberRisk = {
   memberId: string; nickname: string

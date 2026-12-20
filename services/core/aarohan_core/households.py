@@ -2,7 +2,7 @@
 from aarohan_core.http import now_iso
 from aarohan_core.validate import AGE_BANDS, CONDITIONS, DISTRICT, HEATING, enum, number, only, string
 
-HOUSEHOLD_FIELDS = {"districtId", "heating", "name", "lat", "lon"}
+HOUSEHOLD_FIELDS = {"districtId", "heating", "name", "lat", "lon", "placeName"}
 MEMBER_FIELDS = {"nickname", "relation", "ageBand", "conditions"}
 HISTORY_FLAGS = {"answered", "smokerAtHome", "outdoorWork", "recentHospitalStay"}
 MAX_MEMBERS = 8
@@ -18,6 +18,8 @@ def check_household(data: dict, patch: bool = False) -> dict:
         enum(data["heating"], "heating", HEATING)
     if "name" in data:
         string(data["name"], "name", 60)
+    if "placeName" in data:
+        string(data["placeName"], "placeName", 80)  # the family's own label for home, e.g. "Govind Nagar, Kanpur"
     if ("lat" in data) != ("lon" in data):
         raise ValueError("give lat and lon together")
     for k, lo, hi in (("lat", 6, 38), ("lon", 68, 98)):  # India bounding box
@@ -68,7 +70,8 @@ def household_view(items: list[dict]) -> dict | None:
     meta = next((i for i in items if i["sk"] == "meta"), None)
     if meta is None:
         return None
-    out = {k: meta[k] for k in ("householdId", "ownerUserId", "districtId", "heating", "name", "lat", "lon") if k in meta}
+    keys = ("householdId", "ownerUserId", "districtId", "heating", "name", "placeName", "lat", "lon")
+    out = {k: meta[k] for k in keys if k in meta}
     records = [i["sk"].split("#")[1] for i in items if i["sk"].startswith("record#")]  # sk: record#<memberId>#<recordId>
     return out | {"members": [member_view(i, records.count(i["sk"].split("#", 1)[1]))
                               for i in items if i["sk"].startswith("member#")]}

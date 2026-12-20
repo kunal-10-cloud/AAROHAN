@@ -481,19 +481,26 @@
     "needPlace": "Choose a place to continue."
   },
   "loc": {
-    "why": "We use your location only to show the air where you live and the nearest hospitals. It is rounded to about 1 km and never shown to anyone.",
+    "why": "We use your location only to show the air where you live and the hospitals near you. We store it rounded to about 1 km and never show it to anyone.",
     "gps": "Use my current location",
     "denied": "Location is off or blocked. Search for your area or pick it on the map instead.",
-    "search": "Search area or district",
+    "search": "Search your area, town or district",
     "searchHelp": "Type a town or district name.",
-    "searchPlaceholder": "For example, Kanpur",
+    "searchPlaceholder": "For example, Govind Nagar Kanpur",
     "noMatch": "No matching area",
     "pickOnMap": "Pick on the map",
     "hideMap": "Hide the map",
     "mapHelp": "Tap the map where you live. We round it to about 1 km.",
     "mapLabel": "Map. Tap to choose a place.",
     "chosenPoint": "Chosen: near {{district}} ({{lat}}, {{lon}})",
-    "chosenDistrict": "Chosen: {{district}} district"
+    "chosenDistrict": "Chosen: {{district}} district",
+    "whyLabel": "Why we ask for location",
+    "results": "Places",
+    "searchFailed": "Search is not available right now. Use your location or drag the pin.",
+    "finding": "Finding the place name…",
+    "accuracy": "accurate to about {{m}} m",
+    "dragHelp": "Not quite right? Drag the pin or tap the map to your home.",
+    "pickFirst": "Use your location or search for your area to see it on the map."
   },
   "hist": {
     "how": "How to add health history for {{name}}",
@@ -615,5 +622,11 @@
     "update": "Update",
     "close": "Close"
   },
-  "optional": "optional"
+  "optional": "optional",
+  "hp": {
+    "title": "Add health history for {{names}}",
+    "text": "Saathi gives general advice until it knows about long-term conditions. Upload a report or answer a few quick questions; it takes about a minute.",
+    "upload": "Upload a report",
+    "questions": "Answer questions"
+  }
 }

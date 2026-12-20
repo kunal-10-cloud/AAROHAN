@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
-import { Building2, ChevronRight, Flame, MapPin, Navigation, Phone, RefreshCw, Sparkles, Stethoscope, Wind } from 'lucide-react'
+import { ClipboardList, FileUp, ListChecks, Building2, ChevronRight, Flame, MapPin, Navigation, Phone, RefreshCw, Sparkles, Stethoscope, Wind } from 'lucide-react'
 import { Button } from '@/components/arc/button/button'
 import { LineChart } from '@/components/arc/line-chart/line-chart'
 import { Alert } from '@/components/arc/alert/alert'
@@ -203,6 +203,23 @@ function TonightCo({ household, coPeak }: { household: Household; coPeak: number
   )
 }
 
+/** Asks for health history until every member has it: personal advice depends on it. */
+function HistoryPrompt({ household }: { household: Household }) {
+  const { t } = useTranslation('citizen')
+  const missing = household.members.filter((m) => !m.history?.answered)
+  if (!missing.length) return null
+  return (
+    <section className={cx(s.card, s.edge, s.caution, s.stackSm)} aria-labelledby="hp-h">
+      <h2 id="hp-h" className={cx(s.h3, s.row)}><ClipboardList {...icon} color="var(--status-caution)" />{t('hp.title', { names: missing.map((m) => m.nickname).join(', ') })}</h2>
+      <p className={s.body}>{t('hp.text')}</p>
+      <div className={s.row}>
+        <Link to="household#hist-h" className={s.btnLink}><FileUp {...icon} />{t('hp.upload')}</Link>
+        <Link to="household#hist-h" className={s.btnLink}><ListChecks {...icon} />{t('hp.questions')}</Link>
+      </div>
+    </section>
+  )
+}
+
 export default function Home({ household }: { household: Household }) {
   const { t } = useTranslation('citizen')
   const risk = useRisk(household.householdId)
@@ -220,6 +237,7 @@ export default function Home({ household }: { household: Household }) {
         </div>
         {risk.data && <p className={s.body} style={{ color: 'var(--text-secondary)' }}>{t('home.summary', { count: atRisk, total: ms.length })} · {t('home.updated', { time: hhmm(risk.data.generatedAt) })}</p>}
       </header>
+      <HistoryPrompt household={household} />
       <PlaceSwitcher household={household} />
       {!vp.isHome && <p className={s.small} role="note">{t('place.awayNote')}</p>}
       <Warnings household={household} />

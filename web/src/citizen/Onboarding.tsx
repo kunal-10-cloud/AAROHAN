@@ -87,14 +87,14 @@ export default function Onboarding({ household, onDone }: { household: Household
   const { t } = useTranslation('citizen')
   const qc = useQueryClient()
   const [step, setStep] = useState(household ? 1 : 0)
-  const [spot, setSpot] = useState<Spot>({ districtId: household?.districtId ?? '', lat: household?.lat, lon: household?.lon })
+  const [spot, setSpot] = useState<Spot>({ districtId: household?.districtId ?? '', lat: household?.lat, lon: household?.lon, placeName: household?.placeName })
   const [heating, setHeating] = useState<Heating>(household?.heating ?? 'none')
   const [name, setName] = useState(household?.name ?? '')
   const [who, setWho] = useState('')
   const create = useMutation({
     mutationFn: () => api<Household>(household ? `/households/${household.householdId}` : '/households', {
       method: household ? 'PATCH' : 'POST',
-      body: JSON.stringify({ districtId: spot.districtId, heating, name: name.trim() || undefined, lat: spot.lat, lon: spot.lon }),
+      body: JSON.stringify({ districtId: spot.districtId, heating, name: name.trim() || undefined, lat: spot.lat, lon: spot.lon, placeName: spot.placeName }),
     }),
     onSuccess: (h) => { qc.setQueryData<Household | null>(['household'], (x) => ({ ...h, members: x?.members ?? h.members ?? [] })); setStep(1) },
   })
