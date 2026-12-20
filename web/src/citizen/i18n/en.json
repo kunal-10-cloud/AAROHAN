@@ -866,5 +866,98 @@
         "danger": "Serious risk, stay indoors"
       }
     }
+  },
+  "ub": {
+    "fam": {
+      "title": "Family health overview",
+      "sub": "Real-time health risk and guidance for your family in {{place}}.",
+      "banner": {
+        "safe": "Low health risk today",
+        "caution": "Some health risk today",
+        "high": "High health risk today",
+        "danger": "Dangerous health risk today"
+      },
+      "seeForecast": "See detailed forecast",
+      "location": "Your location",
+      "feels": "Feels like {{c}}°C",
+      "chartTitle": "Family health risk forecast",
+      "tab": {
+        "24h": "Next 24 hours",
+        "72h": "Next 3 days"
+      },
+      "noForecast": "No forecast yet. Check back in a few minutes.",
+      "meansTitle": "What this means",
+      "highPeriods": "High risk periods",
+      "noHigh": "No high-risk hours in the next 24 hours",
+      "bestOutdoors": "Best time to be outdoors",
+      "recs": "Recommendations",
+      "outlook": "Daily health outlook",
+      "quick": "Quick actions for your family",
+      "qa": {
+        "check": "Check your family's risk",
+        "hosp": "Find nearby hospitals",
+        "plan": "Plan for the next 72 hours",
+        "sos": "Request emergency help"
+      },
+      "today": "Your family today",
+      "edit": "Edit family",
+      "next72": "See next 72 hours",
+      "childUnwell": "Child unwell? Check symptoms"
+    },
+    "saathi": {
+      "title": "Meet Saathi",
+      "beta": "Beta",
+      "sub": "Your personal health assistant for you and your family",
+      "caps": {
+        "guide": "Get health guidance",
+        "care": "Find nearby care",
+        "family": "Care for your family",
+        "safe": "Stay safe and prepared"
+      },
+      "hello": "Namaste! How can I help you today?",
+      "helloSub": "Ask about breathing, fever, air quality, nearby hospitals, or how to keep your family safe.",
+      "cards": {
+        "breath": {
+          "title": "Breathing trouble",
+          "text": "Get guidance and next steps",
+          "ask": "Someone in my family is having trouble breathing. What should we do?"
+        },
+        "fever": {
+          "title": "Child has fever",
+          "text": "Check care and when to visit",
+          "ask": "My child has a fever. How do I care for them and when should we see a doctor?"
+        },
+        "smoke": {
+          "title": "Smoke at home",
+          "text": "Reduce indoor air risks",
+          "ask": "There is smoke at home from heating. How do we stay safe tonight?"
+        },
+        "hosp": {
+          "title": "Nearby hospital",
+          "text": "Find hospitals with available beds",
+          "ask": "Which hospital near me has beds?"
+        }
+      },
+      "tryTitle": "Try asking",
+      "try": [
+        "Is it safe to go outside today?",
+        "Which hospital near me has beds?",
+        "What should Dadi do today?",
+        "How to protect kids from air pollution?"
+      ],
+      "placeholder": "Type your question…",
+      "disclaimer": "Saathi gives general health guidance, not a medical diagnosis. For emergencies, use"
+    },
+    "prefs": {
+      "title": "Preferences",
+      "sub": "Language, appearance and your account.",
+      "display": "Display",
+      "language": "Language",
+      "theme": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "account": "Account",
+      "signOut": "Sign out"
+    }
   }
 }

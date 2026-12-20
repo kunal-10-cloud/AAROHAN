@@ -866,5 +866,98 @@
         "danger": "Gambhir khatra, ghar ke andar rahein"
       }
     }
+  },
+  "ub": {
+    "fam": {
+      "title": "Family ki sehat",
+      "sub": "{{place}} mein aapke family ke liye sehat ka taaza khatra aur salah.",
+      "banner": {
+        "safe": "Aaj sehat ka khatra kam hai",
+        "caution": "Aaj sehat ka thoda khatra hai",
+        "high": "Aaj sehat ka khatra zyada hai",
+        "danger": "Aaj sehat ka khatra bahut gambhir hai"
+      },
+      "seeForecast": "Poora forecast dekhein",
+      "location": "Aapki jagah",
+      "feels": "Feels like {{c}}°C",
+      "chartTitle": "Family health risk forecast",
+      "tab": {
+        "24h": "Agle 24 ghante",
+        "72h": "Agle 3 din"
+      },
+      "noForecast": "Abhi forecast nahi hai. Kuch minute baad dekhein.",
+      "meansTitle": "Iska matlab",
+      "highPeriods": "Zyada khatre ka time",
+      "noHigh": "Agle 24 ghante mein zyada khatre ka koi time nahi",
+      "bestOutdoors": "Bahar jaane ka best time",
+      "recs": "Salah",
+      "outlook": "Roz ki sehat ka haal",
+      "quick": "Family ke liye quick actions",
+      "qa": {
+        "check": "Family ka khatra dekhein",
+        "hosp": "Paas ke hospital dhoondhein",
+        "plan": "Agle 72 ghante ki taiyari",
+        "sos": "Emergency madad maangein"
+      },
+      "today": "Aaj aapki family",
+      "edit": "Family badlein",
+      "next72": "Agle 72 ghante dekhein",
+      "childUnwell": "Bachcha beemar hai? Symptoms check karein"
+    },
+    "saathi": {
+      "title": "Miliye Saathi se",
+      "beta": "Beta",
+      "sub": "Aapke aur aapki family ke liye health assistant",
+      "caps": {
+        "guide": "Health salah paayein",
+        "care": "Paas mein ilaaj dhoondhein",
+        "family": "Family ka dhyaan rakhein",
+        "safe": "Safe aur taiyaar rahein"
+      },
+      "hello": "Namaste! Aaj main aapki kaise madad karun?",
+      "helloSub": "Saans, bukhaar, hawa ki quality, paas ke hospital ya family ko safe rakhne ke baare mein poochhein.",
+      "cards": {
+        "breath": {
+          "title": "Saans mein takleef",
+          "text": "Salah aur aage kya karein",
+          "ask": "Meri family mein kisi ko saans lene mein takleef hai. Hum kya karein?"
+        },
+        "fever": {
+          "title": "Bachche ko bukhaar",
+          "text": "Dekhbhaal aur doctor kab dikhayein",
+          "ask": "Mere bachche ko bukhaar hai. Dekhbhaal kaise karein aur doctor ko kab dikhayein?"
+        },
+        "smoke": {
+          "title": "Ghar mein dhuaan",
+          "text": "Ghar ke andar ki hawa ka khatra ghatayein",
+          "ask": "Heating se ghar mein dhuaan hai. Aaj raat safe kaise rahein?"
+        },
+        "hosp": {
+          "title": "Paas ka hospital",
+          "text": "Khaali bed wale hospital dhoondhein",
+          "ask": "Mere paas kis hospital mein bed khaali hain?"
+        }
+      },
+      "tryTitle": "Yeh poochh kar dekhein",
+      "try": [
+        "Kya aaj bahar jaana safe hai?",
+        "Mere paas kis hospital mein bed khaali hain?",
+        "Dadi aaj kya karein?",
+        "Bachchon ko pollution se kaise bachayein?"
+      ],
+      "placeholder": "Apna sawaal likhein…",
+      "disclaimer": "Saathi sehat ki general salah deta hai, medical diagnosis nahi. Emergency mein use karein"
+    },
+    "prefs": {
+      "title": "Preferences",
+      "sub": "Bhasha, look aur aapka account.",
+      "display": "Display",
+      "language": "Bhasha",
+      "theme": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "account": "Account",
+      "signOut": "Sign out"
+    }
   }
 }
