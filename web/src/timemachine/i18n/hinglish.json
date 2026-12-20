@@ -47,5 +47,17 @@
   "aboutEvent": "Is ghatna ke baare mein",
   "howToRead": "Yeh chart kaise padhein",
   "outcomeHelp": "Warning woh pehla ghanta hai jab sabse bure ghante se pehle ke 72 ghanton mein risk score danger (75 ya zyada) tak pahuncha.",
-  "chartHelp": "Line ek healthy adult ka risk score hai, 0 se 100 tak. Rangeen bands level dikhate hain. Dashed lines warning aur sabse bure ghante ko dikhati hain. Time mein aage-peeche jaane ke liye chart par drag karein ya slider chalayein."
+  "chartHelp": "Line ek healthy adult ka risk score hai, 0 se 100 tak. Rangeen bands level dikhate hain. Dashed lines warning aur sabse bure ghante ko dikhati hain. Time mein aage-peeche jaane ke liye chart par drag karein ya slider chalayein.",
+  "highest": "Sabse zyada risk ({{time}})",
+  "lowest": "Sabse kam risk ({{time}})",
+  "insights": "Key insights",
+  "insDanger": "Is event mein {{place}} mein {{n}} ghante danger level par",
+  "insHazard": "Zyadatar time main khatra {{hazard}} tha",
+  "insLead": "Families ko taiyari ke liye {{n}} ghante milte",
+  "insMissed": "Documented din par warning nahi; station readings model se kharab ho sakti thi",
+  "snapshot": "Event snapshot",
+  "avgScore": "Average risk score",
+  "maxScore": "Sabse high risk score",
+  "avgAqi": "Average AQI",
+  "lowTemp": "Sabse kam feels-like temperature"
 }

@@ -47,5 +47,17 @@
   "aboutEvent": "About this event",
   "howToRead": "How to read this chart",
   "outcomeHelp": "The warning is the first hour the risk score reached danger (75 or more) in the 72 hours before the worst hour.",
-  "chartHelp": "The line is the risk score for a healthy adult, from 0 to 100. Coloured bands show the level. The dashed lines mark when Aarohan would have warned and the worst hour. Drag on the chart or use the slider to move through time."
+  "chartHelp": "The line is the risk score for a healthy adult, from 0 to 100. Coloured bands show the level. The dashed lines mark when Aarohan would have warned and the worst hour. Drag on the chart or use the slider to move through time.",
+  "highest": "Highest risk ({{time}})",
+  "lowest": "Lowest risk ({{time}})",
+  "insights": "Key insights",
+  "insDanger": "{{n}} hours at danger level in {{place}} during this event",
+  "insHazard": "{{hazard}} was the main hazard most of the time",
+  "insLead": "Families would have had {{n}} hours to prepare",
+  "insMissed": "No warning on the documented day; station readings may have been worse than the model",
+  "snapshot": "Event snapshot",
+  "avgScore": "Average risk score",
+  "maxScore": "Highest risk score",
+  "avgAqi": "Average AQI",
+  "lowTemp": "Lowest feels-like temperature"
 }

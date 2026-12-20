@@ -4,7 +4,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
-  Ambulance, ArrowLeftRight, Bell, ClipboardList, Clock, Languages, LayoutDashboard, LogOut, Menu, Moon, ShieldCheck, Siren, Sun, UserRound, Users, X,
+  Ambulance, ArrowLeftRight, Bell, ClipboardList, Clock, Languages, BedDouble, LayoutDashboard, LogOut, Menu, Moon, ShieldCheck, Siren, Sun, UserRound, Users, X,
 } from 'lucide-react'
 import { THEME_KEY } from '@/theme/kit'
 import { LANGS } from '../shared/i18n'
@@ -27,6 +27,7 @@ function useNav() {
   const admin = getSession()?.role === 'hospital_admin'
   const main: Item[] = [
     { to: '/hospital', label: t('x.nav.today'), icon: LayoutDashboard, end: true },
+    { to: '/hospital/infrastructure', label: t('x.nav.infra'), icon: BedDouble },
     { to: '/hospital/sos', label: t('x.nav.sos'), icon: Siren, count: open || undefined, tone: 'crit' },
     { to: '/hospital/transfers', label: t('x.nav.transfers'), icon: ArrowLeftRight, count: waiting || undefined },
     { to: '/hospital/update', label: t('x.nav.update'), icon: ClipboardList, count: due ? 1 : undefined },
@@ -40,7 +41,7 @@ function useNav() {
   // Desktop sidebar sections; phones keep the flat tab order of `main`.
   const by = (...to: string[]) => to.map((x) => [...main, ...more].find((i) => i.to === x)!).filter(Boolean)
   const groups: [string, Item[]][] = [
-    [t('x.grp.overview'), by('/hospital')],
+    [t('x.grp.overview'), by('/hospital', '/hospital/infrastructure')],
     [t('x.grp.emergency'), by('/hospital/sos', '/hospital/transfers', '/hospital/ambulances')],
     [t('x.grp.capacity'), by('/hospital/update', '/hospital/nearby')],
     [t('x.grp.insights'), by('/timemachine')],

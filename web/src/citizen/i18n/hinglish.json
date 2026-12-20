@@ -785,5 +785,31 @@
       "title": "Kya {{name}} pichhle 3 mahinon mein hospital mein bharti the?",
       "why": "Hospital se laute logon ko thand mein zyada dekhbhal chahiye."
     }
+  },
+  "home2": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening",
+    "sub": "Jaankari rakhein, taiyaar rahein, is sardi garm rahein.",
+    "viewForecast": "Forecast dekhein",
+    "nearby": "Paas ke hospital dekhein",
+    "next72": "Agle 72 ghante",
+    "fog": "Kohra",
+    "fcTitle": "Parivaar ka health risk forecast",
+    "fcAbout": "Is forecast ke baare mein",
+    "fcNote": "Har din parivaar mein kisi ka bhi sabse ooncha risk, hawa, thand, kohre aur heating se. Hawa ki range us din ka anumaanit AQI hai.",
+    "today": "Aaj",
+    "advTitle": "Sardi health advisory",
+    "qaTitle": "Jaldi pahunchein",
+    "qa": {
+      "family": "Parivaar ka risk dekhein",
+      "familyText": "Har member ke liye salah.",
+      "hosp": "Paas ke hospital khojein",
+      "hospText": "Aapke paas bed aur emergency care.",
+      "plan": "Agle 72 ghanton ki planning",
+      "planText": "Ghante-ghante ka forecast aur kya karein.",
+      "sos": "Emergency madad maangein",
+      "sosText": "Zaroorat ho to turant madad paayein."
+    }
   }
 }

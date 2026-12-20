@@ -8,10 +8,12 @@ import './i18n'
 import './hx.css'
 import { api } from '../shared/api'
 import Shell from './Shell'
-import Today, { illness } from './Today'
+import Area from './Nearby'
+import Infrastructure from './Today'
+import Overview from './Overview'
 import ShiftUpdate from './ShiftUpdate'
 import { NewTransfer, SosPage, TransfersPage } from './Queues'
-import { DataBadge, Empty, Head, Panel, QueryState, Seg, hid, useFmt, useForecast, type Tone } from './ui'
+import { Empty, Head, QueryState, Seg, hid, useFmt, type Tone } from './ui'
 
 type AmbStatus = 'available' | 'onTrip' | 'out'
 type Ambulance = { ambulanceId: string; regNo: string; type: 'BLS' | 'ALS' | 'PTV'; status: AmbStatus; updatedAt: string }
@@ -97,101 +99,6 @@ function Fleet({ crew = false }: { crew?: boolean }) {
   )
 }
 
-type Count = number | '<5'
-type Group = 'elderly' | 'children' | 'asthmaCopd' | 'cardiacHypertension' | 'pregnant'
-type Catchment = { radiusKm: number; groups: Record<Group, { members: Count; dangerTonight: Count }>; total: { members: Count; dangerTonight: Count }; surgeWeight: number }
-const GROUPS: Group[] = ['elderly', 'children', 'asthmaCopd', 'cardiacHypertension', 'pregnant']
-
-const num = (c: Count) => (typeof c === 'number' ? c : null)
-
-/** Seven daily expected values as a tiny line; the shape matters, not the axis. */
-function Spark({ xs }: { xs: number[] }) {
-  if (xs.length < 2) return <span />
-  const lo = Math.min(...xs), hi = Math.max(...xs), span = hi - lo || 1
-  const pts = xs.map((v, i) => `${(i / (xs.length - 1)) * 96},${26 - ((v - lo) / span) * 24}`).join(' ')
-  const end = pts.split(' ').at(-1)!.split(',')
-  return (
-    <svg className="spark" viewBox="0 0 96 28" aria-hidden>
-      <polyline points={pts} fill="none" stroke="var(--hx-accent)" strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx={end[0]} cy={end[1]} r="2.5" fill="var(--hx-accent)" />
-    </svg>
-  )
-}
-
-/** Who around the hospital is at risk tonight, and which illnesses are expected to rise (both modelled). */
-function Area() {
-  const { t } = useTranslation('hospital')
-  const q = useQuery({ queryKey: ['catchment', hid()], queryFn: () => api<Catchment>(`/hospitals/${hid()}/catchment`) })
-  const fq = useForecast()
-  const series = fq.data?.series ?? []
-  const rows = illness(series)
-  const c = q.data
-  const groups = c ? [...GROUPS].sort((a, b) => (num(c.groups[b].dangerTonight) ?? 0) - (num(c.groups[a].dangerTonight) ?? 0)) : []
-  const most = c ? Math.max(1, ...GROUPS.map((g) => num(c.groups[g].members) ?? 0)) : 1
-  const danger = c ? num(c.total.dangerTonight) : null
-  const effect = c ? Math.round((c.surgeWeight - 1) * 100) : 0
-  return (
-    <div className="hx-page">
-      <Head title={t('nearbyTitle')} sub={t('nearbyHelp')} />
-      <QueryState q={q} />
-      {c && (
-        <dl className="hx-kpis">
-          <div className="hx-kpi" data-tone={danger ? 'crit' : undefined}><dt>{t('ca_danger')}</dt><dd><span className="hx-fig">{c.total.dangerTonight}</span></dd></div>
-          <div className="hx-kpi"><dt>{t('x.registered', { km: c.radiusKm })}</dt><dd><span className="hx-fig">{c.total.members}</span></dd></div>
-          <div className="hx-kpi"><dt>{t('x.surgeEffect')}</dt><dd><span className="hx-fig">{effect > 0 ? '+' : ''}{effect}%</span><span className="hx-delta">{t('x.surgeHelp', { w: c.surgeWeight.toFixed(2) })}</span></dd></div>
-        </dl>
-      )}
-      <div className="hx-grid hx-grid--main">
-        <Panel id="ca-h" title={t('x.riskTonight')} meta={<DataBadge kind="estimated" />}>
-          {c && (
-            <>
-              <ul className="hx-risk">
-                {groups.map((g) => {
-                  const m = num(c.groups[g].members), d = num(c.groups[g].dangerTonight)
-                  return (
-                    <li key={g} className="hx-riskrow">
-                      <b>{t(`ca_${g}`)}</b>
-                      <span className="hx-meter2" data-hidden={m == null || undefined} title={m == null ? t('x.hiddenFew') : undefined}>
-                        {m != null && <i style={{ inlineSize: `${(m / most) * 100}%` }} />}
-                        {d != null && d > 0 && <i style={{ inlineSize: `${(d / most) * 100}%` }} />}
-                      </span>
-                      <span className="hx-num">{t('x.inDanger', { d: c.groups[g].dangerTonight, m: c.groups[g].members })}</span>
-                    </li>
-                  )
-                })}
-              </ul>
-              <p className="hx-legend hx-pad" style={{ marginBlockStart: 0, paddingBlockStart: 0 }}>
-                <span><i style={{ background: 'var(--hx-crit)' }} />{t('ca_dangerCol')}</span>
-                <span><i style={{ background: 'color-mix(in oklab, var(--hx-accent) 35%, var(--hx-surface))' }} />{t('x.registered', { km: c.radiusKm })}</span>
-              </p>
-              <p className="hx-foot">{t('ca_privacy')}</p>
-            </>
-          )}
-        </Panel>
-        <Panel id="il-h" title={t('ill_title')} meta={<DataBadge kind="estimated" />}>
-          <QueryState q={fq} />
-          <ul>
-            {rows.map((r) => (
-              <li key={r.c} className="hx-ill">
-                <span>
-                  <b>{t(`sc_${r.c}`)}</b>
-                  <span className="hx-tags">{(r.drivers.length ? r.drivers : ['none']).map((d) => <span key={d} className="hx-tag">{t(`drv_${d}`)}</span>)}</span>
-                </span>
-                <Spark xs={series.filter((p) => p.category === r.c).sort((a, b) => a.date.localeCompare(b.date)).map((p) => p.expected)} />
-                <span className="hx-num">
-                  <b>{r.total}</b>
-                  <span className="hx-small hx-muted">{r.pct == null || r.pct === 0 ? t('b_riseSame') : t(r.pct > 0 ? 'b_riseUp' : 'b_riseDown', { n: Math.abs(r.pct) })}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-          {rows.length > 0 && <p className="hx-foot">{t('x.expected7')}</p>}
-        </Panel>
-      </div>
-    </div>
-  )
-}
-
 /** First-time setup: a hospital with no capacity data yet adds it here. */
 function Setup() {
   const { t } = useTranslation('hospital')
@@ -228,7 +135,8 @@ export default function App() {
   return (
     <Shell>
       <Routes>
-        <Route index element={<Today />} />
+        <Route index element={<Overview />} />
+        <Route path="infrastructure" element={<Infrastructure />} />
         <Route path="setup" element={<Setup />} />
         <Route path="update/*" element={<ShiftUpdate />} />
         <Route path="sos" element={<SosPage />} />

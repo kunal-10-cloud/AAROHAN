@@ -1,0 +1,30 @@
+/* SOS and transfers pages: KPI cards, table rows that open a details panel. Scoped to .hx, hx tokens only. */
+.hq-kpis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.hq-kpi { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--hx-rule); border-radius: var(--hx-r); background: var(--hx-surface); box-shadow: var(--hx-shadow); min-inline-size: 0; }
+.hq-kpi > svg { flex: none; box-sizing: content-box; padding: 10px; border-radius: 999px; background: var(--hx-accent-soft); color: var(--hx-accent); }
+.hq-kpi[data-tone="crit"] > svg { background: var(--hx-crit-soft); color: var(--hx-crit); }
+.hq-kpi[data-tone="ok"] > svg { background: var(--hx-ok-soft); color: var(--hx-ok); }
+.hq-kpi dl { display: grid; gap: 2px; min-inline-size: 0; }
+.hq-kpi dt { font-size: .875rem; color: var(--hx-text-2); }
+.hq-kpi dd { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hq-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.hq-tools .hx-input, .hq-tools .hx-select { min-block-size: 44px; inline-size: auto; }
+.hq-tools .hx-input { flex: 1 1 200px; }
+.hq-table td { vertical-align: middle; white-space: normal; }
+.hq-table .hq-nowrap { white-space: nowrap; }
+.hq-table tbody tr { cursor: pointer; }
+.hq-table tbody tr:hover { background: var(--hx-sunk); }
+.hq-table tbody tr[aria-selected="true"] { background: var(--hx-accent-soft); }
+.hq-type { display: inline-flex; align-items: center; gap: 10px; font-weight: 500; }
+.hq-type > svg { flex: none; box-sizing: content-box; padding: 7px; border-radius: 999px; background: var(--hx-accent-soft); color: var(--hx-accent); }
+.hq-type[data-tone="crit"] > svg { background: var(--hx-crit-soft); color: var(--hx-crit); }
+.hq-table .hx-btn { min-block-size: 44px; }
+.hq-alert { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-radius: var(--hx-r-sm); background: var(--hx-crit-soft); color: var(--hx-crit); font-weight: 500; }
+.hq-alert[data-tone="ok"] { background: var(--hx-ok-soft); color: var(--hx-text); }
+/* Phones and tablets: the details panel stacks under the table instead of replacing it. */
+@media (max-width: 1099px) {
+  .hx-split.hq-split[data-has-detail] > .hx-list { display: grid; }
+  .hx-split.hq-split:not([data-has-detail]) > .hx-aside { display: block; }
+  .hx-split.hq-split .hx-backlist { display: none; }
+}
+@media (max-width: 759px) { .hq-opt { display: none; } }

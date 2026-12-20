@@ -785,5 +785,31 @@
       "title": "Was {{name}} in hospital in the last 3 months?",
       "why": "People just out of hospital need extra care in the cold."
     }
+  },
+  "home2": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening",
+    "sub": "Stay informed, stay prepared, stay warm this winter.",
+    "viewForecast": "View forecast",
+    "nearby": "Check nearby hospitals",
+    "next72": "Next 72 h",
+    "fog": "Fog",
+    "fcTitle": "Family health risk forecast",
+    "fcAbout": "About this forecast",
+    "fcNote": "The highest risk for anyone in your family each day, from air quality, cold, fog and heating. The air range is the modelled AQI for that day.",
+    "today": "Today",
+    "advTitle": "Winter health advisory",
+    "qaTitle": "Quick access",
+    "qa": {
+      "family": "Check your family's risk",
+      "familyText": "Advice for every family member.",
+      "hosp": "Find nearby hospitals",
+      "hospText": "Beds and emergency care near you.",
+      "plan": "Plan for the next 72 hours",
+      "planText": "Hour by hour forecast and what to do.",
+      "sos": "Request emergency help",
+      "sosText": "Get help right away if needed."
+    }
   }
 }
