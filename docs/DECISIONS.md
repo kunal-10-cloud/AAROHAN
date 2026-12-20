@@ -52,3 +52,4 @@ These decisions were made by the product owner on 19 Dec 2026. They override any
 | D-46 | Folder | Project folder renamed to `~/Desktop/aarohan` (no spaces) |
 | D-47 | Coverage (amends D-06) | 29 districts: 3 for each state/UT except Ladakh, which has 2 (Leh, Kargil) |
 | D-48 | GitHub | Code is pushed using the ANANYA542 GitHub account (access to kunal-10-cloud/AAROHAN to be confirmed) |
+| D-49 | Sign-in on AWS (20 Dec) | One-click demo accounts on AWS too: the API has no Cognito authorizer; Lambdas verify demo tokens signed with a deploy-time secret (`DevJwtSecret`). Cognito and Google sign-in resources are out of the deploy until the web app has a sign-in flow (restore from git history). Accepted risk: anyone with the URL can sign in as any role; all data is demo data, and the writeup says so |

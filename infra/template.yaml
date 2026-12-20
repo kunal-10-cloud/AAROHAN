@@ -7,6 +7,10 @@ Parameters:
     Type: String
     Default: dev
     AllowedValues: [dev, demo]
+  DevJwtSecret:  # signs demo-account tokens (D-49); pass with --parameter-overrides, never commit it
+    Type: String
+    NoEcho: true
+    MinLength: 32
 
 Globals:
   Function:
@@ -18,6 +22,8 @@ Globals:
       Variables:
         SARDI_PROFILE: aws
         SARDI_TABLE_PREFIX: !Sub "aarohan-${Env}-"
+        SARDI_AUTH_MODE: dev  # D-49: one-click demo accounts on AWS; Cognito comes back with web sign-in
+        SARDI_DEV_JWT_SECRET: !Ref DevJwtSecret
         POWERTOOLS_SERVICE_NAME: aarohan
 
 Resources:
@@ -28,14 +34,6 @@ Resources:
         AllowOrigins: ["*"]  # shortcut: open CORS, restrict to the Amplify domain in Phase 9
         AllowMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
         AllowHeaders: [authorization, content-type]
-      Auth:  # C2: Cognito id tokens (role/scopeId/status claims from PreTokenFunction). shortcut: untested on AWS
-        DefaultAuthorizer: CognitoJwt
-        Authorizers:
-          CognitoJwt:
-            IdentitySource: $request.header.Authorization
-            JwtConfiguration:
-              issuer: !Sub "https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}"
-              audience: [!Ref UserPoolClient]
 
   CoreLayer:
     Type: AWS::Serverless::LayerVersion
@@ -45,7 +43,7 @@ Resources:
     Metadata:
       BuildMethod: python3.12
 
-  DevLoginFunction:  # returns 404 unless AUTH_MODE=dev (local profile only)
+  DevLoginFunction:  # returns 404 unless AUTH_MODE=dev (local, and AWS demo per D-49)
     Type: AWS::Serverless::Function
     Properties:
       CodeUri: ../services/devlogin/
@@ -54,7 +52,7 @@ Resources:
       Events:
         DevLogin:
           Type: HttpApi
-          Properties: { ApiId: !Ref Api, Path: /dev/login, Method: GET, Auth: { Authorizer: NONE } }
+          Properties: { ApiId: !Ref Api, Path: /dev/login, Method: GET }
 
   HealthFunction:
     Type: AWS::Serverless::Function
@@ -64,7 +62,7 @@ Resources:
       Events:
         Health:
           Type: HttpApi
-          Properties: { ApiId: !Ref Api, Path: /health, Method: GET, Auth: { Authorizer: NONE } }
+          Properties: { ApiId: !Ref Api, Path: /health, Method: GET }
 
   IngestFunction:  # Phase 1: hourly Open-Meteo pull for all districts into Readings
     Type: AWS::Serverless::Function
@@ -400,63 +398,6 @@ Resources:
             Action: [events:PutEvents]
             Resource: !Sub "arn:aws:events:${AWS::Region}:${AWS::AccountId}:event-bus/default"
 
-  UserPool:
-    Type: AWS::Cognito::UserPool
-    Properties:
-      UserPoolName: !Sub "aarohan-${Env}-users"
-      UsernameAttributes: [email]
-      AutoVerifiedAttributes: [email]
-      Policies:
-        PasswordPolicy: { MinimumLength: 8 }
-
-  GoogleIdentityProvider:  # client id/secret from the team's Google Cloud project (A-01), kept in Secrets Manager
-    Type: AWS::Cognito::UserPoolIdentityProvider
-    Properties:
-      UserPoolId: !Ref UserPool
-      ProviderName: Google
-      ProviderType: Google
-      ProviderDetails:
-        client_id: "{{resolve:secretsmanager:aarohan/google-oauth:SecretString:clientId}}"
-        client_secret: "{{resolve:secretsmanager:aarohan/google-oauth:SecretString:clientSecret}}"
-        authorize_scopes: openid email profile
-      AttributeMapping: { email: email, name: name }
-
-  UserPoolClient:
-    Type: AWS::Cognito::UserPoolClient
-    DependsOn: GoogleIdentityProvider
-    Properties:
-      UserPoolId: !Ref UserPool
-      GenerateSecret: false
-      SupportedIdentityProviders: [COGNITO, Google]
-      AllowedOAuthFlowsUserPoolClient: true
-      AllowedOAuthFlows: [code]
-      AllowedOAuthScopes: [openid, email, profile]
-      CallbackURLs: ["http://localhost:5173/login"]  # shortcut: add the Amplify domain in Phase 9
-      LogoutURLs: ["http://localhost:5173/login"]
-      ExplicitAuthFlows: [ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
-
-  UserPoolDomain:
-    Type: AWS::Cognito::UserPoolDomain
-    Properties:
-      UserPoolId: !Ref UserPool
-      Domain: !Sub "aarohan-${Env}"
-
-  PreTokenFunction:  # adds role, scopeId, status claims from Users to the id token
-    Type: AWS::Serverless::Function
-    Properties:
-      CodeUri: ../services/accounts/
-      Handler: pretoken.handler
-      Layers: [!Ref CoreLayer]
-      Policies:
-        - Statement:
-            - Effect: Allow
-              Action: [dynamodb:GetItem]
-              Resource: !GetAtt UsersTable.Arn
-      Events:
-        PreToken:
-          Type: Cognito
-          Properties: { UserPool: !Ref UserPool, Trigger: PreTokenGeneration }
-
   ReplayFunction:  # Phase 6 Time Machine (serves replays computed from bundled history/)
     Type: AWS::Serverless::Function
     Properties:
@@ -689,7 +630,3 @@ Resources:
 Outputs:
   ApiUrl:
     Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com"
-  UserPoolId:
-    Value: !Ref UserPool
-  UserPoolClientId:
-    Value: !Ref UserPoolClient

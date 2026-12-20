@@ -1,6 +1,10 @@
 VENV := .venv
 PY := $(VENV)/bin/python
 ENV ?= dev
+# Homebrew sam broken? python3.13 -m venv ~/.sam-venv && ~/.sam-venv/bin/pip install aws-sam-cli, then make SAM=~/.sam-venv/bin/sam
+SAM ?= sam
+PORT ?= 3000
+LOCAL_JWT := local-dev-only-not-a-secret-0123456789
 export DOCKER_HOST ?= $(shell docker context inspect --format "{{.Endpoints.docker.Host}}")
 
 .PHONY: setup up down tables seed ingest forecast demo test lint build deploy api web
@@ -35,17 +39,19 @@ lint:
 	$(VENV)/bin/ruff check services scripts
 
 build:
-	sam build -t infra/template.yaml --use-container
+	$(SAM) build -t infra/template.yaml --use-container
 
-deploy: build     ## make deploy ENV=dev|demo
-	sam deploy --stack-name aarohan-$(ENV) --parameter-overrides Env=$(ENV) \
+deploy: build     ## make deploy ENV=dev|demo DEV_JWT_SECRET=<32+ random chars, e.g. from openssl rand -hex 32>
+	@test -n "$(DEV_JWT_SECRET)" || (echo "set DEV_JWT_SECRET (32+ random chars)"; exit 1)
+	$(SAM) deploy --stack-name aarohan-$(ENV) --parameter-overrides Env=$(ENV) DevJwtSecret=$(DEV_JWT_SECRET) \
 	  --capabilities CAPABILITY_IAM --resolve-s3 --region us-east-1 --no-fail-on-empty-changeset
 
-api: build        ## Run the API locally against DynamoDB Local
-	sam local start-api --env-vars config/local-env.json
+api: build        ## Real Lambda containers (SAM local) against DynamoDB Local
+	$(SAM) local start-api --env-vars config/local-env.json --port $(PORT) --warm-containers LAZY \
+	  --parameter-overrides DevJwtSecret=$(LOCAL_JWT)
 
-api-fast:         ## Local API in-process on :3000 (same handlers as AWS)
-	SARDI_PROFILE=local $(PY) scripts/local_api.py 3000
+api-fast:         ## Local API in-process (same handlers as AWS)
+	SARDI_PROFILE=local $(PY) scripts/local_api.py $(PORT)
 
 web:
 	cd web && npm run dev
