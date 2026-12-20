@@ -1,0 +1,14 @@
+version: 1
+applications:
+  - appRoot: web
+    frontend:
+      phases:
+        preBuild:
+          commands: [npm ci]
+        build:
+          commands: [npm run build]  # needs env var VITE_API_URL = the stack's ApiUrl output
+      artifacts:
+        baseDirectory: dist
+        files: ['**/*']
+      cache:
+        paths: [node_modules/**/*]
