@@ -6,11 +6,12 @@ import { Button } from '@/components/arc/button/button'
 import { Checkbox } from '@/components/arc/checkbox/checkbox'
 import { FileDropzone } from '@/components/arc/file-dropzone/file-dropzone'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/arc/tabs/tabs'
-import { Textarea } from '@/components/arc/textarea/textarea'
 import { Alert } from '@/components/arc/alert/alert'
 import { QueryView, StatusMark, s, icon } from '@/theme/kit'
 import { api } from '../shared/api'
-import { CONDITIONS, useRecords, useSetHousehold, type Household, type MedicalHistory, type MedicalRecord, type Member } from './data'
+import qcss from './Questionnaire.module.css'
+import Questionnaire, { ageBandOf, toHistory, type Answers } from './Questionnaire'
+import { useRecords, useSetHousehold, type Household, type MedicalHistory, type MedicalRecord, type Member } from './data'
 
 const TYPES = ['application/pdf', 'image/jpeg', 'image/png']
 const MAX = 4 * 1024 * 1024  // API Gateway caps requests at 6 MB; 4 MB stays under it once base64-encoded
@@ -33,15 +34,10 @@ export default function HistoryEditor({ household, member, onSaved }: { househol
   const [picked, setPicked] = useState<string[]>([])
   const [stored, setStored] = useState(false)
   const h = member.history
-  const [q, setQ] = useState({
-    conditions: member.conditions, none: !!h?.answered && member.conditions.length === 0,
-    smokerAtHome: !!h?.smokerAtHome, outdoorWork: !!h?.outdoorWork, recentHospitalStay: !!h?.recentHospitalStay, otherNote: h?.otherNote ?? '',
-  })
   const records = useRecords(household.householdId, member.memberId)
-  const conds = CONDITIONS.filter((c) => c !== 'pregnant' || member.ageBand === '18-59')
 
   const save = useMutation({
-    mutationFn: (body: { conditions: string[]; history: MedicalHistory }) =>
+    mutationFn: (body: { conditions: string[]; history: MedicalHistory; ageBand?: string }) =>
       api<Member>(base, { method: 'PATCH', body: JSON.stringify({ nickname: member.nickname, relation: member.relation, ageBand: member.ageBand, ...body }) }),
     onSuccess: (_r, body) => {
       set((x) => ({ ...x, members: x.members.map((m) => (m.memberId === member.memberId ? { ...m, ...body } : m)) }))
@@ -65,12 +61,10 @@ export default function HistoryEditor({ household, member, onSaved }: { househol
     if (rec.status === 'readyForReview' && rec.suggestions) { setReview(rec); setPicked(rec.suggestions.conditions) } else { setStored(true) }
   }
 
-  const answerQuestions = () => save.mutateAsync({
-    conditions: q.none ? [] : q.conditions,
-    history: { answered: true, sources: sources('questions'), smokerAtHome: q.smokerAtHome, outdoorWork: q.outdoorWork,
-      recentHospitalStay: q.recentHospitalStay, otherNote: q.otherNote.trim() || undefined, updatedAt: stamp() },
-  })
-  const toggle = (c: string, on: boolean) => setQ((x) => ({ ...x, none: false, conditions: on ? [...x.conditions, c] : x.conditions.filter((y) => y !== c) }))
+  const answerQuestions = (a: Answers) => {
+    const { conditions, history } = toHistory(a, h)
+    return save.mutateAsync({ conditions, history, ageBand: a.age === undefined ? member.ageBand : ageBandOf(a.age) })
+  }
 
   return (
     <Tabs value={tab} onValueChange={setTab}>
@@ -137,30 +131,9 @@ export default function HistoryEditor({ household, member, onSaved }: { househol
         </div>
       </TabsContent>
 
-      <TabsContent value="questions">
-        <form className={s.stack} style={{ paddingBlockStart: 'var(--gap-4)' }} onSubmit={(e) => { e.preventDefault(); answerQuestions() }}>
-          <fieldset className={s.stackSm} style={{ border: 0, padding: 0, margin: 0 }}>
-            <legend className={s.h3}>{t('hist.qConditions', { name: member.nickname })}</legend>
-            <div className={s.options} style={{ marginBlockStart: 'var(--gap-2)' }}>
-              {conds.map((c) => <Checkbox key={c} label={t(`condition.${c}`)} checked={!q.none && q.conditions.includes(c)} onCheckedChange={(v) => toggle(c, v === true)} />)}
-              <Checkbox label={t('hist.none')} checked={q.none} onCheckedChange={(v) => setQ((x) => ({ ...x, none: v === true, conditions: v === true ? [] : x.conditions }))} />
-            </div>
-          </fieldset>
-          <details className={s.more} open={q.smokerAtHome || q.outdoorWork || q.recentHospitalStay || !!q.otherNote}>
-            <summary>{t('hist.qMore')} <span className={s.small}>({t('optional', { defaultValue: 'optional' })})</span></summary>
-            <div className={s.stackSm} style={{ marginBlockStart: 'var(--gap-3)' }}>
-              <Checkbox label={t('hist.smoker')} checked={q.smokerAtHome} onCheckedChange={(v) => setQ({ ...q, smokerAtHome: v === true })} />
-              <Checkbox label={t('hist.outdoor')} checked={q.outdoorWork} onCheckedChange={(v) => setQ({ ...q, outdoorWork: v === true })} />
-              <Checkbox label={t('hist.hospitalStay')} checked={q.recentHospitalStay} onCheckedChange={(v) => setQ({ ...q, recentHospitalStay: v === true })} />
-              <Textarea label={t('hist.note')} description={t('hist.noteHelp')} maxLength={120} rows={2} value={q.otherNote} onChange={(e) => setQ({ ...q, otherNote: e.target.value })} />
-            </div>
-          </details>
-          <div className={s.row}>
-            <Button type="submit" loading={save.isPending}>{t('hist.save')}</Button>
-            {save.isSuccess && <span role="status" className={s.small}>{t('household.saved')}</span>}
-          </div>
-          {save.isError && <p role="alert" className={s.body} style={{ color: 'var(--danger)' }}>{t('error')}</p>}
-        </form>
+      <TabsContent value="questions" className={qcss.panel}>
+        {save.isSuccess && <p role="status" className={s.small} style={{ paddingBlockStart: 'var(--gap-4)' }}>{t('household.saved')}</p>}
+        <Questionnaire key={save.isSuccess ? 'done' : 'q'} member={member} saving={save.isPending} error={save.isError} onSave={answerQuestions} />
       </TabsContent>
     </Tabs>
   )

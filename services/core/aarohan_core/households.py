@@ -4,7 +4,12 @@ from aarohan_core.validate import AGE_BANDS, CONDITIONS, DISTRICT, HEATING, enum
 
 HOUSEHOLD_FIELDS = {"districtId", "heating", "name", "lat", "lon", "placeName"}
 MEMBER_FIELDS = {"nickname", "relation", "ageBand", "conditions"}
-HISTORY_FLAGS = {"answered", "smokerAtHome", "outdoorWork", "recentHospitalStay"}
+HISTORY_FLAGS = {"answered", "smokerAtHome", "outdoorWork", "recentHospitalStay", "injuryHistory", "regularMedicines",
+                 "allergies"}
+HISTORY_NUMBERS = {"ageYears": (0, 120), "heightCm": (40, 250), "weightKg": (2, 300)}
+BLOOD_GROUPS = {"A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "unknown"}
+NOTE_KEYS = {"age", "height", "weight", "bloodGroup", "conditions", "injury", "medicines", "allergies", "smoker",
+             "outdoor", "hospital"}
 MAX_MEMBERS = 8
 
 
@@ -47,7 +52,8 @@ def check_member(data: dict) -> dict:
 def check_history(h) -> dict:
     if not isinstance(h, dict):
         raise ValueError("history must be an object")
-    only(h, HISTORY_FLAGS | {"sources", "otherNote", "updatedAt"}, {"answered"})
+    only(h, HISTORY_FLAGS | set(HISTORY_NUMBERS) | {"sources", "otherNote", "updatedAt", "bloodGroup", "notes"},
+         {"answered"})
     for k in HISTORY_FLAGS & set(h):
         if not isinstance(h[k], bool):
             raise ValueError(f"history.{k} must be true or false")
@@ -56,6 +62,19 @@ def check_history(h) -> dict:
         raise ValueError("history.sources must be unique values from ['questions', 'records']")
     if "otherNote" in h:
         string(h["otherNote"], "history.otherNote", 120)
+    for k, (lo, hi) in HISTORY_NUMBERS.items():
+        if k in h:
+            number(h[k], f"history.{k}")
+            if not lo <= h[k] <= hi or (k == "ageYears" and not isinstance(h[k], int)):
+                raise ValueError(f"history.{k} must be {'a whole number ' if k == 'ageYears' else ''}from {lo} to {hi}")
+    if "bloodGroup" in h:
+        enum(h["bloodGroup"], "history.bloodGroup", BLOOD_GROUPS)
+    if "notes" in h:
+        if not isinstance(h["notes"], dict):
+            raise ValueError("history.notes must be an object")
+        only(h["notes"], NOTE_KEYS)
+        for k, v in h["notes"].items():
+            string(v, f"history.notes.{k}", 200)
     return h | {"updatedAt": now_iso()}  # server time, whatever the client sent
 
 

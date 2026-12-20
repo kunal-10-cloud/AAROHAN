@@ -392,3 +392,19 @@ def test_red_flag_short_circuits_with_new_tool(tools_app):
 def _render_find(out):
     from aarohan_core.saathi import _render
     return _render("find_hospitals", {"hospitals": out["hospitals"]}, "en")
+
+
+def test_risk_tool_includes_family_history_of_own_household_only(app, monkeypatch):
+    hist = {"answered": True, "ageYears": 64, "heightCm": 170, "weightKg": 80, "bloodGroup": "B+", "allergies": True,
+            "notes": {"allergies": "Dust"}}
+    other = {"householdId": "h2", "sk": "member#X9", "nickname": "Stranger", "relation": "parent", "ageBand": "60-74",
+             "conditions": ["copd"], "history": {"answered": True, "bloodGroup": "O-"}}
+    items = [ITEMS[0], ITEMS[1] | {"history": hist}]
+    monkeypatch.setattr(app, "query", lambda name, k=None, v=None, *a: {
+        "Households": items if v == "h1" else [other], "Readings": READINGS}.get(name, [HOSPITAL]))
+    meta, members = items[0], [items[1] | {"memberId": "M1"}]  # what _household returns for h1
+    out = app._tools({"sub": "u1"}, meta, members, {}, "en")["get_my_risk"]({})
+    h = out["members"][0]["history"]
+    assert h["source"].startswith("family-provided") and h["bmiCategory"] == "overweight"
+    assert h["bloodGroup"] == "B+" and h["allergies"] is True and h["familyNotes"] == {"allergies": "Dust"}
+    assert "Stranger" not in json.dumps(out) and "O-" not in json.dumps(out)
