@@ -140,7 +140,8 @@ ACTIONS = [
      "Bahar N95 mask pehnein; kapde ka mask PM2.5 nahi rokta."),
     ("flu_season", 8, lambda h, m: h["infection"] >= 50,
      "Flu season: wash hands often and avoid crowded indoor places; ask a doctor about a flu shot if 60+.",
-     "Flu ka mausam: haath baar baar dhoyein, bheed wali band jagah se bachein; 60+ hain to flu ke teeke ke baare mein poochein."),
+     "Flu ka mausam: haath baar baar dhoyein, bheed wali band jagah se bachein; "
+     "60+ hain to flu ke teeke ke baare mein poochein."),
     # Not in the spec table: guarantees "every danger level comes with at least one action".
     ("check_in", 9, lambda h, m: True, "Check on {nickname} today and keep them warm and indoors.",
      "Aaj {nickname} ka haal poochein aur unhein garam aur andar rakhein."),
