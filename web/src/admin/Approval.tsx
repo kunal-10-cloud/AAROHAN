@@ -1,12 +1,9 @@
-import { useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { motion, useReducedMotion } from 'motion/react'
 import { Building2, Check, CheckCircle2, Clock, MapPin, RefreshCw, Send, ShieldCheck, UserRound, X, XCircle } from 'lucide-react'
 import { Button } from '@/components/arc/button/button'
-import { Textarea } from '@/components/arc/textarea/textarea'
-import { EmptyState } from '@/components/arc/empty-state/empty-state'
-import { InfoTip, QueryView, StatusMark, cx, icon, s, type Tone } from '@/theme/kit'
+import { InfoTip, StatusMark, cx, icon, s, type Tone } from '@/theme/kit'
 import { api } from '../shared/api'
 import type { Role } from '../shared/auth'
 import districtsFile from '../../../contracts/districts.json'
@@ -16,15 +13,15 @@ import PageAbout from '../shared/PageAbout'
 type NewHospital = { name: string; districtId: string; lat: number; lon: number }
 export type Account = {
   userId: string; name: string; role: Role; scopeId: string; status: 'new' | 'pending' | 'approved' | 'rejected'
-  createdAt?: string; decidedAt?: string; reason?: string; newHospital?: NewHospital
+  createdAt?: string; decidedAt?: string; decidedBy?: string; reason?: string; newHospital?: NewHospital
 }
 const { states: STATES, districts: DISTRICTS } = districtsFile
-const STAFF: Role[] = ['hospital_staff', 'ambulance_crew']
+const STAFF: Role[] = ['hospital_staff']
 const TONE: Record<Account['status'], Tone> = { new: 'stale', pending: 'caution', approved: 'safe', rejected: 'danger' }
 
-const fmt = (iso: string | undefined, lng: string) =>
+export const fmt = (iso: string | undefined, lng: string) =>
   iso ? new Date(iso).toLocaleString(lng === 'hi' ? 'hi-IN' : 'en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }) : ''
-function ago(iso: string | undefined, lng: string) {
+export function ago(iso: string | undefined, lng: string) {
   if (!iso) return ''
   const m = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000))
   const rtf = new Intl.RelativeTimeFormat(lng === 'hi' ? 'hi' : 'en', { numeric: 'auto' })
@@ -32,7 +29,7 @@ function ago(iso: string | undefined, lng: string) {
 }
 
 /** "Hallet Hospital, Kanpur Nagar" from a scope id (state, district or hospital). */
-function useScopeName(acc: Account) {
+export function useScopeName(acc: Account) {
   const did = acc.newHospital?.districtId ?? (acc.scopeId.length > 2 ? acc.scopeId.slice(0, 6) : '')
   const isHospital = !acc.newHospital && acc.scopeId.split('-').length === 3
   const hq = useQuery({
@@ -45,7 +42,7 @@ function useScopeName(acc: Account) {
   return district ?? STATES.find((x) => x.stateId === acc.scopeId)?.name ?? acc.scopeId
 }
 
-const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '?'
+export const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '?'
 
 /** Where a sign-up stands: three steps, who decides, and it keeps checking on its own while pending. */
 export function ApprovalStatus({ account, onContinue, busy }: { account: Account; onContinue: () => void; busy: boolean }) {
@@ -121,71 +118,5 @@ export function ApprovalStatus({ account, onContinue, busy }: { account: Account
       )}
       {s2 === 'approved' && <Button onClick={onContinue} loading={busy} className={a.full}>{t('continue')}</Button>}
     </section>
-  )
-}
-
-function Request({ acc, onDecided }: { acc: Account; onDecided: (msg: string) => void }) {
-  const { t, i18n } = useTranslation('admin')
-  const { t: tc } = useTranslation()
-  const qc = useQueryClient()
-  const where = useScopeName(acc)
-  const [rejecting, setRejecting] = useState(false)
-  const [reason, setReason] = useState('')
-  const decide = useMutation({
-    mutationFn: (verb: 'approve' | 'reject') =>
-      api<Account>(`/accounts/${acc.userId}/${verb}`, verb === 'reject' && reason.trim() ? { method: 'POST', body: JSON.stringify({ reason: reason.trim() }) } : { method: 'POST' }),
-    onSuccess: (x) => { onDecided(t('done', { name: x.name, status: t(x.status) })); qc.invalidateQueries({ queryKey: ['pending'] }) },
-  })
-  return (
-    <motion.li layout exit={{ opacity: 0, height: 0 }} className={cx(s.card, a.req)}>
-      <div className={a.reqHead}>
-        <span className={a.avatar} aria-hidden="true">{initials(acc.name)}</span>
-        <span className={s.stackSm} style={{ gap: 2, minInlineSize: 0, flex: 1 }}>
-          <span className={s.h3}>{acc.name}</span>
-          <span className={s.small}>{tc(`roles.${acc.role}`)} · {where}</span>
-        </span>
-        <span className={cx(s.chip, a.waiting)}><Clock size={14} aria-hidden="true" />{ago(acc.createdAt, i18n.language)}</span>
-      </div>
-      {acc.newHospital && <p className={cx(s.small, a.note)}><Building2 size={14} aria-hidden="true" />{t('st.newHospitalNote')}</p>}
-      {rejecting ? (
-        <div className={s.stackSm}>
-          <Textarea label={t('reason', { name: acc.name })} maxLength={500} rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />
-          <div className={a.actions}>
-            <Button variant="danger" onClick={() => decide.mutate('reject')} loading={decide.isPending}><X {...icon} />{t('st.confirmReject')}</Button>
-            <Button variant="ghost" onClick={() => setRejecting(false)}>{t('st.cancel')}</Button>
-          </div>
-        </div>
-      ) : (
-        <div className={a.actions}>
-          <Button onClick={() => decide.mutate('approve')} loading={decide.isPending}><Check {...icon} />{t('approve')}</Button>
-          <Button variant="secondary" onClick={() => setRejecting(true)} disabled={decide.isPending}>{t('reject')}</Button>
-        </div>
-      )}
-      {decide.isError && <p role="alert" className={s.small} style={{ color: 'var(--danger)' }}>{t('failed')}</p>}
-    </motion.li>
-  )
-}
-
-/** Approval queue. The API returns only the sign-ups this user may decide (super-admin: all; hospital admin: own staff). */
-export function Approvals() {
-  const { t } = useTranslation('admin')
-  const q = useQuery({ queryKey: ['pending'], queryFn: () => api<{ items: Account[] }>('/accounts/pending') })
-  const [done, setDone] = useState('')
-  const items = [...(q.data?.items ?? [])].sort((x, y) => (x.createdAt ?? '').localeCompare(y.createdAt ?? ''))
-  return (
-    <div className={s.page} style={{ maxInlineSize: '44rem' }}>
-      <header className={cx(s.row, s.between)}>
-        <div className={s.titleRow}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 className={s.h1}>{t('approvals')}</h1><PageAbout /></div>
-          <InfoTip label={t('st.aboutQueue')}><p>{t('st.queueHelp')}</p></InfoTip>
-        </div>
-        {q.data && <span className={s.chip}>{t('st.count', { count: items.length })}</span>}
-      </header>
-      <p role="status" className={s.small}>{done}</p>
-      <QueryView q={q} lines={4}>{() => items.length === 0
-        ? <EmptyState title={t('none')} description={t('st.noneText')} />
-        : <ul className={a.queue}>{items.map((x) => <Request key={x.userId} acc={x} onDecided={setDone} />)}</ul>}
-      </QueryView>
-    </div>
   )
 }

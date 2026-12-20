@@ -35,11 +35,3 @@
 .liveDot { inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--status-safe); animation: blink 2s ease-in-out infinite; }
 @keyframes blink { 50% { opacity: 0.3; } }
 .full { inline-size: 100%; }
-
-.queue { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--gap-3); }
-.req { display: grid; gap: var(--gap-4); }
-.reqHead { display: flex; align-items: center; gap: var(--gap-3); }
-.avatar { display: grid; place-items: center; inline-size: 44px; block-size: 44px; flex-shrink: 0; border-radius: 50%;
-  background: var(--accent-subtle); color: var(--accent-strong); font-weight: 500; }
-.waiting { flex-shrink: 0; }
-.note { display: flex; align-items: center; gap: var(--gap-1); margin: 0; }
