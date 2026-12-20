@@ -24,6 +24,7 @@
   "k_oxygenLow": "Oxygen low",
   "k_oxygenCritical": "Oxygen critical",
   "k_icuFull": "ICU full",
+  "k_surgeForecast": "Forecast to fill {{pct}}% of beds on {{day}}",
   "timeMachine": "Open the Time Machine",
   "recent": "Last 24 hours",
   "noRecent": "No SOS or transfers in the last 24 hours",

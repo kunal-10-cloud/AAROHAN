@@ -11,7 +11,7 @@ type Hospital = {
   hospitalId: string; name: string; isDemoData: boolean
   capacity: { bedsFree: number; icuFree: number; oxygenStatus: 'ok' | 'low' | 'critical'; lastShiftUpdate: string } | null
 }
-type Overview = { openSos: number; escalatedSos: number; alerts: { hospitalId: string; hospitalName: string; kind: string }[]
+type Overview = { openSos: number; escalatedSos: number; alerts: { hospitalId: string; hospitalName: string; kind: string; capacityRatio?: number; date?: string }[]
   recent?: { kind: 'sos' | 'transfer'; id: string; status: string; at: string; need: string; hospitalName: string }[] }
 // STUB: phase-5 surge forecast is built on another branch. Shape assumed from its TECH_SPEC
 // (GET /forecast/districts/{id}?days=7: "district series and hospital ranking"); replace with the contract type once merged.
@@ -50,7 +50,7 @@ export default function DistrictApp() {
           <section className={card} aria-labelledby="al">
             <h2 id="al" className="mb-2 text-lg font-semibold">{t('alerts')}</h2>
             {oq.data.alerts.length === 0 ? <p>{t('noAlerts')}</p> : (
-              <ul className="space-y-1">{oq.data.alerts.map((a) => <li key={a.hospitalId + a.kind}>⚠ <strong>{a.hospitalName}</strong>: {t(`k_${a.kind}`)}</li>)}</ul>
+              <ul className="space-y-1">{oq.data.alerts.map((a) => <li key={a.hospitalId + a.kind}>⚠ <strong>{a.hospitalName}</strong>: {t(`k_${a.kind}`, { pct: Math.round((a.capacityRatio ?? 0) * 100), day: a.date && new Date(`${a.date}T00:00:00`).toLocaleDateString(i18n.language === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'short', day: 'numeric', month: 'short' }) })}</li>)}</ul>
             )}
           </section>
           <section className={card} aria-labelledby="ra">

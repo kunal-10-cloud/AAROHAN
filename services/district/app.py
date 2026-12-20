@@ -26,6 +26,19 @@ def alerts(hospitals: list[dict], snaps: dict[str, dict], now: datetime) -> list
     return out
 
 
+def surge_alerts(hospitals: list[dict], today: str) -> list[dict]:
+    """Phase 5 forecast alerts: per hospital the highest-ratio alert still ahead (same rows its own staff see)."""
+    out = []
+    for h in hospitals:
+        # shortcut: one query per hospital; fine for a district's few dozen hospitals.
+        ahead = [a for a in plain(query("SurgeForecast", "scope", f"alert#{h['hospitalId']}")) if a["date"] >= today]
+        if ahead:
+            a = max(ahead, key=lambda a: a["capacityRatio"])
+            out.append({"hospitalId": h["hospitalId"], "hospitalName": h["name"], "kind": "surgeForecast",
+                        "capacityRatio": a["capacityRatio"], "date": a["date"]})
+    return out
+
+
 def handler(event, context):
     try:
         user = identity(event)
@@ -53,5 +66,5 @@ def handler(event, context):
                for t in plain(scan("Transfers")) if did in (t["districtFrom"], t["districtTo"]) and t["requestedAt"] >= since]
     return resp(200, {"districtId": did, "openSos": len(sos),
                       "escalatedSos": sum(s["status"] == "escalated" for s in sos),
-                      "alerts": alerts(hospitals, snaps, now),
+                      "alerts": alerts(hospitals, snaps, now) + surge_alerts(hospitals, now.date().isoformat()),
                       "recent": sorted(recent, key=lambda r: r["at"], reverse=True)[:20]})
