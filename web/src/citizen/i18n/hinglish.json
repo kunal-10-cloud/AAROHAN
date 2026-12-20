@@ -335,6 +335,7 @@
     "type": {
       "government": "Sarkari",
       "private": "Private",
+      "hospital": "Hospital",
       "district_hospital": "Zila aspatal",
       "medical_college": "Medical college",
       "chc": "CHC",

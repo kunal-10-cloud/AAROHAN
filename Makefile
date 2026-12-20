@@ -3,7 +3,7 @@ PY := $(VENV)/bin/python
 ENV ?= dev
 export DOCKER_HOST ?= $(shell docker context inspect --format "{{.Endpoints.docker.Host}}")
 
-.PHONY: setup up down tables seed test lint build deploy api web
+.PHONY: setup up down tables seed ingest forecast demo test lint build deploy api web
 
 setup:            ## Python venv with core + dev deps
 	/opt/homebrew/bin/python3.13 -m venv $(VENV)
@@ -16,6 +16,14 @@ up:               ## Start DynamoDB Local and create tables
 
 seed:            ## Load hospitals and demo personas into DynamoDB
 	$(PY) scripts/seed.py
+
+ingest:          ## Fetch weather/AQI once into local DynamoDB (needs internet)
+	cd services/ingest && SARDI_PROFILE=local ../../$(PY) -c "import app; print(app.handler({}, None))"
+
+forecast:        ## Run the surge forecast once on the local data
+	cd services/surge && SARDI_PROFILE=local ../../$(PY) -c "import app; print(app.handler({}, None))"
+
+demo: up seed ingest forecast  ## Fresh local stack with data and forecasts
 
 down:
 	docker compose -f infra/local/compose.yaml down
