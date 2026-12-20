@@ -1,6 +1,8 @@
 """Ambulance crew: sees its own hospital's ambulances and switches their status; nothing else."""
 import json
 
+import pytest
+
 from test_c2 import can_approve, ev, who
 from test_handlers_contract import load
 
@@ -32,7 +34,8 @@ def test_crew_permissions_are_narrow():
 def test_hospital_admin_approves_own_crew_only():
     assert can_approve(who("hospital_admin", H), "ambulance_crew", H)
     assert not can_approve(who("hospital_admin", OTHER), "ambulance_crew", H)
-    assert check_signup({"role": "ambulance_crew", "scopeId": H, "name": "Ravi"})["scopeId"] == H
+    with pytest.raises(ValueError):  # crew is no longer offered at sign-up
+        check_signup({"role": "ambulance_crew", "scopeId": H, "name": "Ravi"})
 
 
 def fake_ambulances(monkeypatch, app):

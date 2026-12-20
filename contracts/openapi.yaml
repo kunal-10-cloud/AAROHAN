@@ -300,6 +300,15 @@ paths:
       summary: Sign-ups the caller may decide (super-admin all; hospital admin staff of own hospital)
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/AccountList'}}}}
+  /accounts/decided:
+    get:
+      operationId: listDecidedAccounts
+      summary: Approvals and rejections the caller may see from the last `hours` (default 72, max 720), newest first
+      parameters:
+        - {name: hours, in: query, required: false, schema: {type: integer, minimum: 1, maximum: 720, default: 72}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/AccountList'}}}}
+        '400': {$ref: '#/components/responses/Error'}
   /accounts/{userId}/approve:
     post:
       operationId: approveAccount
