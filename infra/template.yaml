@@ -96,7 +96,7 @@ Resources:
       Policies:
         - DynamoDBReadPolicy: { TableName: !Ref ReadingsTable }
         - DynamoDBReadPolicy: { TableName: !Ref HouseholdsTable }
-        - Statement:  # trend cache row (ts = trend#<date>) in Readings
+        - Statement:  # trend (ts = trend#<date>) and air cell (ts = air#<hour>) cache rows in Readings
             - Effect: Allow
               Action: [dynamodb:PutItem]
               Resource: !GetAtt ReadingsTable.Arn
@@ -113,15 +113,31 @@ Resources:
         ScoringMeta:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Path: /meta/scoring, Method: GET }
+        AirAtPoint:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /air, Method: GET }
 
-  HouseholdsFunction:  # Phase 3 household + members (owner only)
+  HouseholdsFunction:  # Phase 3 household + members + medical records (owner only)
     Type: AWS::Serverless::Function
     Properties:
       CodeUri: ../services/households/
       Handler: app.handler
       Layers: [!Ref CoreLayer]
+      Timeout: 29  # record upload waits for the Bedrock read
+      Environment:
+        Variables:
+          SARDI_UPLOAD_BUCKET: !Ref MedicalRecordsBucket
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref HouseholdsTable }
+        - Statement:
+            - Effect: Allow
+              Action: [s3:PutObject, s3:DeleteObject]
+              Resource: !Sub "${MedicalRecordsBucket.Arn}/*"
+            - Effect: Allow
+              Action: [bedrock:InvokeModel]  # reads uploaded records; Converse is authorised as InvokeModel
+              Resource:
+                - !Sub "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-4-5*"
+                - !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/us.anthropic.claude-haiku-4-5*"
         - Statement:
             - Effect: Allow
               Action: [dynamodb:GetItem, dynamodb:UpdateItem]
@@ -151,6 +167,29 @@ Resources:
         DeleteMember:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Path: "/households/{householdId}/members/{memberId}", Method: DELETE }
+        ListRecords:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/households/{householdId}/members/{memberId}/records", Method: GET }
+        UploadRecord:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/households/{householdId}/members/{memberId}/records", Method: POST }
+        DeleteRecord:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/households/{householdId}/members/{memberId}/records/{recordId}", Method: DELETE }
+
+  MedicalRecordsBucket:  # private medical uploads; metadata rows live in Households (sk = record#<memberId>#<recordId>)
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
 
   HospitalsFunction:  # Phase 11 hospital list + shift update
     Type: AWS::Serverless::Function
@@ -663,6 +702,9 @@ Resources:
       Handler: app.handler
       Layers: [!Ref CoreLayer]
       Timeout: 29  # API Gateway HTTP API caps at 30 s
+      Environment:
+        Variables:
+          SNAPSHOT_DIR: /tmp/snapshots  # home-cell air fetches
       Policies:
         - DynamoDBReadPolicy: { TableName: !Ref ReadingsTable }
         - DynamoDBReadPolicy: { TableName: !Ref HouseholdsTable }
@@ -670,6 +712,9 @@ Resources:
         - DynamoDBReadPolicy: { TableName: !Ref HospitalsTable }
         - DynamoDBReadPolicy: { TableName: !Ref HospitalSnapshotTable }
         - Statement:
+            - Effect: Allow
+              Action: [dynamodb:PutItem]  # air cell cache rows (ts = air#<hour>) in Readings
+              Resource: !GetAtt ReadingsTable.Arn
             - Effect: Allow
               Action: [bedrock:InvokeModel]  # Converse is authorised as InvokeModel
               Resource:
@@ -685,6 +730,9 @@ Resources:
         HouseholdAdvice:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Path: "/households/{householdId}/advice", Method: GET }
+        HouseholdRecommendations:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/households/{householdId}/recommendations", Method: GET }
 
 Outputs:
   ApiUrl:

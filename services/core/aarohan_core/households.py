@@ -1,8 +1,10 @@
 """Household and member validation plus DynamoDB item <-> API shape mapping."""
+from aarohan_core.http import now_iso
 from aarohan_core.validate import AGE_BANDS, CONDITIONS, DISTRICT, HEATING, enum, number, only, string
 
 HOUSEHOLD_FIELDS = {"districtId", "heating", "name", "lat", "lon"}
 MEMBER_FIELDS = {"nickname", "relation", "ageBand", "conditions"}
+HISTORY_FLAGS = {"answered", "smokerAtHome", "outdoorWork", "recentHospitalStay"}
 MAX_MEMBERS = 8
 
 
@@ -28,19 +30,37 @@ def check_household(data: dict, patch: bool = False) -> dict:
 
 
 def check_member(data: dict) -> dict:
-    only(data, MEMBER_FIELDS, MEMBER_FIELDS)
+    only(data, MEMBER_FIELDS | {"history"}, MEMBER_FIELDS)
     string(data["nickname"], "nickname", 30, 1)
     string(data["relation"], "relation", 30)
     enum(data["ageBand"], "ageBand", AGE_BANDS)
     c = data["conditions"]
     if not isinstance(c, list) or len(set(map(str, c))) != len(c) or not set(c) <= CONDITIONS:
         raise ValueError(f"conditions must be unique values from {sorted(CONDITIONS)}")
+    if "history" in data:
+        data["history"] = check_history(data["history"])
     return data
 
 
-def member_view(item: dict) -> dict:
-    return {"memberId": item["sk"].split("#", 1)[1], **{k: item[k] for k in MEMBER_FIELDS},
-            "linkedUserId": item.get("linkedUserId")}
+def check_history(h) -> dict:
+    if not isinstance(h, dict):
+        raise ValueError("history must be an object")
+    only(h, HISTORY_FLAGS | {"sources", "otherNote", "updatedAt"}, {"answered"})
+    for k in HISTORY_FLAGS & set(h):
+        if not isinstance(h[k], bool):
+            raise ValueError(f"history.{k} must be true or false")
+    s = h.get("sources", [])
+    if not isinstance(s, list) or len(set(map(str, s))) != len(s) or not set(s) <= {"questions", "records"}:
+        raise ValueError("history.sources must be unique values from ['questions', 'records']")
+    if "otherNote" in h:
+        string(h["otherNote"], "history.otherNote", 120)
+    return h | {"updatedAt": now_iso()}  # server time, whatever the client sent
+
+
+def member_view(item: dict, record_count: int = 0) -> dict:
+    out = {"memberId": item["sk"].split("#", 1)[1], **{k: item[k] for k in MEMBER_FIELDS},
+           "recordCount": record_count, "linkedUserId": item.get("linkedUserId")}
+    return out | ({"history": item["history"]} if item.get("history") else {})
 
 
 def household_view(items: list[dict]) -> dict | None:
@@ -49,4 +69,6 @@ def household_view(items: list[dict]) -> dict | None:
     if meta is None:
         return None
     out = {k: meta[k] for k in ("householdId", "ownerUserId", "districtId", "heating", "name", "lat", "lon") if k in meta}
-    return out | {"members": [member_view(i) for i in items if i["sk"].startswith("member#")]}
+    records = [i["sk"].split("#")[1] for i in items if i["sk"].startswith("record#")]  # sk: record#<memberId>#<recordId>
+    return out | {"members": [member_view(i, records.count(i["sk"].split("#", 1)[1]))
+                              for i in items if i["sk"].startswith("member#")]}

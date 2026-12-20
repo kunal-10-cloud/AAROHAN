@@ -1,4 +1,5 @@
-"""POST /saathi/chat (Phase 4 agent) and GET /households/{id}/advice (R-05 plain-language advice)."""
+"""POST /saathi/chat (Phase 4 agent), GET /households/{id}/advice (R-05) and GET /households/{id}/recommendations
+(rules only)."""
 import json
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
@@ -6,18 +7,20 @@ from pathlib import Path
 
 from aarohan_core.adapters.dynamo import get, plain, query, scan
 from aarohan_core.advice import advice, template_advice
+from aarohan_core.air import place_readings
 from aarohan_core.auth import Unauthorized, identity
 from aarohan_core.authz import is_allowed
 from aarohan_core.hospitals import nearest, public
 from aarohan_core.http import body, resp
 from aarohan_core.ingest import IST
 from aarohan_core.llm import get_llm, speak
-from aarohan_core.risk import actions, household_risk
+from aarohan_core.recommend import recommendations
+from aarohan_core.risk import household_risk
 from aarohan_core.saathi import LANGS, chat, detect_lang
 
 SOS_TYPES = ("chestPain", "unconscious", "childUnwell", "cold", "co", "other")
-TERRAIN = {d["districtId"]: d["terrain"]
-           for d in json.loads((Path(__file__).parent / "districts.json").read_text())["districts"]}
+DISTRICTS = {d["districtId"]: d for d in json.loads((Path(__file__).parent / "districts.json").read_text())["districts"]}
+TERRAIN = {k: d["terrain"] for k, d in DISTRICTS.items()}
 
 
 class Forbidden(Exception):
@@ -33,14 +36,31 @@ def _household(user: dict, hid: str) -> tuple[dict, list[dict]]:
     return meta | {"householdId": hid}, members
 
 
-def _risk(meta: dict, members: list[dict]) -> dict:
-    now = datetime.now(UTC).astimezone(IST).replace(minute=0, second=0, microsecond=0)
-    readings = [{k: (float(v) if isinstance(v, Decimal) else v) for k, v in r.items()}
-                for r in query("Readings", "districtId", meta["districtId"],
-                               (now.isoformat(), (now + timedelta(hours=71)).isoformat()))]
+def _readings(meta: dict, now: datetime) -> tuple[list[dict], dict]:
+    """72 h readings at the home cell (or district) and the Place they come from."""
+    d = DISTRICTS.get(meta["districtId"], {})
+    readings, place = place_readings(meta, (d.get("lat"), d.get("lon")), now, 72, lambda: [
+        {k: (float(v) if isinstance(v, Decimal) else v) for k, v in r.items()}
+        for r in query("Readings", "districtId", meta["districtId"], (now.isoformat(), (now + timedelta(hours=71)).isoformat()))])
     if not readings:
         raise LookupError("no readings yet for district")
+    return readings, place
+
+
+def _now() -> datetime:
+    return datetime.now(UTC).astimezone(IST).replace(minute=0, second=0, microsecond=0)
+
+
+def _risk(meta: dict, members: list[dict]) -> dict:
+    now = _now()
+    readings, _ = _readings(meta, now)
     return household_risk(meta, members, readings, TERRAIN.get(meta["districtId"], "plains"), now)
+
+
+def _recommendations(meta: dict, members: list[dict], lang: str) -> dict:
+    now = _now()
+    readings, place = _readings(meta, now)
+    return recommendations(meta, members, readings, TERRAIN.get(meta["districtId"], "plains"), place, now, lang)
 
 
 def _pick(members: list[dict], hint: str) -> list[dict]:
@@ -52,13 +72,13 @@ def _tools(user: dict, meta: dict, members: list[dict], data: dict, lang: str) -
     lat, lon = data.get("lat"), data.get("lon")
 
     def get_my_risk(args):
-        risk = _risk(meta, members)
-        raw = {m["memberId"]: m for m in members}
+        # advice comes only from the rules-based recommendations, never from the model
+        risk, recs = _risk(meta, members), _recommendations(meta, members, lang)
+        items = {r["memberId"]: [i["text"] for i in r["items"]] for r in recs["members"]}
         wanted = {m["memberId"] for m in _pick(members, args.get("member", ""))}
-        return {"members": [
+        return {"general": recs["general"], "members": [
             {"nickname": m["nickname"], "level": m["now"]["level"], "score": m["now"]["score"], "top": m["now"]["top"],
-             "advice": template_advice(m["why"], lang),
-             "actions": [a["text"] for a in actions(raw[m["memberId"]], m["timeline"], "en" if lang == "en" else "hi")]}
+             "advice": template_advice(m["why"], lang), "actions": items[m["memberId"]]}
             for m in risk["members"] if m["memberId"] in wanted]}
 
     def find_hospitals(args):
@@ -102,6 +122,13 @@ def handler(event, context):
     except Unauthorized:
         return resp(401, {"error": "unauthorized"})
     try:
+        if event.get("routeKey") == "GET /households/{householdId}/recommendations":
+            lang = (event.get("queryStringParameters") or {}).get("lang", "en")
+            if lang not in LANGS:
+                return resp(400, {"error": "lang must be en, hi or hinglish"})
+            meta, members = _household(user, event["pathParameters"]["householdId"])
+            return resp(200, _recommendations(meta, members, lang))
+
         if event.get("routeKey") == "GET /households/{householdId}/advice":
             lang = (event.get("queryStringParameters") or {}).get("lang", "en")
             if lang not in LANGS:

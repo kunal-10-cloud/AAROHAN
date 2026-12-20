@@ -19,7 +19,9 @@ def settings() -> dict[str, str]:
         raise ValueError(f"SARDI_PROFILE must be one of {list(PROFILE_DEFAULTS)}, got {profile!r}")
     merged = {"PROFILE": profile, "AWS_REGION": "us-east-1", "TABLE_PREFIX": "aarohan-dev-",
               # shortcut: untested on AWS, verify after first deploy (inference profile id and model access)
-              "BEDROCK_MODEL_ID": "us.anthropic.claude-haiku-4-5-20251001-v1:0"}
+              "BEDROCK_MODEL_ID": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+              # medical uploads: S3 when UPLOAD_BUCKET is set (AWS), else this folder (outside the repo, never committed)
+              "UPLOAD_BUCKET": "", "UPLOAD_DIR": "~/.aarohan/uploads"}
     merged |= PROFILE_DEFAULTS[profile]
     for key in list(merged):
         if f"SARDI_{key}" in os.environ:
