@@ -64,7 +64,7 @@ def test_district_overview_matches_contract_and_is_scoped(monkeypatch):
            s("s3", now.isoformat(), "DL-NDL-H01", "sent")]
     tr = [{"transferId": "t1", "status": "accepted", "requestedAt": now.isoformat(), "need": "icu",
            "fromName": "A", "toName": "B", "districtFrom": "UP-KNP", "districtTo": "UP-LKO"}]
-    monkeypatch.setattr(app, "query", lambda name, k, v: [HOSPITAL])
+    monkeypatch.setattr(app, "query", lambda name, k, v: [HOSPITAL] if name == "Hospitals" else [])
     monkeypatch.setattr(app, "scan", lambda name: {"HospitalSnapshot": [low], "Sos": sos, "Transfers": tr}[name])
 
     def ev(role, scope, did="UP-KNP"):
@@ -81,3 +81,24 @@ def test_district_overview_matches_contract_and_is_scoped(monkeypatch):
     assert app.handler(ev("health_authority", "UP"), None)["statusCode"] == 200
     assert app.handler(ev("district_officer", "DL-NDL"), None)["statusCode"] == 403
     assert app.handler(ev("citizen", ""), None)["statusCode"] == 403
+
+
+def test_district_overview_includes_surge_alerts(monkeypatch):
+    """A hospital forecast at/over 85% must be an alert on the district view too (not only stale/oxygen/ICU)."""
+    app = load("district")
+    now = app.datetime.now(app.IST)
+    ok = SNAP | {"lastShiftUpdate": now.isoformat()}
+    today = now.date().isoformat()
+    def a(r, d=today):
+        return {"hospitalId": "UP-KNP-H01", "districtId": "UP-KNP", "date": d, "category": "resp",
+                "capacityRatio": r, "drivers": [], "createdAt": now.isoformat()}
+    rows = {"alert#UP-KNP-H01": [a(0.86), a(0.91), a(0.95, "2020-01-01")]}  # peak of current alerts only
+    monkeypatch.setattr(app, "query", lambda name, k, v: [HOSPITAL] if name == "Hospitals" else rows.get(v, []))
+    monkeypatch.setattr(app, "scan", lambda name: {"HospitalSnapshot": [ok], "Sos": [], "Transfers": []}[name])
+    from aarohan_core.auth import issue_dev_token
+    e = event("GET /district/{districtId}/overview", "district_officer", "o1") | {"pathParameters": {"districtId": "UP-KNP"}}
+    e["headers"]["authorization"] = "Bearer " + issue_dev_token("o1", "district_officer", scope_id="UP-KNP")
+    r = app.handler(e, None)
+    check("getDistrictOverview", r)
+    surge = [x for x in json.loads(r["body"])["alerts"] if x["kind"] == "surgeForecast"]
+    assert len(surge) == 1 and surge[0]["capacityRatio"] == 0.91 and surge[0]["hospitalId"] == "UP-KNP-H01"

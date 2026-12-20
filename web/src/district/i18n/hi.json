@@ -24,6 +24,7 @@
   "k_oxygenLow": "ऑक्सीजन कम",
   "k_oxygenCritical": "ऑक्सीजन गंभीर",
   "k_icuFull": "ICU भरा",
+  "k_surgeForecast": "पूर्वानुमान: {{day}} को {{pct}}% बिस्तर भर सकते हैं",
   "timeMachine": "टाइम मशीन खोलें",
   "recent": "पिछले 24 घंटे",
   "noRecent": "पिछले 24 घंटों में कोई SOS या ट्रांसफ़र नहीं",

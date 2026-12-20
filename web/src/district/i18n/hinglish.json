@@ -24,6 +24,7 @@
   "k_oxygenLow": "Oxygen kam",
   "k_oxygenCritical": "Oxygen critical",
   "k_icuFull": "ICU full",
+  "k_surgeForecast": "Forecast: {{day}} ko {{pct}}% beds bhar sakte hain",
   "timeMachine": "Time Machine kholein",
   "recent": "Pichhle 24 ghante",
   "noRecent": "Pichhle 24 ghanton mein koi SOS ya transfer nahi",

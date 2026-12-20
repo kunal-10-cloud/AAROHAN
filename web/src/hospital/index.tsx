@@ -75,7 +75,7 @@ function Forecast() {
     if (p.capacityRatio != null && (!cur || p.capacityRatio > (cur.capacityRatio ?? 0))) peaks.set(p.date, p)
   }
   const days = [...peaks.values()].sort((a, b) => a.date.localeCompare(b.date))
-  const top = Math.max(1.2, ...days.map((p) => p.capacityRatio ?? 0))
+  const top = Math.max(1, ...days.map((p) => p.capacityRatio ?? 0))
   const lowConf = q.data?.series.some((p) => p.lowConfidence)
   return (
     <>
@@ -88,21 +88,24 @@ function Forecast() {
         <Status q={q} />
         {q.isSuccess && !days.length && <p>{t('noForecast')}</p>}
         {days.length > 0 && (
-          <ul className="relative mt-3 flex h-40 items-end gap-1" aria-label={t('forecast')}>
-            <li aria-hidden className="pointer-events-none absolute inset-x-0 border-t-2 border-dashed border-red-700" style={{ bottom: `${(ALERT_AT / top) * 100}%` }} />
-            {days.map((p) => {
-              const r = p.capacityRatio ?? 0
-              const over = r >= ALERT_AT
-              return (
-                <li key={p.date} className="flex h-full flex-1 flex-col items-center justify-end">
-                  <span className="sr-only">{t('peak', { day: day(p.date), pct: pct(r), cat: t(`sc_${p.category}`) })}</span>
-                  <span aria-hidden className={`text-xs font-semibold ${over ? 'text-red-800' : ''}`}>{pct(r)}%</span>
-                  <span aria-hidden className={`w-full rounded-t ${over ? 'bg-red-700' : 'bg-amber-600'}`} style={{ height: `${(r / top) * 100}%` }} />
-                  <span aria-hidden className="mt-1 text-xs">{day(p.date)}</span>
-                </li>
-              )
-            })}
-          </ul>
+          <div className="mt-6" aria-label={t('forecast')} role="list">
+            {/* One plot box: bars, labels and the alert line all use bottom: value/top of this box. */}
+            <div className="relative flex h-36 gap-1">
+              <span aria-hidden className="pointer-events-none absolute inset-x-0 border-t-2 border-dashed border-red-700" style={{ bottom: `${(ALERT_AT / top) * 100}%` }} />
+              {days.map((p) => {
+                const r = p.capacityRatio ?? 0
+                const over = r >= ALERT_AT
+                return (
+                  <div key={p.date} role="listitem" className="relative h-full flex-1">
+                    <span className="sr-only">{t('peak', { day: day(p.date), pct: pct(r), cat: t(`sc_${p.category}`) })}</span>
+                    <span aria-hidden className={`absolute inset-x-0 text-center text-xs font-semibold ${over ? 'text-red-800' : ''}`} style={{ bottom: `${(r / top) * 100}%` }}>{pct(r)}%</span>
+                    <span aria-hidden className={`absolute inset-x-0 bottom-0 rounded-t ${over ? 'bg-red-700' : 'bg-amber-600'}`} style={{ height: `${(r / top) * 100}%` }} />
+                  </div>
+                )
+              })}
+            </div>
+            <div aria-hidden className="mt-1 flex gap-1">{days.map((p) => <span key={p.date} className="flex-1 text-center text-xs">{day(p.date)}</span>)}</div>
+          </div>
         )}
         {days.length > 0 && <p className="mt-2 text-sm">{days.reduce((a, b) => ((b.capacityRatio ?? 0) > (a.capacityRatio ?? 0) ? b : a)).drivers.join(' · ')}</p>}
         {lowConf && <p className="mt-1 font-semibold text-amber-900">⚠ {t('lowConf')}</p>}

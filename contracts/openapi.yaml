@@ -1064,7 +1064,9 @@ components:
             properties:
               hospitalId: {$ref: '#/components/schemas/HospitalId'}
               hospitalName: {type: string}
-              kind: {type: string, enum: [staleUpdate, oxygenLow, oxygenCritical, icuFull]}
+              kind: {type: string, enum: [staleUpdate, oxygenLow, oxygenCritical, icuFull, surgeForecast]}
+              capacityRatio: {type: number, description: 'surgeForecast only: peak forecast bed load, 0.85 = alert threshold'}
+              date: {type: string, format: date, description: 'surgeForecast only: day of that peak'}
         recent:
           type: array
           description: SOS and transfers in the last 24 hours, newest first (max 20). Counts only, no names or locations.
