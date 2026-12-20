@@ -40,18 +40,8 @@ export function MemberForm({ initial, submitLabel, busy, onSubmit, onCancel }: {
 export function HeatingField({ value, onChange }: { value: Heating; onChange: (h: Heating) => void }) {
   const { t } = useTranslation('citizen')
   return (
-    <fieldset className={s.stackSm} style={{ border: 0, padding: 0, margin: 0 }}>
-      <legend className={s.h3} style={{ marginBlockEnd: 'var(--gap-1)' }}>{t('household.heating')}</legend>
-      <p className={s.small}>{t('household.heatingHelp')}</p>
-      <div className={s.options}>
-        {HEATING.map((h) => (
-          <label key={h} className={s.option}>
-            <input type="radio" name="heating" value={h} checked={value === h} onChange={() => onChange(h)} style={{ inlineSize: 20, blockSize: 20, accentColor: 'var(--accent)' }} />
-            {t(`heating.${h}`)}
-          </label>
-        ))}
-      </div>
-    </fieldset>
+    <Select label={t('household.heating')} description={t('household.heatingHelp')} value={value}
+      onValueChange={(h) => onChange(h as Heating)} options={HEATING.map((h) => ({ value: h, label: t(`heating.${h}`) }))} />
   )
 }
 

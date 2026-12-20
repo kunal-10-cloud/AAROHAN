@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Pencil, Trash2 } from 'lucide-reac
 import { Button } from '@/components/arc/button/button'
 import { Input } from '@/components/arc/input/input'
 import { Stepper } from '@/components/arc/stepper/stepper'
-import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
+import { Select } from '@/components/arc/select/select'
 import { StatusMark, cx, s, icon } from '@/theme/kit'
 import { api } from '../shared/api'
 import { districtOf, useSetHousehold, type Heating, type Household, type Member, type MemberInput } from './data'
@@ -140,7 +140,7 @@ export default function Onboarding({ household, onDone }: { household: Household
       {step === 2 && household && current && (
         <div className={s.stack}>
           {members.length > 1 && (
-            <SegmentedControl label={t('ob.whichMember')} value={current.memberId} onValueChange={setWho} fullWidth
+            <Select label={t('ob.whichMember')} value={current.memberId} onValueChange={setWho}
               options={members.map((m) => ({ value: m.memberId, label: m.nickname }))} />
           )}
           <div className={s.card}>

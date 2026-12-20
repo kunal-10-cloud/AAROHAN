@@ -13,7 +13,7 @@ import { api } from '../shared/api'
 import { CONDITIONS, useRecords, useSetHousehold, type Household, type MedicalHistory, type MedicalRecord, type Member } from './data'
 
 const TYPES = ['application/pdf', 'image/jpeg', 'image/png']
-const MAX = 5 * 1024 * 1024
+const MAX = 4 * 1024 * 1024  // API Gateway caps requests at 6 MB; 4 MB stays under it once base64-encoded
 
 const toBase64 = (f: File) => new Promise<string>((ok, bad) => {
   const r = new FileReader()
@@ -146,15 +146,15 @@ export default function HistoryEditor({ household, member, onSaved }: { househol
               <Checkbox label={t('hist.none')} checked={q.none} onCheckedChange={(v) => setQ((x) => ({ ...x, none: v === true, conditions: v === true ? [] : x.conditions }))} />
             </div>
           </fieldset>
-          <fieldset className={s.stackSm} style={{ border: 0, padding: 0, margin: 0 }}>
-            <legend className={s.h3}>{t('hist.qMore')}</legend>
-            <div className={s.stackSm} style={{ marginBlockStart: 'var(--gap-2)' }}>
+          <details className={s.more} open={q.smokerAtHome || q.outdoorWork || q.recentHospitalStay || !!q.otherNote}>
+            <summary>{t('hist.qMore')} <span className={s.small}>({t('optional', { defaultValue: 'optional' })})</span></summary>
+            <div className={s.stackSm} style={{ marginBlockStart: 'var(--gap-3)' }}>
               <Checkbox label={t('hist.smoker')} checked={q.smokerAtHome} onCheckedChange={(v) => setQ({ ...q, smokerAtHome: v === true })} />
               <Checkbox label={t('hist.outdoor')} checked={q.outdoorWork} onCheckedChange={(v) => setQ({ ...q, outdoorWork: v === true })} />
               <Checkbox label={t('hist.hospitalStay')} checked={q.recentHospitalStay} onCheckedChange={(v) => setQ({ ...q, recentHospitalStay: v === true })} />
+              <Textarea label={t('hist.note')} description={t('hist.noteHelp')} maxLength={120} rows={2} value={q.otherNote} onChange={(e) => setQ({ ...q, otherNote: e.target.value })} />
             </div>
-          </fieldset>
-          <Textarea label={t('hist.note')} description={t('hist.noteHelp')} maxLength={120} rows={2} value={q.otherNote} onChange={(e) => setQ({ ...q, otherNote: e.target.value })} />
+          </details>
           <div className={s.row}>
             <Button type="submit" loading={save.isPending}>{t('hist.save')}</Button>
             {save.isSuccess && <span role="status" className={s.small}>{t('household.saved')}</span>}

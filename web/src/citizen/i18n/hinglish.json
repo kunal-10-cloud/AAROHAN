@@ -496,7 +496,7 @@
     "uploadIntro": "Parcha, test report ya discharge summary jodein. Hum usse bimaariyan suggest karenge, aap har ek confirm karein.",
     "dropLabel": "Medical files jodein",
     "dropText": "File yahan chhodein ya phone se chunein",
-    "dropNote": "PDF, JPG ya PNG, har file 5 MB tak",
+    "dropNote": "PDF, JPG ya PNG, har file 4 MB tak",
     "dropHover": "Upload ke liye chhodein",
     "badType": "Sirf PDF, JPG ya PNG files",
     "suggestTitle": "{{file}} mein mila",
@@ -608,5 +608,6 @@
     "historyIntro": "Har vyakti ke liye file upload karein ya sawaalon ke jawab dein. History judne par salah aapke hisaab se banti hai.",
     "update": "Update karein",
     "close": "Band karein"
-  }
+  },
+  "optional": "optional"
 }

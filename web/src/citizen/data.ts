@@ -1,3 +1,4 @@
+import i18n from 'i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../shared/api'
 import districtsFile from '../../../contracts/districts.json'
@@ -72,8 +73,8 @@ export function useHousehold() {
 
 export function useRisk(householdId?: string) {
   return useQuery({
-    queryKey: ['risk', householdId],
-    queryFn: () => api<HouseholdRisk>(`/households/${householdId}/risk`),
+    queryKey: ['risk', householdId, i18n.language],
+    queryFn: () => api<HouseholdRisk>(`/households/${householdId}/risk?lang=${i18n.language}`),
     enabled: !!householdId,
   })
 }

@@ -496,7 +496,7 @@
     "uploadIntro": "Add a prescription, test report or discharge summary. We suggest conditions from it and you confirm each one.",
     "dropLabel": "Add medical files",
     "dropText": "Drop files here or choose from your phone",
-    "dropNote": "PDF, JPG or PNG, up to 5 MB each",
+    "dropNote": "PDF, JPG or PNG, up to 4 MB each",
     "dropHover": "Drop to upload",
     "badType": "Only PDF, JPG or PNG files",
     "suggestTitle": "Found in {{file}}",
@@ -608,5 +608,6 @@
     "historyIntro": "Upload files or answer questions for each person. Advice becomes personal once history is added.",
     "update": "Update",
     "close": "Close"
-  }
+  },
+  "optional": "optional"
 }

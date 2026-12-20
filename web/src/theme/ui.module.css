@@ -65,3 +65,9 @@
 .bullets { display: grid; gap: var(--gap-2); margin: 0; padding-inline-start: var(--gap-6); list-style: disc; }
 .bullets > li::marker { color: var(--text-secondary); }
 .start { justify-items: start; }
+.more { border: 1px solid var(--border); border-radius: var(--radius-control); padding: var(--gap-3) var(--gap-4); background: var(--surface); }
+.more > summary { cursor: pointer; min-block-size: 44px; display: flex; align-items: center; gap: var(--gap-2); font-weight: 500; list-style: none; }
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary::before { content: "▸"; color: var(--text-secondary); transition: transform 150ms; }
+.more[open] > summary::before { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .more > summary::before { transition: none; } }

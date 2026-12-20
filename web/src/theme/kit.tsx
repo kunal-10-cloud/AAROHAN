@@ -12,7 +12,7 @@ export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Bool
 export const icon = { size: 20, strokeWidth: 1.75, 'aria-hidden': true } as const
 
 // Theme: data-theme on <html>, remembered; the first paint reads it in index.html too.
-const THEME_KEY = 'aarohan.theme'
+export const THEME_KEY = 'aarohan.theme'
 export function ThemeToggle() {
   const { t } = useTranslation()
   const [theme, setTheme] = useState<Theme>(() => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'))

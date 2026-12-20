@@ -86,7 +86,10 @@ def handler(event, context):
     if not is_allowed(user, "readHousehold", "Household", hid, {"ownerId": meta.get("ownerUserId", "")}):
         return _resp(403, {"error": "forbidden"})
     members = [i | {"memberId": i["sk"].split("#", 1)[1]} for i in items if i["sk"].startswith("member#")]
-    hours = min(int((event.get("queryStringParameters") or {}).get("hours", 72)), 72)
+    q = event.get("queryStringParameters") or {}
+    hours = min(int(q.get("hours", 72)), 72)
+    if q.get("lang") in ("en", "hi", "hinglish"):  # the reader's screen language wins over the member's stored one
+        members = [m | {"lang": "en" if q["lang"] == "en" else "hi"} for m in members]
     d = DISTRICTS.get(meta["districtId"], {})
     readings, place = place_readings(
         meta, (d.get("lat"), d.get("lon")), now, hours,
