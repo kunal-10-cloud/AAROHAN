@@ -20,7 +20,7 @@ const field = `mt-1 block w-full min-h-11 rounded-lg border border-stone-300 bg-
 const { states: STATES, districts: DISTRICTS } = districtsFile
 const isHospitalRole = (r: Role) => r === 'hospital_staff' || r === 'hospital_admin'
 // Roles a person can ask for; ambulance crew is no longer offered (super admin is never self-service).
-const SIGNUP_ROLES = ROLES.filter((r) => r !== 'super_admin' && r !== 'ambulance_crew')
+const SIGNUP_ROLES = ROLES.filter((r) => r !== 'super_admin')
 
 /** Locally (and on AWS until Cognito returns) a fresh user gets a dev token before calling the API. */
 function DistrictSelect({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {

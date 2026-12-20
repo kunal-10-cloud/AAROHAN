@@ -1,4 +1,4 @@
-export const ROLES = ['citizen', 'hospital_staff', 'hospital_admin', 'ambulance_crew', 'district_officer', 'health_authority', 'super_admin'] as const
+export const ROLES = ['citizen', 'hospital_staff', 'hospital_admin', 'district_officer', 'health_authority', 'super_admin'] as const
 export type Role = (typeof ROLES)[number]
 export type Area = 'citizen' | 'hospital' | 'district' | 'authority' | 'admin'
 export type Session = { token: string; role: Role; scopeId: string; sub: string }
@@ -7,7 +7,6 @@ export const AREA_OF: Record<Role, Area> = {
   citizen: 'citizen',
   hospital_staff: 'hospital',
   hospital_admin: 'hospital',
-  ambulance_crew: 'hospital', // shortcut: role kept only until web/src/admin drops it; the API rejects ambulance_crew tokens
   district_officer: 'district',
   health_authority: 'authority',
   super_admin: 'admin',
