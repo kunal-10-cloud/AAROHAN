@@ -22,6 +22,7 @@ MULTIPLIERS = {  # trait -> (air, cold, fog, co, infection)
 }
 HAZARDS = ("air", "cold", "fog", "co", "infection")
 MULT_CAP = 2.0
+SEASON_CAP = 60  # seasonal infection is a flat month flag: it may raise a card to "high", never to "danger" alone
 LEVELS = [(75, "danger"), (50, "high"), (25, "caution"), (0, "safe")]
 _CONDITION_TRAIT = {"asthma": "asthma_copd", "copd": "asthma_copd", "cardiac": "cardiac_hypertension",
                     "hypertension": "cardiac_hypertension", "diabetes": "diabetes", "pregnant": "pregnant"}
@@ -103,6 +104,8 @@ def member_timeline(member: dict, readings: list[dict], terrain: str, heating: s
     for r in readings:
         raw = hazards(r, terrain, heating, flu_alert)
         adj = {h: round(min(100.0, raw[h] * mult[h])) for h in HAZARDS}
+        if not flu_alert:
+            adj["infection"] = min(adj["infection"], SEASON_CAP)
         s = combine(adj)
         out.append({"ts": r["ts"], "score": s, "level": level(s), "hazards": adj})
     return out
@@ -209,4 +212,4 @@ def scoring_meta() -> dict:
             "multiplierCap": MULT_CAP, "levels": {name: floor for floor, name in LEVELS},
             "combination": "max hazard + 0.25 x sum of other hazards above 40, capped at 100",
             "co": "angithi/gasGeyser and <=10°C: 50; angithi, <=5°C, wind <5 km/h, 20:00-06:00: 100",
-            "infection": "Dec-Feb: 50; regional flu alert: 100; else 0"}
+            "infection": "Dec-Feb: 50 (adjusted score capped at 60 unless a flu alert); regional flu alert: 100; else 0"}

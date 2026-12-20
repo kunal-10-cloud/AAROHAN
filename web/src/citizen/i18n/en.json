@@ -176,7 +176,7 @@
     "note": "Message from hospital",
     "checking": "Checking every 5 seconds",
     "history": "Timeline",
-    "fromHospital": "You came from {{name}}.",
+    "fromHospital": "This alert goes to {{name}} if it has free beds; otherwise to the best hospital nearby.",
     "callHospital": "Call {{name}}"
   },
   "triage": {
@@ -365,7 +365,7 @@
     "fitNo": "May not suit",
     "fitUnknown": "Unknown",
     "sosTitle": "Emergency at this hospital?",
-    "sosHelp": "SOS alerts the nearest hospital that can take you. You will confirm before anything is sent.",
+    "sosHelp": "SOS goes to this hospital if it has free beds; otherwise to the best hospital nearby. You will confirm before anything is sent.",
     "sosCta": "Start SOS"
   },
   "rise": {
@@ -437,5 +437,16 @@
     "s4Intro": "Here is your family's first risk card. We will update it every hour.",
     "goHome": "Go to my family's home page",
     "back": "Back"
+  },
+  "tonight": {
+    "kicker": "Tonight",
+    "title": "Angithi / heater: carbon monoxide risk tonight",
+    "titleDanger": "High carbon monoxide risk tonight: cold, still air and an angithi",
+    "body": "Carbon monoxide has no smell. It builds up in a closed room and can kill people while they sleep.",
+    "steps": [
+      "Put the angithi out and take it outside before sleeping.",
+      "Keep a window or door slightly open if any fire or gas heater is on.",
+      "Headache, dizziness or vomiting at night: get everyone into fresh air and call 108."
+    ]
   }
 }

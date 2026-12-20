@@ -40,7 +40,18 @@ def handler(event, context):
     ids = {h["hospitalId"] for h in hospitals}
     snaps = {s["hospitalId"]: s for s in plain(scan("HospitalSnapshot")) if s["hospitalId"] in ids}
     # shortcut: full Sos scan filtered by hospital; add a byDistrict GSI when SOS volume grows.
-    sos = [s for s in scan("Sos") if s.get("routedHospitalId") in ids and s["status"] in OPEN]
+    now = datetime.now(IST)
+    mine = [s for s in plain(scan("Sos")) if s.get("routedHospitalId") in ids]
+    sos = [s for s in mine if s["status"] in OPEN]
+    since = (now - timedelta(hours=24)).isoformat()
+    names = {h["hospitalId"]: h["name"] for h in hospitals}
+    recent = [{"kind": "sos", "id": s["sosId"], "status": s["status"], "at": s["createdAt"], "need": s["type"],
+               "hospitalName": names[s["routedHospitalId"]]} for s in mine if s["createdAt"] >= since]
+    # shortcut: full Transfers scan; add a byDistrict GSI when volume grows.
+    recent += [{"kind": "transfer", "id": t["transferId"], "status": t["status"], "at": t["requestedAt"], "need": t["need"],
+                "hospitalName": f'{t["fromName"]} → {t["toName"]}'}
+               for t in plain(scan("Transfers")) if did in (t["districtFrom"], t["districtTo"]) and t["requestedAt"] >= since]
     return resp(200, {"districtId": did, "openSos": len(sos),
                       "escalatedSos": sum(s["status"] == "escalated" for s in sos),
-                      "alerts": alerts(hospitals, snaps, datetime.now(IST))})
+                      "alerts": alerts(hospitals, snaps, now),
+                      "recent": sorted(recent, key=lambda r: r["at"], reverse=True)[:20]})

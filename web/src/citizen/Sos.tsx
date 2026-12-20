@@ -21,7 +21,7 @@ export function SosConfirm({ household }: { household: Household }) {
     mutationFn: async () => {
       const d = DISTRICTS.find((x) => x.districtId === household.districtId)
       const p = (await getPosition()) ?? { lat: d?.lat ?? 0, lon: d?.lon ?? 0 }
-      return api<Sos>('/sos', { method: 'POST', body: JSON.stringify({ memberId, type, ...p, preciseLocation: false }) })
+      return api<Sos>('/sos', { method: 'POST', body: JSON.stringify({ memberId, type, ...p, preciseLocation: false, ...(from ? { hospitalId: from.hospitalId } : {}) }) })
     },
     onSuccess: (s) => nav(`/citizen/sos/${s.sosId}`),
   })

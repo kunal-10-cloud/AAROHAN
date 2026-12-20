@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../shared/api'
-import { LEVEL_STYLE, btnGhost, focus, hhmm, useRisk, type Hazards, type Household, type Level } from './data'
+import { LEVEL_STYLE, btnGhost, focus, hhmm, useRisk, type Hazards, type Household, type Level, type MemberRisk } from './data'
 import { reasonText } from './i18n'
 import { Status } from './forms'
 import CareBanner from './CareAccess'
@@ -15,6 +15,24 @@ export function LevelBadge({ level }: { level: Level }) {
     <span className={`inline-flex items-center gap-1 rounded-full border-2 px-3 py-1 text-sm font-bold ${LEVEL_STYLE[level].box}`}>
       <span aria-hidden="true">{LEVEL_STYLE[level].icon}</span>{t(`level.${level}`)}
     </span>
+  )
+}
+
+// 8a CO night guard: warn when any member's CO hazard is raised between 20:00 and 06:00 in the next 24 h.
+function TonightCard({ members }: { members: MemberRisk[] }) {
+  const { t } = useTranslation('citizen')
+  const night = (ts: string) => { const h = Number(ts.slice(11, 13)); return h >= 20 || h < 6 }
+  const co = Math.max(0, ...members.flatMap((m) => m.timeline.slice(0, 24).filter((p) => night(p.ts)).map((p) => p.hazards.co)))
+  if (co < 50) return null
+  return (
+    <section aria-labelledby="tonight" className={`rounded-2xl border-2 p-4 ${co >= 100 ? 'border-red-700 bg-red-50' : 'border-amber-600 bg-amber-50'}`}>
+      <p className="text-xs font-bold uppercase tracking-wide text-stone-700">{t('tonight.kicker')}</p>
+      <h2 id="tonight" className="mt-1 text-lg font-bold">{co >= 100 ? '⚠ ' : ''}{t(co >= 100 ? 'tonight.titleDanger' : 'tonight.title')}</h2>
+      <p className="mt-1 text-stone-800">{t('tonight.body')}</p>
+      <ul className="mt-2 list-disc space-y-1 pl-5">
+        {(t('tonight.steps', { returnObjects: true }) as string[]).map((x) => <li key={x}>{x}</li>)}
+      </ul>
+    </section>
   )
 }
 
@@ -41,6 +59,7 @@ export default function Home({ household }: { household: Household }) {
       </div>
       <CareBanner household={household} />
       <RisingCard household={household} />
+      <TonightCard members={ms} />
       <Link to="triage" className={`${btnGhost} w-full`}>{t('triage.entry')}</Link>
       {ms.length === 0 && <p>{t('home.noMembers')}</p>}
       {ms.map((m) => (
