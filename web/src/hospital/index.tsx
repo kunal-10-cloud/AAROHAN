@@ -8,6 +8,7 @@ import { getSession } from '../shared/auth'
 import TrendPanel from './TrendPanel'
 import { Catchment } from './Catchment'
 import { IllnessRising, Infrastructure, SummaryStrip } from './Dashboard'
+import { csvTemplate, parseCsv } from './csv'
 
 type Oxygen = { status: 'ok' | 'low' | 'critical'; cylindersFull: number; cylindersEmpty: number; concentrators: number }
 type BedCount = { occupied: number; free: number; reserved?: number }
@@ -25,6 +26,7 @@ type Sos = { sosId: string; ageBand: string; type: string; geohash6: string; sta
 const focus = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-amber-600'
 const btn = `inline-flex min-h-11 items-center justify-center rounded-xl px-4 font-semibold ${focus}`
 const primary = `${btn} bg-amber-700 text-white hover:bg-amber-800 disabled:opacity-60`
+const outline = `${btn} border-2 border-amber-700 text-amber-900`
 const card = 'rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5'
 const STALE_MS = 8 * 3600_000
 const isOpen = (s: Sos) => s.status === 'sent' || s.status === 'routed' || s.status === 'escalated'
@@ -281,6 +283,38 @@ function ShiftUpdate() {
   for (const c of CATS) if (!errs[`${c}.reserved`] && num(`${c}.reserved`) > num(`${c}.free`)) errs[`${c}.reserved`] = t('errReserved')
   const err = (k: string) => (tried ? errs[k] : undefined)
 
+  // Spreadsheet in/out: one row per field above, plus the oxygen status. Upload fills the form; nothing is saved until Submit.
+  const csvKeys = keys.flatMap((k) => (k === 'ox.cylindersFull' ? ['ox.status', k] : [k]))
+  const labelOf = (k: string) => {
+    const [a, b, c] = k.split('.')
+    if (CATS.includes(a)) return `${t(`cat_${a}`)} · ${t(b)}`
+    if (a === 'icu') return b === 'free' ? `${t('icu')} · ${t('free')}` : t('ventilatorsFree')
+    if (a === 'ox') return b === 'status' ? `${t('oxygen')} · ${t('status')} (ok / low / critical)` : `${t('oxygen')} · ${t(b)}`
+    if (a === 'staff') return `${t(`dept_${b}`)} · ${t(c)}`
+    if (a === 'blood') return t('bloodUnits', { group: b })
+    return t(`sup_${b}`)
+  }
+  const [csv, setCsv] = useState<{ name: string; filled: number; errors: string[] } | null>(null)
+  function downloadTemplate() {
+    const rows = csvKeys.map((k) => ({ key: k, label: labelOf(k), value: k === 'ox.status' ? oxStatus : v(k) }))
+    const url = URL.createObjectURL(new Blob([csvTemplate(rows)], { type: 'text/csv' }))
+    const a = Object.assign(document.createElement('a'), { href: url, download: `${hospitalId()}-shift-update.csv` })
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+  async function readCsv(file: File) {
+    if (file.size > 100_000) return setCsv({ name: file.name, filled: 0, errors: [t('csvTooBig')] })
+    const { values, errors } = parseCsv(await file.text(), new Set(csvKeys))
+    const { 'ox.status': ox, ...counts } = values
+    if (ox !== undefined) {
+      if (ox === 'ok' || ox === 'low' || ox === 'critical') setOxStatus(ox)
+      else errors.push(`ox.status: "${ox}" must be ok, low or critical`)
+    }
+    setF((x) => ({ ...x, ...counts }))
+    setTried(true) // show any non-number values from the file at once
+    setCsv({ name: file.name, filled: Object.keys(values).length, errors })
+  }
+
   const m = useMutation({
     mutationFn: () => api<Snapshot>(`/hospitals/${hospitalId()}/updates`, {
       method: 'POST',
@@ -338,6 +372,29 @@ function ShiftUpdate() {
       <BackLink />
       <h1 className="text-2xl font-bold">{t('shiftUpdate')}</h1>
       {last.data && <p className="text-sm">{t('prefilled', { time: fmt.time(last.data.lastShiftUpdate) })}</p>}
+      <section className={`${card} space-y-3`} aria-labelledby="csv-h">
+        <h2 id="csv-h" className="text-lg font-semibold">{t('csvTitle')}</h2>
+        <p className="text-sm text-stone-700">{t('csvHelp')}</p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={downloadTemplate} className={outline}>{t('csvTemplate')}</button>
+          <label className={`${primary} cursor-pointer has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-amber-600`}>
+            {t('csvUpload')}
+            <input type="file" accept=".csv,text/csv" className="sr-only"
+              onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) readCsv(file) }} />
+          </label>
+        </div>
+        {csv && (
+          <div role="status" className="space-y-1">
+            <p className="font-semibold">{t('csvFilled', { n: csv.filled, name: csv.name })}</p>
+            {csv.errors.length > 0 && (
+              <>
+                <p className="font-semibold text-red-800">{t('csvSkipped', { count: csv.errors.length })}</p>
+                <ul className="list-disc pl-5 text-sm text-red-800">{csv.errors.slice(0, 20).map((x) => <li key={x}>{x}</li>)}</ul>
+              </>
+            )}
+          </div>
+        )}
+      </section>
       {choice('shift', ['morning', 'evening', 'night'], shift, setShift, t('shift'), 'shift_')}
       <fieldset className={`${card} space-y-4`}>
         <legend className="px-1 text-lg font-semibold">{t('beds')}</legend>
@@ -463,7 +520,6 @@ type Candidate = { hospitalId: string; name: string; distanceKm: number; freeOfN
 type Ambulance = { ambulanceId: string; regNo: string; type: 'BLS' | 'ALS' | 'PTV'; status: 'available' | 'onTrip' | 'out'; updatedAt: string }
 
 const input = `min-h-11 w-full rounded-xl border-2 border-stone-300 px-3 ${focus}`
-const outline = `${btn} border-2 border-amber-700 text-amber-900`
 
 function Select({ label, value, options, onChange, prefix = '' }: { label: string; value: string; options: string[]; onChange: (v: string) => void; prefix?: string }) {
   const { t } = useTranslation('hospital')
