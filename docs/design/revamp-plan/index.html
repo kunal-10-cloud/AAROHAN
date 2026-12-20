@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aarohan · UI revamp plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: oklch(96.6% .018 235); --surface: oklch(99.6% .003 235); --sunk: oklch(95.4% .02 235);
+    --text: oklch(25% .045 250); --text-2: oklch(48% .035 248);
+    --rule: oklch(89.5% .025 238); --rule-2: oklch(93.5% .018 238); --rule-strong: oklch(80% .035 240);
+    --accent: oklch(56% .13 238); --accent-strong: oklch(48% .13 240); --accent-soft: oklch(94% .035 232);
+    --ink: oklch(30% .075 250);
+    --crit: oklch(52% .19 25); --crit-soft: oklch(95% .03 25);
+    --warn: oklch(55% .13 65); --warn-soft: oklch(95% .05 80);
+    --ok: oklch(52% .12 155); --ok-soft: oklch(95% .04 155);
+    --shadow: 0 1px 2px oklch(40% .06 240 / .06), 0 4px 14px -6px oklch(45% .08 240 / .10);
+    --r: 12px;
+    font-family: Inter, system-ui, sans-serif; color: var(--text); background: var(--bg);
+    font-feature-settings: "cv11", "ss01";
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; line-height: 1.5; }
+  h1, h2, h3, p { margin: 0; }
+  a { color: var(--accent-strong); }
+  #snow { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .wrap { position: relative; z-index: 1; max-width: 72rem; margin: 0 auto; padding: 28px 20px 80px; display: grid; gap: 28px; }
+  header.top { display: grid; gap: 8px; padding-block: 12px 4px; }
+  .eyebrow { font-size: .8125rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-strong); }
+  h1 { font-size: clamp(1.75rem, 3.4vw, 2.5rem); letter-spacing: -.025em; line-height: 1.15; font-weight: 680; }
+  .lede { font-size: 1.0625rem; color: var(--text-2); max-width: 62ch; }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  nav.toc a { font-size: .875rem; text-decoration: none; padding: 5px 11px; border-radius: 99px; background: var(--surface); border: 1px solid var(--rule); color: var(--text); }
+  nav.toc a:hover { border-color: var(--accent); color: var(--accent-strong); }
+  section { display: grid; gap: 14px; scroll-margin-top: 16px; }
+  section > h2 { font-size: 1.25rem; font-weight: 650; letter-spacing: -.015em; display: flex; gap: 10px; align-items: baseline; }
+  section > h2 .n { font-size: .8125rem; color: var(--accent-strong); font-weight: 600; font-variant-numeric: tabular-nums; }
+  section > p.sub { color: var(--text-2); max-width: 70ch; }
+  .panel { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); box-shadow: var(--shadow); min-width: 0; }
+  .panel > header { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border-bottom: 1px solid var(--rule-2); }
+  .panel > header h3 { font-size: .9375rem; font-weight: 600; }
+  .pad { padding: 12px 14px; }
+  .grid { display: grid; gap: 14px; }
+  .g2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  .g3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+  .muted { color: var(--text-2); } .small { font-size: .875rem; } .tiny { font-size: .8125rem; }
+  .badge { display: inline-flex; align-items: center; padding: 0 7px; min-height: 22px; border-radius: 6px; border: 1px dashed var(--rule-strong); color: var(--text-2); font-size: .75rem; font-weight: 500; white-space: nowrap; }
+
+  /* reference cards */
+  .ref { display: grid; gap: 8px; padding: 12px 14px; text-decoration: none; color: inherit; transition: border-color .14s, transform .14s; }
+  .ref:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .ref b { font-size: .9375rem; font-weight: 600; }
+  .ref .src { font-size: .75rem; color: var(--text-2); }
+  .take { font-size: .875rem; display: grid; gap: 3px; }
+  .take span::before { content: "+ "; color: var(--ok); font-weight: 700; }
+  .take span.skip::before { content: "− "; color: var(--crit); }
+
+  /* tokens */
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+  .sw { border-radius: 10px; border: 1px solid var(--rule); overflow: hidden; background: var(--surface); }
+  .sw i { display: block; height: 52px; }
+  .sw div { padding: 6px 9px; font-size: .75rem; line-height: 1.35; } .sw b { display: block; font-size: .8125rem; font-weight: 600; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 0 9px; border-radius: 99px; font-size: .8125rem; font-weight: 550; border: 1px solid var(--rule); background: var(--surface); white-space: nowrap; }
+  .chip svg { width: 14px; height: 14px; }
+  .chip.crit { background: var(--crit); color: #fff; border-color: transparent; }
+  .chip.warn { background: var(--warn-soft); border-color: color-mix(in oklab, var(--warn) 40%, transparent); } .chip.warn svg { color: var(--warn); }
+  .chip.active { background: var(--accent-soft); border-color: color-mix(in oklab, var(--accent) 35%, transparent); } .chip.active svg { color: var(--accent); }
+  .chip.ok svg { color: var(--ok); }
+  .chip.neutral { background: var(--sunk); border-color: transparent; color: var(--text-2); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--rule-strong); background: var(--surface); color: var(--text); font: inherit; font-size: .9375rem; font-weight: 550; cursor: pointer; transition: background .14s; }
+  .btn:hover { background: var(--sunk); }
+  .btn.primary { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+  .btn.crit { background: var(--crit); border-color: var(--crit); color: #fff; }
+  .btn svg { width: 16px; height: 16px; }
+  table.t { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
+  table.t th, table.t td { text-align: left; padding: 7px 14px; border-bottom: 1px solid var(--rule-2); }
+  table.t thead th { background: var(--sunk); color: var(--text-2); font-weight: 500; font-size: .8125rem; }
+  table.t tr:last-child td { border-bottom: 0; }
+  table.t td.was { color: var(--text-2); text-decoration: line-through; text-decoration-color: var(--rule-strong); }
+  table.t td.now { color: var(--accent-strong); font-weight: 600; }
+  .spacebar { display: inline-block; height: 10px; background: var(--accent); border-radius: 2px; vertical-align: middle; opacity: .7; }
+
+  /* page mocks */
+  .mock { display: grid; gap: 8px; padding: 12px; background: var(--bg); border-radius: 0 0 var(--r) var(--r); }
+  .mock .bar { height: 8px; border-radius: 4px; background: var(--rule); }
+  .mock .blk { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; display: grid; gap: 6px; }
+  .mock .blk.crit { box-shadow: inset 3px 0 0 var(--crit); }
+  .mock .blk.warn { box-shadow: inset 3px 0 0 var(--warn); }
+  .mock .lbl { font-size: .6875rem; color: var(--text-2); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .mock .cols { display: grid; gap: 8px; }
+  .mock .c2 { grid-template-columns: 1.6fr 1fr; } .mock .c4 { grid-template-columns: repeat(4, 1fr); } .mock .c3 { grid-template-columns: repeat(3, 1fr); } .mock .cl { grid-template-columns: 1fr 1.25fr; }
+  .mock .fig { font-size: 1.125rem; font-weight: 650; }
+  .mock .mini-bars { display: flex; gap: 4px; align-items: flex-end; height: 44px; }
+  .mock .mini-bars i { flex: 1; background: color-mix(in oklab, var(--accent) 30%, var(--surface)); border-radius: 2px 2px 0 0; }
+  .plan { display: grid; gap: 4px; padding: 10px 14px 12px; font-size: .875rem; border-top: 1px solid var(--rule-2); }
+  .plan li { margin-left: 16px; }
+  .plan ul { margin: 0; padding: 0; display: grid; gap: 3px; }
+  .status { font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; }
+  .status.done { background: var(--ok-soft); color: var(--ok); } .status.next { background: var(--accent-soft); color: var(--accent-strong); } .status.later { background: var(--sunk); color: var(--text-2); }
+
+  /* time machine demo */
+  .tm-hero { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; align-items: center; padding: 14px; }
+  .tm-hero .big { grid-row: span 2; font-size: 3rem; font-weight: 700; letter-spacing: -.03em; line-height: 1; color: var(--accent-strong); font-variant-numeric: tabular-nums; }
+  .tm-hero .big small { font-size: 1rem; font-weight: 600; color: var(--text-2); letter-spacing: 0; margin-left: 4px; }
+  .tm-hero h3 { font-size: 1.0625rem; font-weight: 650; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--rule-2); }
+  .step { all: unset; cursor: pointer; padding: 10px 14px; display: grid; gap: 2px; border-right: 1px solid var(--rule-2); position: relative; }
+  .step:last-child { border-right: 0; }
+  .step:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .step .k { font-size: .75rem; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: .05em; }
+  .step b { font-size: .9375rem; font-weight: 600; }
+  .step .d { font-size: .8125rem; color: var(--text-2); }
+  .step[aria-current="true"] { background: var(--accent-soft); }
+  .step[aria-current="true"]::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: var(--accent); }
+  .tm-body { display: grid; grid-template-columns: minmax(0, 1fr) 260px; border-top: 1px solid var(--rule-2); }
+  .tm-chart { padding: 12px 14px 10px; display: grid; gap: 8px; min-width: 0; }
+  .tm-chart #chart { width: 100%; height: 210px; display: block; touch-action: none; cursor: ew-resize; }
+  .tm-ctrl { display: flex; align-items: center; gap: 10px; }
+  .tm-ctrl .when { font-size: .875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tm-side { border-left: 1px solid var(--rule-2); padding: 12px 14px; display: grid; gap: 10px; align-content: start; }
+  .tm-side .score { font-size: 2.25rem; font-weight: 700; letter-spacing: -.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .tm-side dl { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; font-size: .875rem; }
+  .tm-side dt { color: var(--text-2); } .tm-side dd { margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+  .meter { height: 6px; border-radius: 3px; background: var(--sunk); overflow: hidden; } .meter i { display: block; height: 100%; border-radius: inherit; transition: width .14s, background .14s; }
+  .problems { display: grid; gap: 6px; font-size: .875rem; margin: 0; padding: 12px 14px 12px 32px; }
+  .problems li::marker { color: var(--crit); }
+  .q { display: grid; gap: 4px; padding: 12px 14px; border-left: 3px solid var(--accent); }
+  .q b { font-size: .9375rem; }
+  footer { color: var(--text-2); font-size: .8125rem; }
+  @media (max-width: 760px) {
+    .tm-body { grid-template-columns: 1fr; } .tm-side { border-left: 0; border-top: 1px solid var(--rule-2); }
+    .steps { grid-template-columns: 1fr; } .step { border-right: 0; border-bottom: 1px solid var(--rule-2); }
+    .mock .c2, .mock .cl { grid-template-columns: 1fr; } .mock .c4 { grid-template-columns: repeat(2, 1fr); }
+    .tm-hero { grid-template-columns: 1fr; } .tm-hero .big { grid-row: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main class="wrap">
+
+<header class="top">
+  <span class="eyebrow">Aarohan · design proposal · 20 Dec 2026</span>
+  <h1>A formal, calm console for winter surges, in ice blue</h1>
+  <p class="lede">This page shows how every staff-facing screen will look and behave before any more code changes. Nothing here is built yet, apart from the two pages marked "done", which you have already seen. Scroll, click and drag: the Time Machine section is interactive.</p>
+  <nav class="toc" aria-label="Sections">
+    <a href="#refs">1 · References</a><a href="#system">2 · Design system</a><a href="#spacing">3 · Spacing</a><a href="#pages">4 · Page plan</a><a href="#tm">5 · Time Machine</a><a href="#motion">6 · Motion</a><a href="#ask">7 · Decisions for you</a>
+  </nav>
+</header>
+
+<section id="refs">
+  <h2><span class="n">01</span>What the references taught us</h2>
+  <p class="sub">I searched Dribbble with the same <code>site:dribbble.com</code> filter the design-inspiration MCP uses; it needs a paid Serper key, which isn't set. The notes below come from each shot's description and tags, not from studying the images, so open the links to judge the visuals yourself. I combined them with the UX research from earlier: Vercel's interface guidelines, GOV.UK's task-list pattern, NHS status tags and GitHub Primer tables.</p>
+  <div class="grid g3">
+    <a class="panel ref" href="https://dribbble.com/shots/15462771-Interaction-for-Bed-Occupancy-Module-in-Hospitals" target="_blank" rel="noopener">
+      <b>Bed occupancy module</b><span class="src">Koru UX Design · Dribbble</span>
+      <span class="take"><span>Colour-coded occupancy that opens into a detail view</span><span>Admitted totals at the top, by date underneath</span><span class="skip">Cost numbers: not for ward staff</span></span>
+    </a>
+    <a class="panel ref" href="https://dribbble.com/shots/25011642-Healthcare-Dashboards-That-Aid-Accurate-Decision-making" target="_blank" rel="noopener">
+      <b>Dashboards that aid decisions</b><span class="src">Koru UX Design · Dribbble</span>
+      <span class="take"><span>Lead with the decision, then the evidence</span><span>One headline sentence above each chart</span></span>
+    </a>
+    <a class="panel ref" href="https://dribbble.com/shots/19182260--Medical-Queue-Management-Dashboard-Concept-Design" target="_blank" rel="noopener">
+      <b>Medical queue management</b><span class="src">Semiflat · Dribbble</span>
+      <span class="take"><span>A queue of upcoming patients with wait time on every row</span><span>No-shows and late items flagged inline</span></span>
+    </a>
+    <a class="panel ref" href="https://dribbble.com/shots/20574399-Medical-Healthcare-Dashboard" target="_blank" rel="noopener">
+      <b>Medical healthcare dashboard</b><span class="src">Tanuj Agarwal / Nickelfox · Dribbble</span>
+      <span class="take"><span>White surfaces with a single blue: the cleanest look in the search</span><span class="skip">Saturated #0067FF: too loud; we use a softer glacier blue</span></span>
+    </a>
+    <a class="panel ref" href="https://dribbble.com/shots/18062385-Patient-Management-Dashboard" target="_blank" rel="noopener">
+      <b>Patient management dashboard</b><span class="src">Galaxy UX Studio · Dribbble</span>
+      <span class="take"><span>A list with a detail panel side by side</span><span class="skip">Patient photos and names: Aarohan shares no personal data</span></span>
+    </a>
+    <a class="panel ref" href="https://dribbble.com/shots/1293010-Date-Select-And-Timeline" target="_blank" rel="noopener">
+      <b>Date select and timeline</b><span class="src">Mike Busby · Dribbble</span>
+      <span class="take"><span>The slider and the timeline are one control</span><span>A range readout updates while you drag</span></span>
+    </a>
+  </div>
+  <p class="tiny muted">More galleries: <a href="https://dribbble.com/tags/hospital-dashboard" target="_blank" rel="noopener">hospital-dashboard</a> · <a href="https://dribbble.com/tags/clinic-dashboard" target="_blank" rel="noopener">clinic-dashboard</a> · <a href="https://dribbble.com/shots/12107985-Hospital-Dashboard-UI-Kit" target="_blank" rel="noopener">Hospital Dashboard UI Kit</a> · <a href="https://dribbble.com/shots/24899734-Medical-Dashboard-for-Effective-Patient-Management-ProvoHeal" target="_blank" rel="noopener">ProvoHeal</a>. The common Dribbble look, with pastel cards, avatars, donut charts and a "Hello, Doctor" greeting, is deliberately left out: it decorates instead of helping someone act at 3 a.m.</p>
+</section>
+
+<section id="system">
+  <h2><span class="n">02</span>Design system: ice blue, formal, one meaning per colour</h2>
+  <div class="grid g2">
+    <div class="panel">
+      <header><h3>Palette</h3><span class="badge">tokens</span></header>
+      <div class="pad swatches">
+        <div class="sw"><i style="background:var(--bg)"></i><div><b>Frost</b>page ground</div></div>
+        <div class="sw"><i style="background:var(--surface)"></i><div><b>Snow</b>panels</div></div>
+        <div class="sw"><i style="background:var(--accent-soft)"></i><div><b>Ice</b>selected, tags</div></div>
+        <div class="sw"><i style="background:var(--accent)"></i><div><b>Glacier</b>links, charts, focus</div></div>
+        <div class="sw"><i style="background:var(--ink)"></i><div><b>Navy ink</b>primary buttons</div></div>
+        <div class="sw"><i style="background:var(--text)"></i><div><b>Text</b>body</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <header><h3>Status: always an icon and a word, never colour alone</h3></header>
+      <div class="pad" style="display:grid;gap:10px">
+        <div class="row">
+          <span class="chip crit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>Act now</span>
+          <span class="chip warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>Watch</span>
+          <span class="chip active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>In transit</span>
+          <span class="chip ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>OK</span>
+          <span class="chip neutral">Closed</span>
+        </div>
+        <p class="small muted">Red appears only for an SOS waiting or capacity past 100%. Everything else stays blue or neutral, so red keeps its meaning: no alarm fatigue.</p>
+        <div class="row">
+          <button class="btn primary">Shift update</button><button class="btn">New transfer</button><button class="btn crit">Acknowledge</button>
+        </div>
+        <p class="tiny muted">Type: Inter with Noto Sans Devanagari, 16px body, tabular figures for every number. Panels have a 12px radius, a hairline border and a soft blue shadow; no paper texture, no thick borders.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="spacing">
+  <h2><span class="n">03</span>Spacing: one tight scale everywhere</h2>
+  <p class="sub">Every gap comes from a single 4-based scale (4 · 8 · 12 · 14 · 16 · 20). Pages fit about 30% more on screen, and on phones every button and tap target stays 48px.</p>
+  <div class="panel">
+    <table class="t">
+      <thead><tr><th>Where</th><th>Before</th><th>After</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>Page padding (desktop)</td><td class="was">28 / 40px</td><td class="now">20 / 28px</td><td><span class="spacebar" style="width:28px"></span></td></tr>
+        <tr><td>Gap between panels</td><td class="was">24px</td><td class="now">14px</td><td><span class="spacebar" style="width:14px"></span></td></tr>
+        <tr><td>Panel header height</td><td class="was">56px</td><td class="now">44px</td><td><span class="spacebar" style="width:44px"></span></td></tr>
+        <tr><td>Panel inner padding</td><td class="was">16px</td><td class="now">12 / 14px</td><td><span class="spacebar" style="width:14px"></span></td></tr>
+        <tr><td>Table and queue rows</td><td class="was">10–12 / 16px</td><td class="now">8–9 / 14px</td><td><span class="spacebar" style="width:9px"></span></td></tr>
+        <tr><td>Page title</td><td class="was">30px</td><td class="now">26px</td><td><span class="spacebar" style="width:26px"></span></td></tr>
+        <tr><td>Big numbers</td><td class="was">36px</td><td class="now">30px</td><td><span class="spacebar" style="width:30px"></span></td></tr>
+        <tr><td>Sidebar link height</td><td class="was">40px</td><td class="now">36px</td><td><span class="spacebar" style="width:36px"></span></td></tr>
+        <tr><td>Buttons (desktop / phone)</td><td class="was">44 / 48px</td><td class="now">38 / 48px</td><td><span class="spacebar" style="width:38px"></span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="pages">
+  <h2><span class="n">04</span>Page-by-page plan</h2>
+  <p class="sub">Every hospital page lives inside one shell: a sidebar on desktop, and tabs plus a "More" menu on phones. Each list opens into a detail panel, and the selection is kept in the URL.</p>
+  <div class="grid g2">
+
+    <div class="panel">
+      <header><h3>Today (dashboard)</h3><span class="status done">done · approve</span></header>
+      <div class="mock">
+        <div class="blk crit"><span class="lbl">Needs action</span><div class="bar" style="width:70%"></div><div class="bar" style="width:55%"></div></div>
+        <div class="cols c4"><div class="blk"><span class="lbl">Beds</span><span class="fig">113</span></div><div class="blk"><span class="lbl">Children</span><span class="fig">9</span></div><div class="blk"><span class="lbl">ICU</span><span class="fig">7</span></div><div class="blk"><span class="lbl">O₂</span><span class="chip ok" style="min-height:20px">OK</span></div></div>
+        <div class="cols c2"><div class="blk"><span class="lbl">Bed load · 7 days</span><div class="mini-bars"><i style="height:60%"></i><i style="height:66%"></i><i style="height:70%"></i><i style="height:82%"></i><i style="height:78%"></i><i style="height:74%"></i><i style="height:69%"></i></div></div><div class="blk"><span class="lbl">Admissions</span><div class="bar"></div><div class="bar" style="width:60%"></div></div></div>
+      </div>
+      <div class="plan"><ul><li>The work queue comes first, then capacity, then the forecast</li><li>One headline sentence above the chart</li></ul></div>
+    </div>
+
+    <div class="panel">
+      <header><h3>Area risk</h3><span class="status done">done · approve</span></header>
+      <div class="mock">
+        <div class="cols c3"><div class="blk"><span class="lbl">Danger tonight</span><span class="fig" style="color:var(--crit)">12</span></div><div class="blk"><span class="lbl">Registered</span><span class="fig">199</span></div><div class="blk"><span class="lbl">Admissions</span><span class="fig">+3%</span></div></div>
+        <div class="cols c2"><div class="blk"><span class="lbl">Who is at risk tonight</span><div class="bar" style="background:linear-gradient(90deg,var(--crit) 0 30%,color-mix(in oklab,var(--accent) 35%,var(--surface)) 30% 60%,var(--rule) 60%)"></div><div class="bar" style="background:linear-gradient(90deg,var(--crit) 0 12%,color-mix(in oklab,var(--accent) 35%,var(--surface)) 12% 48%,var(--rule) 48%)"></div></div><div class="blk"><span class="lbl">Illness outlook</span><svg viewBox="0 0 96 28" height="26"><polyline points="0,24 24,22 40,6 56,16 96,16" fill="none" stroke="var(--accent)" stroke-width="2"/></svg></div></div>
+      </div>
+      <div class="plan"><ul><li>Groups are ranked by danger, each with a bar showing how many are in danger out of how many registered</li><li>Groups under 5 people are hidden for privacy (striped bar)</li></ul></div>
+    </div>
+
+    <div class="panel">
+      <header><h3>SOS and Transfers</h3><span class="status next">next</span></header>
+      <div class="mock">
+        <div class="cols cl"><div style="display:grid;gap:6px"><div class="blk crit"><div class="bar" style="width:80%"></div></div><div class="blk warn"><div class="bar" style="width:65%"></div></div><div class="blk"><div class="bar" style="width:50%"></div></div></div><div class="blk"><span class="lbl">Detail</span><div class="bar"></div><div class="bar" style="width:70%"></div><div class="row"><span class="btn crit" style="min-height:26px;font-size:.75rem">Acknowledge</span></div></div></div>
+      </div>
+      <div class="plan"><ul><li>List and detail side by side; the oldest wait is shown in red</li><li>Tighter rows; the timer turns amber at 5 minutes and red at 15</li><li>Decline and Cancel ask for confirmation in a dialog</li></ul></div>
+    </div>
+
+    <div class="panel">
+      <header><h3>Shift update</h3><span class="status next">next</span></header>
+      <div class="mock">
+        <div class="blk"><span class="lbl">Sections · 2 of 6 checked</span><div class="row"><span class="chip ok" style="min-height:20px">Beds</span><span class="chip ok" style="min-height:20px">ICU</span><span class="chip neutral" style="min-height:20px">Oxygen</span><span class="chip neutral" style="min-height:20px">Staff</span></div></div>
+        <div class="blk"><span class="lbl">Beds · General free</span><div class="row"><span class="btn" style="min-height:26px">−</span><b>38</b><span class="btn" style="min-height:26px">+</span><span class="tiny muted">last shift 37</span></div></div>
+      </div>
+      <div class="plan"><ul><li>A checklist hub, a page per section, then a review page</li><li>Big changes need a tick to confirm; drafts survive a reload</li></ul></div>
+    </div>
+
+    <div class="panel">
+      <header><h3>Ambulances</h3><span class="status next">next</span></header>
+      <div class="mock">
+        <div class="cols c3"><div class="blk"><span class="lbl">Available</span><span class="fig">1</span></div><div class="blk"><span class="lbl">On a trip</span><span class="fig">1</span></div><div class="blk"><span class="lbl">Out</span><span class="fig">0</span></div></div>
+        <div class="blk"><div class="row" style="justify-content:space-between"><b class="small">UP78 AB 1234</b><span class="row" style="gap:4px"><span class="chip active" style="min-height:20px">Available</span><span class="chip neutral" style="min-height:20px">Trip</span></span></div></div>
+      </div>
+      <div class="plan"><ul><li>Status changes with one tap and updates instantly</li><li>Adding an ambulance opens a dialog</li></ul></div>
+    </div>
+
+    <div class="panel">
+      <header><h3>Citizen, district and landing</h3><span class="status later">after this</span></header>
+      <div class="pad small muted">The same tokens and spacing, rolled out area by area once the hospital side is signed off. The landing page stays separate, as you asked.</div>
+    </div>
+  </div>
+</section>
+
+<section id="tm">
+  <h2><span class="n">05</span>Time Machine: from a chart to a story</h2>
+  <div class="grid g2">
+    <div class="panel">
+      <header><h3>Why it fails today</h3></header>
+      <ol class="problems">
+        <li>It leaves the hospital console for a different layout, so staff lose their navigation.</li>
+        <li>The point, "we would have warned 43 hours early", is small text inside a box.</li>
+        <li>The hourly line zigzags every night; the day-to-day trend is hard to read over muddy bands.</li>
+        <li>Play, restart, slider and two "jump to" buttons are four separate controls below the chart.</li>
+        <li>The "at this hour" readout is a scroll away from the cursor that drives it.</li>
+      </ol>
+    </div>
+    <div class="panel">
+      <header><h3>What changes</h3></header>
+      <ol class="problems" style="list-style:none;padding-left:14px">
+        <li>✓ Lives inside the console shell, with the same sidebar as every other page.</li>
+        <li>✓ Leads with the answer: lead time as the hero number, in one sentence.</li>
+        <li>✓ Three story steps (Before → Warning → Worst hour) that jump the replay.</li>
+        <li>✓ The chart is the scrubber: drag anywhere on it. Play sits next to it.</li>
+        <li>✓ The readout stays beside the chart and updates as you drag.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="panel" id="tm-demo">
+    <div class="tm-hero">
+      <span class="big" id="lead">43<small>h</small></span>
+      <h3>Aarohan would have warned Kanpur Nagar 43 hours before the worst hour.</h3>
+      <p class="small muted">North India cold wave and dense fog · 5–20 Jan 2024 · <span class="badge">replay · real weather</span></p>
+    </div>
+    <div class="steps" role="tablist" aria-label="Story">
+      <button class="step" data-at="130" role="tab"><span class="k">1 · Before</span><b>Risk building</b><span class="d">10 Jan · cold nights, fog</span></button>
+      <button class="step" data-at="173" role="tab"><span class="k">2 · Warning</span><b>Alert sent</b><span class="d">12 Jan, 5:00 am</span></button>
+      <button class="step" data-at="216" role="tab"><span class="k">3 · Worst hour</span><b>Score 92</b><span class="d">14 Jan, 12:00 am</span></button>
+    </div>
+    <div class="tm-body">
+      <div class="tm-chart">
+        <svg id="chart" viewBox="0 0 1000 210" preserveAspectRatio="none" role="slider" tabindex="0" aria-label="Replay position" aria-valuemin="0" aria-valuemax="359"></svg>
+        <div class="tm-ctrl">
+          <button class="btn primary" id="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg><span>Play</span></button>
+          <span class="when" id="when"></span>
+          <span class="tiny muted" style="margin-left:auto">Drag on the chart, or use ← →</span>
+        </div>
+      </div>
+      <aside class="tm-side" aria-live="polite">
+        <span class="tiny muted">Risk score at this hour</span>
+        <span class="score" id="score">0</span>
+        <div class="meter"><i id="meter"></i></div>
+        <span id="lvl" class="chip"></span>
+        <dl><dt>Main hazard</dt><dd id="haz"></dd><dt>Feels like</dt><dd id="chill"></dd><dt>Visibility</dt><dd id="vis"></dd><dt>AQI</dt><dd id="aqi"></dd></dl>
+      </aside>
+    </div>
+  </div>
+  <p class="tiny muted">Demo data shaped like the real replay. The built version uses the actual <code>/replay</code> API, with an event picker and district picker in the page header.</p>
+</section>
+
+<section id="motion">
+  <h2><span class="n">06</span>Motion rules</h2>
+  <div class="grid g3">
+    <div class="panel pad"><b class="small">Snowfall</b><p class="small muted">Faint, slow, at most 70 flakes, always behind the panels. Pauses in background tabs and is off when the device asks for reduced motion. This page uses the same effect.</p></div>
+    <div class="panel pad"><b class="small">State changes only</b><p class="small muted">140ms fades for hover, select and open. Numbers never animate on the working screens, because staff read them, they don't watch them.</p></div>
+    <div class="panel pad"><b class="small">Story motion is allowed</b><p class="small muted">Time Machine replay and the landing page may animate, since they are meant to be watched.</p></div>
+  </div>
+</section>
+
+<section id="ask">
+  <h2><span class="n">07</span>Decisions I need from you</h2>
+  <div class="grid g2">
+    <div class="panel q"><b>1. Snow everywhere, or only on calm pages?</b><span class="small muted">My recommendation: keep it on all pages but this faint. If triage staff find it distracting, limit it to login, Time Machine and landing.</span></div>
+    <div class="panel q"><b>2. Approve Today and Area risk as built?</b><span class="small muted">Live at 127.0.0.1:5181/hospital and /hospital/nearby.</span></div>
+    <div class="panel q"><b>3. Time Machine inside the hospital console?</b><span class="small muted">It is also used by district and citizen roles; each area would show it in its own shell.</span></div>
+    <div class="panel q"><b>4. Order after that</b><span class="small muted">Proposed: Time Machine → SOS/Transfers → Shift update → Ambulances → district → citizen.</span></div>
+  </div>
+</section>
+
+<footer>Generated for alignment only. No code was changed while making this page.</footer>
+</main>
+
+<script>
+// ---- snowfall (same behaviour as the app) ----
+(() => {
+  const cv = document.getElementById('snow'), ctx = cv.getContext('2d')
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const dpr = Math.min(devicePixelRatio || 1, 2); let w, h, raf, last = performance.now()
+  const size = () => { w = innerWidth; h = innerHeight; cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0) }
+  size(); addEventListener('resize', size)
+  const fl = Array.from({ length: Math.min(70, Math.round(w * h / 26000)) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: .8 + Math.random() * 2.2, v: 10 + Math.random() * 22, p: Math.random() * 6.28 }))
+  const tick = (now) => {
+    const dt = Math.min(.05, (now - last) / 1000); last = now
+    ctx.clearRect(0, 0, w, h); ctx.fillStyle = 'oklch(78% .06 230 / .55)'; ctx.beginPath()
+    for (const f of fl) { f.p += dt * .8; f.y += f.v * dt; f.x += Math.sin(f.p) * f.r * 6 * dt; if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w } ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r, 0, 6.283) }
+    ctx.fill(); raf = requestAnimationFrame(tick)
+  }
+  const vis = () => { cancelAnimationFrame(raf); if (!document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick) } }
+  document.addEventListener('visibilitychange', vis); vis()
+})();
+
+// ---- Time Machine demo ----
+(() => {
+  const N = 360, W = 1000, H = 210, TOP = 14, BOT = 22, WARN = 173, PEAK = 216
+  const start = Date.UTC(2024, 0, 4, 18, 30) // 5 Jan 00:00 IST
+  // Deterministic demo series: nightly cold-and-fog cycle on top of a rising, then easing, trend.
+  const trend = (i) => 30 + 45 * Math.exp(-((i - 222) ** 2) / (2 * 70 ** 2))
+  const hours = Array.from({ length: N }, (_, i) => {
+    const hod = i % 24, night = Math.max(0, Math.cos(((hod - 3) / 24) * 2 * Math.PI))
+    const s = Math.round(Math.min(98, Math.max(5, trend(i) * (0.55 + 0.6 * night) + 6 * Math.sin(i * 1.7))))
+    return { s, chill: Math.round(9 - night * 6 - (trend(i) - 30) / 9), vis: +(night > .6 ? Math.max(.05, 3 - trend(i) / 26) : 6 + 4 * (1 - night)).toFixed(1), aqi: Math.round(140 + trend(i) * 2.2 + night * 40) }
+  })
+  hours[PEAK].s = 92
+  const lvl = (s) => s >= 75 ? ['danger', 'Danger', 'crit'] : s >= 50 ? ['high', 'High', 'warn'] : s >= 25 ? ['caution', 'Caution', 'active'] : ['safe', 'Safe', 'ok']
+  const col = { crit: 'var(--crit)', warn: 'var(--warn)', active: 'var(--accent)', ok: 'var(--ok)' }
+  const x = (i) => (i / (N - 1)) * W, y = (s) => TOP + (1 - s / 100) * (H - TOP - BOT)
+  const svg = document.getElementById('chart'), NS = 'http://www.w3.org/2000/svg'
+  const el = (t, a, p = svg) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e }
+  // danger zone, thresholds
+  el('rect', { x: 0, y: y(100), width: W, height: y(75) - y(100), fill: 'var(--crit-soft)' })
+  for (const v of [25, 50, 75]) el('line', { x1: 0, x2: W, y1: y(v), y2: y(v), stroke: 'var(--rule)', 'stroke-dasharray': '3 4', 'vector-effect': 'non-scaling-stroke' })
+  // daily-max envelope (the trend you should read) + faint hourly line (the detail)
+  const days = []; for (let d = 0; d < N / 24; d++) { const sl = hours.slice(d * 24, d * 24 + 24); days.push([d * 24 + 12, Math.max(...sl.map((h) => h.s))]) }
+  const area = `M0,${y(0)} L0,${y(days[0][1])} ` + days.map(([i, s]) => `L${x(i)},${y(s)}`).join(' ') + ` L${W},${y(days.at(-1)[1])} L${W},${y(0)} Z`
+  el('path', { d: area, fill: 'color-mix(in oklab, var(--accent) 14%, transparent)' })
+  el('polyline', { points: hours.map((h, i) => `${x(i)},${y(h.s)}`).join(' '), fill: 'none', stroke: 'color-mix(in oklab, var(--accent) 45%, transparent)', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke' })
+  el('polyline', { points: days.map(([i, s]) => `${x(i)},${y(s)}`).join(' '), fill: 'none', stroke: 'var(--accent-strong)', 'stroke-width': 2.25, 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke' })
+  // day ticks
+  for (let d = 0; d < N / 24; d += 2) { const t = el('text', { x: x(d * 24) + 2, y: H - 6, 'font-size': 11, fill: 'var(--text-2)' }); t.textContent = new Date(start + d * 864e5).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }) }
+  // markers
+  const mark = (i, c, label) => { el('line', { x1: x(i), x2: x(i), y1: TOP, y2: H - BOT, stroke: c, 'stroke-width': 1.5, 'stroke-dasharray': '4 3', 'vector-effect': 'non-scaling-stroke' }); const t = el('text', { x: x(i) + 5, y: TOP + 10, 'font-size': 11, 'font-weight': 600, fill: c }); t.textContent = label }
+  mark(WARN, 'var(--accent-strong)', 'Warning'); mark(PEAK, 'var(--crit)', 'Worst hour')
+  // lead-time bracket
+  el('line', { x1: x(WARN), x2: x(PEAK), y1: TOP + 20, y2: TOP + 20, stroke: 'var(--accent-strong)', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke' })
+  const lt = el('text', { x: (x(WARN) + x(PEAK)) / 2, y: TOP + 33, 'font-size': 11, 'text-anchor': 'middle', fill: 'var(--accent-strong)', 'font-weight': 600 }); lt.textContent = '43 h'
+  // cursor
+  const shade = el('rect', { x: 0, y: TOP, width: 0, height: H - TOP - BOT, fill: 'color-mix(in oklab, var(--accent) 6%, transparent)' })
+  const cur = el('line', { y1: TOP, y2: H - BOT, stroke: 'var(--text)', 'stroke-width': 1.25, 'vector-effect': 'non-scaling-stroke' })
+  const dot = el('circle', { r: 5, stroke: 'var(--surface)', 'stroke-width': 2 })
+  const $ = (id) => document.getElementById(id)
+  const HAZ = ['Cold', 'Fog', 'Air', 'Cold', 'CO (heaters)']
+  let i = 130, playing = false, raf, acc = 0, prev = 0
+  const set = (n) => {
+    i = Math.max(0, Math.min(N - 1, Math.round(n))); const h = hours[i], [, name, tone] = lvl(h.s)
+    shade.setAttribute('width', x(i)); cur.setAttribute('x1', x(i)); cur.setAttribute('x2', x(i)); dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(h.s)); dot.setAttribute('fill', col[tone])
+    $('score').textContent = h.s; $('meter').style.width = h.s + '%'; $('meter').style.background = col[tone]
+    $('lvl').className = 'chip ' + tone; $('lvl').textContent = name
+    $('haz').textContent = HAZ[(i >> 4) % HAZ.length]; $('chill').textContent = h.chill + ' °C'; $('vis').textContent = h.vis + ' km'; $('aqi').textContent = h.aqi
+    $('when').textContent = new Date(start + i * 36e5).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })
+    svg.setAttribute('aria-valuenow', i); svg.setAttribute('aria-valuetext', `${$('when').textContent}, score ${h.s}, ${name}`)
+    document.querySelectorAll('.step').forEach((b) => b.setAttribute('aria-current', String(i >= +b.dataset.at && i < (+b.nextElementSibling?.dataset.at || N))))
+  }
+  const toIdx = (e) => { const r = svg.getBoundingClientRect(); return ((e.clientX - r.left) / r.width) * (N - 1) }
+  svg.addEventListener('pointerdown', (e) => { stop(); svg.setPointerCapture(e.pointerId); set(toIdx(e)) })
+  svg.addEventListener('pointermove', (e) => { if (svg.hasPointerCapture(e.pointerId)) set(toIdx(e)) })
+  svg.addEventListener('keydown', (e) => { const k = { ArrowRight: 1, ArrowLeft: -1, PageUp: 24, PageDown: -24 }[e.key]; if (k) { e.preventDefault(); stop(); set(i + k) } })
+  document.querySelectorAll('.step').forEach((b) => b.addEventListener('click', () => { stop(); set(+b.dataset.at) }))
+  const btn = $('play')
+  const stop = () => { playing = false; cancelAnimationFrame(raf); btn.querySelector('span').textContent = 'Play'; btn.querySelector('svg').innerHTML = '<path d="M7 4v16l13-8z"/>' }
+  const loop = (t) => { acc += (t - prev) / 1000 * 18; prev = t; if (acc >= 1) { set(i + Math.floor(acc)); acc %= 1 } if (i >= N - 1) return stop(); raf = requestAnimationFrame(loop) }
+  btn.addEventListener('click', () => { if (playing) return stop(); if (i >= N - 1) set(0); playing = true; btn.querySelector('span').textContent = 'Pause'; btn.querySelector('svg').innerHTML = '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>'; prev = performance.now(); raf = requestAnimationFrame(loop) })
+  set(i)
+})();
+</script>
+</body>
+</html>

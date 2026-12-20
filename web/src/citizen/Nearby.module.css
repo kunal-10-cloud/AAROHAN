@@ -1,0 +1,35 @@
+.card { display: grid; gap: var(--gap-4); }
+.head { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-2); }
+.mapWrap { position: relative; border-radius: var(--radius-control); overflow: hidden; border: 1px solid var(--border-subtle); }
+.map { block-size: 240px; }
+@media (min-width: 768px) { .map { block-size: 300px; } }
+.me { inline-size: 16px; block-size: 16px; border-radius: 50%; background: var(--accent-strong); border: 3px solid var(--surface); box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 30%, transparent); }
+.hosp { inline-size: 12px; block-size: 12px; border-radius: 50%; background: var(--pin); border: 2px solid var(--surface); box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); }
+.banner { position: absolute; inset-inline: var(--gap-3); bottom: var(--gap-3); display: flex; align-items: center; gap: var(--gap-3);
+  padding: var(--gap-3) var(--gap-4); border-radius: var(--radius-control); background: var(--surface-raised); box-shadow: var(--shadow-floating);
+  border-inline-start: 4px solid var(--tone); }
+.bannerIcon { display: grid; place-items: center; inline-size: 40px; block-size: 40px; flex-shrink: 0; border-radius: 50%;
+  color: var(--tone); background: color-mix(in oklab, var(--tone) 14%, transparent); }
+.bannerText { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--gap-2); font-size: var(--text-sm); line-height: 1.35; }
+.bannerNum { font-family: var(--font-display); font-size: var(--text-3xl, 1.875rem); font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; color: var(--foreground); }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-2); margin: 0; }
+@media (min-width: 768px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.stats > div { display: grid; gap: var(--gap-1); padding: var(--gap-3); border-radius: var(--radius-control); background: var(--surface-muted); }
+.stats dt { display: flex; align-items: center; gap: var(--gap-1); font-size: var(--text-xs); color: var(--text-secondary); }
+.stats dd { margin: 0; font-size: var(--text-lg); font-weight: 500; font-variant-numeric: tabular-nums; }
+.tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-2); }
+@media (min-width: 1024px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tile { display: grid; gap: var(--gap-2); align-content: start; justify-items: start; padding: var(--gap-4); border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface);
+  border-block-start: 3px solid var(--tone); }
+.tileLabel { display: flex; align-items: center; gap: var(--gap-1); font-size: var(--text-sm); color: var(--text-secondary); }
+.tileValue { font-family: var(--font-display); font-size: var(--text-3xl, 1.875rem); font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+.hero { display: grid; grid-template-columns: auto 1fr; gap: var(--gap-3) var(--gap-4); align-items: center; padding: var(--gap-4) var(--gap-4);
+  border-radius: var(--radius-panel); background: color-mix(in oklab, var(--tone) 12%, var(--surface)); border: 1px solid color-mix(in oklab, var(--tone) 35%, transparent); }
+.heroIcon { display: grid; place-items: center; inline-size: 48px; block-size: 48px; border-radius: 50%; background: var(--tone); color: var(--surface); }
+.heroTitle { margin: 0; font-size: var(--text-lg); font-weight: 500; line-height: 1.3; }
+.heroWhy { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); }
+.heroAct { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--gap-2); }
+@media (min-width: 768px) { .hero { grid-template-columns: auto 1fr auto; } .heroAct { grid-column: auto; } }
+/* OSM tiles are light only; dim them in dark mode so the map sits in the theme */
+:global(:root[data-theme="dark"]) .map :global(.maplibregl-canvas) { filter: invert(0.92) hue-rotate(180deg) brightness(0.9); }
+.family { display: grid; gap: var(--gap-3); list-style: none; margin: 0; padding: 0; }
