@@ -43,7 +43,7 @@ export default function Layout() {
   }
 
   // The hospital console brings its own shell (sidebar on desktop, tabs on phone).
-  if (area === 'hospital' && pathname.startsWith('/hospital')) return <Outlet />
+  if ((area === 'hospital' && pathname.startsWith('/hospital')) || (area === 'citizen' && pathname.startsWith('/citizen')) || (area === 'admin' && pathname.startsWith('/admin'))) return <Outlet />
 
   return (
     <div className={l.shell}>

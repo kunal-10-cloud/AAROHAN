@@ -4,7 +4,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
-  Ambulance, ArrowLeftRight, Bell, ClipboardList, Clock, Languages, BedDouble, LayoutDashboard, LogOut, Menu, Moon, ShieldCheck, Siren, Sun, UserRound, Users, X,
+  ArrowLeftRight, Bell, ClipboardList, Clock, Languages, BedDouble, LayoutDashboard, LogOut, Menu, Moon, ShieldCheck, Siren, Sun, UserRound, Users, X,
 } from 'lucide-react'
 import { THEME_KEY } from '@/theme/kit'
 import { LANGS } from '../shared/i18n'
@@ -12,7 +12,8 @@ import { clearSession, getSession } from '../shared/auth'
 import { useNoteCount } from '../shared/Notifications'
 import { STALE_MS, hid, isOpenSos, useHospital, useSos, useTransfers } from './ui'
 
-type Item = { to: string; label: string; icon: typeof Siren; end?: boolean; count?: number; tone?: 'crit' }
+export type Item = { to: string; label: string; icon: typeof Siren; end?: boolean; count?: number; tone?: 'crit' }
+export type Nav = { main: Item[]; more: Item[]; groups: [string, Item[]][] }
 const ic = { size: 20, strokeWidth: 1.75, 'aria-hidden': true } as const
 
 function useNav() {
@@ -31,7 +32,6 @@ function useNav() {
     { to: '/hospital/sos', label: t('x.nav.sos'), icon: Siren, count: open || undefined, tone: 'crit' },
     { to: '/hospital/transfers', label: t('x.nav.transfers'), icon: ArrowLeftRight, count: waiting || undefined },
     { to: '/hospital/update', label: t('x.nav.update'), icon: ClipboardList, count: due ? 1 : undefined },
-    { to: '/hospital/ambulances', label: t('x.nav.fleet'), icon: Ambulance },
     { to: '/hospital/nearby', label: t('x.nav.area'), icon: Users },
   ]
   const more: Item[] = [
@@ -42,7 +42,7 @@ function useNav() {
   const by = (...to: string[]) => to.map((x) => [...main, ...more].find((i) => i.to === x)!).filter(Boolean)
   const groups: [string, Item[]][] = [
     [t('x.grp.overview'), by('/hospital', '/hospital/infrastructure')],
-    [t('x.grp.emergency'), by('/hospital/sos', '/hospital/transfers', '/hospital/ambulances')],
+    [t('x.grp.emergency'), by('/hospital/sos', '/hospital/transfers')],
     [t('x.grp.capacity'), by('/hospital/update', '/hospital/nearby')],
     [t('x.grp.insights'), by('/timemachine')],
     ...(admin ? [[t('x.grp.admin'), by('/approvals')] as [string, Item[]]] : []),
@@ -120,8 +120,15 @@ function Prefs({ onDone }: { onDone?: () => void }) {
 }
 
 export default function Shell({ children }: { children: ReactNode }) {
+  const nav = useNav()
+  const name = nav.hospital?.name ?? hid()
+  return <ConsoleShell nav={nav} home="/hospital" title={name} subtitle={name}>{children}</ConsoleShell>
+}
+
+/** The one app shell for every signed-in area (hospital, citizen, admin): sidebar on desktop, top bar and bottom tabs on phone. */
+export function ConsoleShell({ nav, home, title, subtitle, children }: { nav: Nav; home: string; title: string; subtitle: string; children: ReactNode }) {
   const { t, i18n } = useTranslation('hospital')
-  const { main, more, groups, hospital } = useNav()
+  const { main, more, groups } = nav
   const signOut = useSignOut()
   const unread = useNoteCount(true)
   const loc = useLocation()
@@ -135,7 +142,7 @@ export default function Shell({ children }: { children: ReactNode }) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [sheet])
-  const name = hospital?.name ?? hid()
+  const name = title
   const link = (x: Item) => (
     <NavLink key={x.to} to={x.to} end={x.end} className="hx-navlink">
       <x.icon {...ic} />{x.label}<Count n={x.count} tone={x.tone} />
@@ -149,9 +156,9 @@ export default function Shell({ children }: { children: ReactNode }) {
       <a href="#hx-main" className="hx-sr" style={{ position: 'absolute' }}>{t('x.skip')}</a>
       <Snow />
       <aside className="hx-side" aria-label={t('x.nav.label')}>
-        <Link to="/hospital" className="hx-brand">
+        <Link to={home} className="hx-brand">
           <span className="hx-logo" aria-hidden>आ</span>
-          <span style={{ minInlineSize: 0 }}><b>{t('appName', { ns: 'translation' })}</b><small title={name}>{name}</small></span>
+          <span style={{ minInlineSize: 0 }}><b>{t('appName', { ns: 'translation' })}</b><small title={subtitle}>{subtitle}</small></span>
         </Link>
         <nav aria-label={t('x.nav.label')} className="hx-sidenav">
           {groups.map(([label, items]) => (
@@ -169,7 +176,7 @@ export default function Shell({ children }: { children: ReactNode }) {
       </aside>
 
       <header className="hx-topbar">
-        <Link to="/hospital" className="hx-brand">
+        <Link to={home} className="hx-brand">
           <span className="hx-logo" aria-hidden>आ</span>
           <span style={{ minInlineSize: 0 }}><b style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxInlineSize: '52vw' }}>{name}</b></span>
         </Link>
