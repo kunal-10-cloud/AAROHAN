@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
-Description: Aarohan backend (us-east-1). Tables here are also created locally by scripts/local_tables.py.
+Description: Aarohan backend (ap-south-1, D-51). Tables here are also created locally by scripts/local_tables.py.
 
 Parameters:
   Env:
@@ -14,6 +14,8 @@ Parameters:
 
 Globals:
   Function:
+    # Every role this stack creates carries this boundary; the GitHub deploy role may only create roles that do.
+    PermissionsBoundary: !Sub "arn:aws:iam::${AWS::AccountId}:policy/aarohan-boundary"
     Runtime: python3.12
     Architectures: [arm64]
     Timeout: 15
@@ -51,10 +53,23 @@ Resources:
       CodeUri: ../services/devlogin/
       Handler: app.handler
       Layers: [!Ref CoreLayer]
+      MemorySize: 256  # scrypt password hashing needs ~16 MB and is CPU-bound
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref CredentialsTable }
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem]  # the approved role, at sign-in
+              Resource: !GetAtt UsersTable.Arn
       Events:
         DevLogin:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Path: /dev/login, Method: GET }
+        Register:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /auth/register, Method: POST }
+        Login:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /auth/login, Method: POST }
 
   HealthFunction:
     Type: AWS::Serverless::Function
@@ -81,7 +96,8 @@ Resources:
       Events:
         Hourly:
           Type: ScheduleV2
-          Properties: { ScheduleExpression: "cron(5 * * * ? *)" }
+          Properties: { ScheduleExpression: "cron(5 * * * ? *)",
+                        PermissionsBoundary: !Sub "arn:aws:iam::${AWS::AccountId}:policy/aarohan-boundary" }
 
   RiskFunction:  # Phase 2 risk + Phase 1 readings API + "How we score"
     Type: AWS::Serverless::Function
@@ -122,6 +138,7 @@ Resources:
       Layers: [!Ref CoreLayer]
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref HouseholdsTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref DocumentsTable }
         - Statement:
             - Effect: Allow
               Action: [dynamodb:GetItem, dynamodb:UpdateItem]
@@ -151,6 +168,18 @@ Resources:
         DeleteMember:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Path: "/households/{householdId}/members/{memberId}", Method: DELETE }
+        ListDocuments:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/households/{householdId}/documents", Method: GET }
+        UploadDocument:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/households/{householdId}/documents", Method: POST }
+        GetDocument:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/households/{householdId}/documents/{documentId}", Method: GET }
+        DeleteDocument:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/households/{householdId}/documents/{documentId}", Method: DELETE }
 
   HospitalsFunction:  # Phase 11 hospital list + shift update
     Type: AWS::Serverless::Function
@@ -232,6 +261,28 @@ Resources:
       KeySchema:
         - { AttributeName: householdId, KeyType: HASH }
         - { AttributeName: sk, KeyType: RANGE }
+
+  DocumentsTable:  # members' medical documents; encrypted at rest (DynamoDB default)
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "aarohan-${Env}-Documents"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: householdId, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: householdId, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+
+  CredentialsTable:  # email -> password hash; only DevLoginFunction can read it
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "aarohan-${Env}-Credentials"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: email, AttributeType: S }
+      KeySchema:
+        - { AttributeName: email, KeyType: HASH }
 
   UsersTable:
     Type: AWS::DynamoDB::Table
@@ -431,6 +482,8 @@ Resources:
         - DynamoDBReadPolicy: { TableName: !Ref HospitalsTable }
         - DynamoDBReadPolicy: { TableName: !Ref HospitalSnapshotTable }
         - DynamoDBReadPolicy: { TableName: !Ref SosTable }
+        - DynamoDBReadPolicy: { TableName: !Ref SurgeForecastTable }  # surge alerts on the overview
+        - DynamoDBReadPolicy: { TableName: !Ref TransfersTable }
       Events:
         Overview:
           Type: HttpApi
@@ -465,7 +518,8 @@ Resources:
       Events:
         EveryMinute:
           Type: ScheduleV2
-          Properties: { ScheduleExpression: "rate(1 minute)" }
+          Properties: { ScheduleExpression: "rate(1 minute)",
+                        PermissionsBoundary: !Sub "arn:aws:iam::${AWS::AccountId}:policy/aarohan-boundary" }
 
   TriageFunction:  # Phase 8c X-05: child symptom triage, fixed rules, stores nothing
     Type: AWS::Serverless::Function
@@ -498,7 +552,8 @@ Resources:
       Events:
         Daily:  # 06:00 IST
           Type: ScheduleV2
-          Properties: { ScheduleExpression: "cron(30 0 * * ? *)" }
+          Properties: { ScheduleExpression: "cron(30 0 * * ? *)",
+                        PermissionsBoundary: !Sub "arn:aws:iam::${AWS::AccountId}:policy/aarohan-boundary" }
         HospitalForecast:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Path: "/forecast/hospitals/{hospitalId}", Method: GET }
@@ -624,7 +679,7 @@ Resources:
               Action: [bedrock:InvokeModel]  # Converse is authorised as InvokeModel
               Resource:
                 - !Sub "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-4-5*"
-                - !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/us.anthropic.claude-haiku-4-5*"
+                - !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/in.anthropic.claude-haiku-4-5*"
             - Effect: Allow
               Action: [polly:SynthesizeSpeech]
               Resource: "*"  # Polly has no resource-level permissions

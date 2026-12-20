@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { LANGS } from './i18n'
 import { AREA_OF, clearSession, getSession } from './auth'
@@ -14,8 +15,10 @@ export default function Layout() {
   const session = getSession()
   const area = session ? AREA_OF[session.role] : null
 
+  const qc = useQueryClient()
   const signOut = () => {
     clearSession()
+    qc.clear()  // the next person on this device must not see the last one's family or account
     navigate('/', { replace: true })
   }
 

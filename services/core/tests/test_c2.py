@@ -38,9 +38,20 @@ HOSPITALS = {"UP-KNP-H01": {"districtId": "UP-KNP", "hospitalId": "UP-KNP-H01", 
 
 
 def fake_users(monkeypatch, app, users):
-    monkeypatch.setattr(app, "get", lambda name, key: users.get(key["userId"]) if name == "Users"
-                        else HOSPITALS.get(key["hospitalId"]))
-    monkeypatch.setattr(app, "put", lambda name, item, **kw: users.__setitem__(item["userId"], item))
+    """Like DynamoDB: get returns a copy; put honours only_if=(attribute, value)."""
+    def put(name, item, only_if=None, **kw):
+        if only_if and users.get(item["userId"], {}).get(only_if[0]) != only_if[1]:
+            return False
+        users[item["userId"]] = dict(item)
+        return True
+
+    def get(name, key):  # copies, like DynamoDB
+        if name == "Users":
+            return dict(users[key["userId"]]) if key["userId"] in users else None
+        return HOSPITALS.get(key["hospitalId"])
+
+    monkeypatch.setattr(app, "get", get)
+    monkeypatch.setattr(app, "put", put)
     monkeypatch.setattr(app, "scan", lambda name: list(users.values()))
 
 

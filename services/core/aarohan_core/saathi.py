@@ -14,7 +14,7 @@ from aarohan_core.risk import _clock
 
 LANGS = ("en", "hi", "hinglish")
 MAX_TOOL_ROUNDS = 3  # API Gateway caps a call at 30 s
-LLM_BUDGET_S = 18  # stop asking the model after this, so the template fallback still answers inside 29 s
+LLM_BUDGET_S = 14  # a call started at 14 s can take 3 s connect + 8 s read and still answer inside 29 s
 
 # Red flags -> SOS type (web SOS_TYPES). Checked before any model runs.
 RED_FLAGS = {

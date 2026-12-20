@@ -23,8 +23,9 @@ export function SosConfirm({ household }: { household: Household }) {
       const home = household.lat != null && household.lon != null ? { lat: household.lat, lon: household.lon }
         : { lat: d?.lat ?? 0, lon: d?.lon ?? 0 }
       const gps = await getPosition()
-      // GPS only when the caller is near home: a family member far away is raising the alert for someone at home.
-      const p = gps && kmBetween(gps, home) <= 50 ? gps : home
+      // GPS for yourself, or when near home; a family member far away is raising the alert for someone at home.
+      const self = household.members.find((m) => m.memberId === memberId)?.relation === 'self'
+      const p = gps && (self || kmBetween(gps, home) <= 50) ? gps : home
       return api<Sos>('/sos', { method: 'POST', body: JSON.stringify({ memberId, type, ...p, preciseLocation: false, ...(from ? { hospitalId: from.hospitalId } : {}) }) })
     },
     onSuccess: (s) => nav(`/citizen/sos/${s.sosId}`),

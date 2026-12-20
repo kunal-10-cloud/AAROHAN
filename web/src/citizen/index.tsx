@@ -4,9 +4,11 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { api } from '../shared/api'
-import { btnGhost, btnPrimary, focus, useHousehold, useRisk, useSetHousehold, type Household, type Member, type MemberInput } from './data'
+import { btnGhost, btnPrimary, focus, useHousehold, useSetHousehold, type Household, type Member, type MemberInput } from './data'
 import { HouseholdForm, MemberForm, Status } from './forms'
-import Home, { LevelBadge, Timeline } from './Home'
+import Home, { Timeline } from './Home'
+import SaathiAdvice from './SaathiAdvice'
+import MemberDocuments from './Documents'
 import Help from './Help'
 import HospitalDetail from './HospitalDetail'
 import HouseholdPage from './HouseholdPage'
@@ -14,14 +16,13 @@ import Saathi from './Saathi'
 import { SosConfirm, SosStatus } from './Sos'
 import Triage from './Triage'
 
-const STEPS = 4
+const STEPS = 5
 
 function Onboarding({ household, onDone }: { household: Household | null; onDone: () => void }) {
   const { t } = useTranslation('citizen')
   const qc = useQueryClient()
   const set = useSetHousehold()
   const [step, setStep] = useState(household ? 3 : 1)
-  const risk = useRisk(step === 4 ? household?.householdId : undefined)
   const create = useMutation({
     mutationFn: (v: { name: string; districtId: string; heating: Household['heating']; lat?: number; lon?: number }) =>
       api<Household>('/households', { method: 'POST', body: JSON.stringify({ ...v, name: v.name || undefined }) }),
@@ -29,10 +30,9 @@ function Onboarding({ household, onDone }: { household: Household | null; onDone
   })
   const add = useMutation({
     mutationFn: (m: MemberInput) => api<Member>(`/households/${household!.householdId}/members`, { method: 'POST', body: JSON.stringify(m) }),
-    onSuccess: (m) => set((h) => ({ ...h, members: [...h.members, m] })),
+    onSuccess: (m) => { set((h) => ({ ...h, members: [...h.members, m] })); if (step === 3) setStep(4) },
   })
   const members = household?.members ?? []
-  const first = risk.data?.members[0]
   return (
     <section className="mx-auto max-w-md space-y-4" aria-labelledby="wiz-h">
       <div>
@@ -64,27 +64,36 @@ function Onboarding({ household, onDone }: { household: Household | null; onDone
         <>
           <h1 id="wiz-h" className="text-2xl font-bold">{t('wizard.s3Title')}</h1>
           <p className="text-stone-700">{t('wizard.s3Intro')}</p>
-          {members.length > 0 && (
-            <div className="rounded-xl bg-white p-3">
-              <h2 className="font-semibold">{t('wizard.added')}</h2>
-              <ul className="mt-1 list-disc pl-5">{members.map((m) => <li key={m.memberId}>{m.nickname} · {t(`age.${m.ageBand}`)}</li>)}</ul>
-            </div>
-          )}
-          <MemberForm submitLabel={t('onboarding.add')} busy={add.isPending} onSubmit={(m) => add.mutate(m)} />
+          <MemberForm blank={{ nickname: t('wizard.me'), relation: 'self', ageBand: '18-59', conditions: [] }} submitLabel={t('wizard.next')}
+            busy={add.isPending} onSubmit={(m) => add.mutate(m)} />
           {add.isError && <p role="alert" className="text-red-800">{t('error')}</p>}
-          <button className={`${btnPrimary} w-full`} disabled={members.length === 0} onClick={() => setStep(4)}>{t('wizard.s3Next')}</button>
         </>
       )}
       {step === 4 && (
         <>
           <h1 id="wiz-h" className="text-2xl font-bold">{t('wizard.s4Title')}</h1>
           <p className="text-stone-700">{t('wizard.s4Intro')}</p>
-          {first ? (
-            <div className="rounded-xl border border-amber-200 bg-white p-4 shadow-card">
-              <div className="flex items-center justify-between gap-2"><p className="text-lg font-bold">{first.nickname}</p><LevelBadge level={first.now.level} /></div>
-              {first.actions[0] && <p className="mt-2">{first.actions[0].text}</p>}
-            </div>
-          ) : <Status q={risk} />}
+          <div className="rounded-xl bg-white p-3">
+            <h2 className="font-semibold">{t('wizard.added')}</h2>
+            <ul className="mt-1 list-disc pl-5">{members.map((m) => <li key={m.memberId}>{m.nickname} · {t(`age.${m.ageBand}`)}</li>)}</ul>
+          </div>
+          {members.map((m) => <MemberDocuments key={m.memberId} householdId={household!.householdId} member={m} />)}
+          <button className={`${btnPrimary} w-full`} onClick={() => setStep(5)}>{t(members.length > 1 ? 'wizard.s4Done' : 'wizard.s4Skip')}</button>
+          {members.length < 8 && (
+            <>
+              <h2 className="pt-2 text-lg font-bold">{t('wizard.s4Add')}</h2>
+              <MemberForm blank={{ nickname: '', relation: 'parent', ageBand: '60-74', conditions: [] }} submitLabel={t('onboarding.add')}
+                busy={add.isPending} onSubmit={(m) => add.mutate(m)} />
+            </>
+          )}
+          {add.isError && <p role="alert" className="text-red-800">{t('error')}</p>}
+        </>
+      )}
+      {step === 5 && household && (
+        <>
+          <h1 id="wiz-h" className="text-2xl font-bold">{t('wizard.s5Title')}</h1>
+          <p className="text-stone-700">{t('wizard.s5Intro')}</p>
+          <SaathiAdvice household={household} />
           <button className={`${btnPrimary} w-full`} onClick={onDone}>{t('wizard.goHome')}</button>
         </>
       )}
