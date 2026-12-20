@@ -1,0 +1,138 @@
+/* Hospital staff area: Wayfind material (Hallmark theme library), adapted in docs/DESIGN-hospital.md.
+   A ward status board: cool grey paper, blue-black ink, Chivo Mono, square 2px ink borders,
+   cobalt for what is live, amber only as a fill or on the ink band. Scoped to .wf so the citizen
+   app keeps its own look. */
+.wf {
+  --wf-paper: oklch(95.5% 0.006 250); --wf-paper-2: oklch(91% 0.009 250); --wf-paper-3: oklch(99.5% 0.005 250);
+  --wf-ink: oklch(16% 0.014 262); --wf-ink-2: oklch(29% 0.014 262); --wf-muted: oklch(45% 0.016 260);
+  --wf-rule: oklch(80% 0.011 250); --wf-ink-rule: oklch(34% 0.014 262);
+  --wf-accent: oklch(51% 0.22 264); --wf-accent-ink: oklch(99.5% 0.003 250);
+  --wf-amber: oklch(81% 0.16 82); --wf-bad: oklch(50% 0.19 27);
+  --wf-font: "Chivo Mono", ui-monospace, "SF Mono", Menlo, "Noto Sans Devanagari", monospace;
+  --wf-frame: var(--wf-ink);
+  --wf-dur: 120ms;
+  font-family: var(--wf-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--wf-ink);
+}
+:root[data-theme="dark"] .wf {  /* Wayfind "night" colourway */
+  --wf-paper: oklch(15% 0.012 262); --wf-paper-2: oklch(19% 0.013 262); --wf-paper-3: oklch(18% 0.012 262);
+  --wf-ink: oklch(96% 0.005 250); --wf-ink-2: oklch(86% 0.008 250); --wf-muted: oklch(72% 0.012 255);
+  --wf-rule: oklch(31% 0.014 262); --wf-ink-rule: oklch(40% 0.014 262);
+  --wf-accent: oklch(66% 0.18 264); --wf-accent-ink: oklch(12% 0.02 262); --wf-bad: oklch(70% 0.17 27);
+  --wf-frame: oklch(48% 0.014 262);
+}
+
+.wf-page { display: grid; gap: 24px; max-inline-size: 76rem; margin-inline: auto; }
+.wf-page > *, .wf-split > * { min-inline-size: 0; }  /* let the section switcher and tables scroll instead of widening the page */
+.wf h1 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; }
+.wf h2 { font-size: 1rem; font-weight: 500; line-height: 1.3; }
+.wf h3 { font-size: 0.9375rem; font-weight: 500; }
+.wf-muted { color: var(--wf-muted); }
+.wf-small { font-size: 0.8125rem; line-height: 1.45; }
+.wf-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.wf-between { justify-content: space-between; }
+
+/* Surfaces: square, bordered, no shadow */
+.wf-panel { border: 2px solid var(--wf-frame); background: var(--wf-paper-3); }
+.wf-panel > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px;
+  padding: 12px 16px; border-bottom: 1px solid var(--wf-rule); }
+.wf-body { padding: 16px; }
+.wf-pad { padding: 16px; }
+@media (min-width: 640px) { .wf-pad { padding: 20px; } }
+
+/* The board: the ink band where figures turn amber (one per page) */
+.wf-board { display: grid; grid-template-columns: repeat(2, 1fr); border: 2px solid var(--wf-frame); background: var(--wf-ink); color: var(--wf-paper); }
+@media (min-width: 900px) { .wf-board { grid-template-columns: repeat(4, 1fr); } }
+.wf-board > * { padding: 16px 20px 18px; border-color: var(--wf-ink-rule); border-style: solid; border-width: 0 0 1px 1px; min-inline-size: 0; }
+.wf-board > :nth-child(2n+1) { border-inline-start-width: 0; }
+@media (min-width: 900px) { .wf-board > * { border-bottom-width: 0; } .wf-board > :nth-child(2n+1) { border-inline-start-width: 1px; } .wf-board > :first-child { border-inline-start-width: 0; } }
+.wf-board dt { font-size: 0.8125rem; font-weight: 500; color: oklch(80% 0.01 250); }
+.wf-board dd { margin: 6px 0 0; }
+.wf-fig { display: block; font-weight: 800; font-size: clamp(2.25rem, 4.5vw, 3.25rem); line-height: 1; letter-spacing: -0.03em; color: var(--wf-amber); }
+.wf-fig small { font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; color: oklch(86% 0.01 250); }
+.wf-board .wf-note { display: block; margin-top: 8px; font-size: 0.8125rem; color: oklch(80% 0.01 250); }
+:root[data-theme="dark"] .wf .wf-board { background: var(--wf-paper-2); color: var(--wf-ink); border-color: var(--wf-ink-rule); }
+
+/* Controls */
+.wf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-block-size: 44px; padding: 0 16px;
+  border: 2px solid var(--wf-frame); background: transparent; color: var(--wf-ink); font: 800 0.875rem/1 var(--wf-font);
+  text-decoration: none; cursor: pointer; transition: background-color var(--wf-dur) steps(1), color var(--wf-dur) steps(1); }
+.wf-btn:hover { background: var(--wf-paper-2); }
+.wf-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.wf-btn--primary { background: var(--wf-accent); border-color: var(--wf-accent); color: var(--wf-accent-ink); }
+.wf-btn--primary:hover { background: var(--wf-ink); border-color: var(--wf-ink); color: var(--wf-paper-3); }
+.wf :focus-visible { outline: 3px solid var(--wf-accent); outline-offset: 2px; }
+.wf-link { color: var(--wf-ink); text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
+.wf-link:hover { color: var(--wf-accent); }
+
+/* Section switcher: square cells sharing 2px borders; the current one fills ink */
+.wf-cells { display: flex; overflow-x: auto; border: 2px solid var(--wf-frame); background: var(--wf-paper-3); }
+.wf-cells > a { flex: 1 0 auto; display: flex; align-items: center; justify-content: center; gap: 8px; min-block-size: 44px; padding: 0 16px;
+  border-inline-start: 2px solid var(--wf-frame); color: var(--wf-ink); font-weight: 500; font-size: 0.875rem; text-decoration: none; white-space: nowrap; }
+.wf-cells > a:first-child { border-inline-start: 0; }
+.wf-cells > a:hover { background: var(--wf-paper-2); }
+.wf-cells > a[aria-current="page"] { background: var(--wf-ink); color: var(--wf-paper-3); }
+.wf-count { font-weight: 800; }
+
+/* Live state: one cobalt dot; it blinks once when its data changes, never loops */
+.wf-dot { display: inline-block; inline-size: 10px; block-size: 10px; background: var(--wf-accent); flex: none; }
+.wf-dot--stale { background: var(--wf-amber); outline: 2px solid var(--wf-frame); outline-offset: -2px; }
+.wf-dot[data-blink] { animation: wf-blink 600ms steps(2) 1; }
+@keyframes wf-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .wf-dot[data-blink] { animation: none; } }
+
+/* Notices: a plate, not a tinted card */
+.wf-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px;
+  border: 2px solid var(--wf-frame); background: var(--wf-amber); color: oklch(16% 0.014 262); font-weight: 500; }
+
+/* The bed-load chart: HTML columns so labels keep their size on a phone */
+.wf-chart { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; --wf-chart-h: 176px; block-size: calc(var(--wf-chart-h) + 26px);  /* + top padding and bottom rule (border-box) */
+  padding-block-start: 24px; border-bottom: 2px solid var(--wf-frame); }
+.wf-chart > div { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; }
+.wf-chart .bar { position: relative; border: 2px solid var(--wf-frame); border-bottom: 0; background: var(--wf-paper-2); }
+.wf-chart .bar[data-peak] { background: var(--wf-accent); }
+.wf-chart .bar[data-over] { background: var(--wf-amber); }
+.wf-chart .val { position: absolute; inset-inline: 0; inset-block-start: 6px; text-align: center; font-size: 0.8125rem; font-weight: 500; }
+.wf-chart .bar[data-peak] .val { color: var(--wf-accent-ink); }
+.wf-chart .bar[data-peak] .val { font-weight: 800; }
+.wf-chart .cap { position: absolute; inset-inline: 0; border-top: 1px solid var(--wf-rule); pointer-events: none; }
+.wf-chart .cap span { position: absolute; inset-inline-start: 0; inset-block-end: 2px; font-size: 0.75rem; color: var(--wf-muted); }
+.wf-chart .alert { position: absolute; inset-inline: 0; border-top: 2px dashed var(--wf-bad); pointer-events: none; }
+.wf-days { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 8px; text-align: center; font-size: 0.8125rem; color: var(--wf-muted); }
+@media (max-width: 480px) { .wf-chart, .wf-days { gap: 4px; } .wf-chart .val, .wf-days { font-size: 0.6875rem; } }
+
+.wf-stack { display: grid; gap: 24px; align-content: start; }
+.wf-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 12px 0 0; }
+.wf-key { display: inline-block; inline-size: 12px; block-size: 12px; border: 2px solid var(--wf-frame); margin-inline-end: 8px; vertical-align: -1px; }
+.wf-key--line { inline-size: 18px; block-size: 0; border: 0; border-top: 2px dashed var(--wf-bad); vertical-align: 4px; }
+
+/* Tables and rows */
+.wf-table { inline-size: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.wf-table th { text-align: start; vertical-align: bottom; font-weight: 500; color: var(--wf-muted); padding: 8px 12px; border-bottom: 2px solid var(--wf-frame); }
+.wf-table td { padding: 10px 12px; border-bottom: 1px solid var(--wf-rule); }
+.wf-table tr:last-child td { border-bottom: 0; }
+.wf-num, .wf-table th.wf-num { text-align: end; }
+.wf-list { list-style: none; margin: 0; padding: 0; }
+.wf-list > li + li { border-top: 1px solid var(--wf-rule); }
+.wf-rowlink { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 12px 16px; color: inherit; text-decoration: none; }
+.wf-rowlink:hover { background: var(--wf-paper-2); }
+.wf-tag { display: inline-block; padding: 2px 6px; border: 1px solid var(--wf-ink); font-size: 0.75rem; font-weight: 500; white-space: nowrap; }
+.wf-tag--bad { background: var(--wf-ink); color: var(--wf-paper-3); }
+
+/* Grids with rhythm: wide main + narrow side */
+.wf-split { display: grid; gap: 24px; align-items: start; }
+@media (min-width: 1000px) { .wf-split { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } .wf-split--even { grid-template-columns: 1fr 1fr; } }
+
+/* shortcut: bridge for the inner pages (shift update, SOS, transfers) still written in Tailwind stone/amber;
+   rewrite them on the .wf classes when they get their own design pass. */
+.wf .rounded-2xl, .wf .rounded-xl, .wf .rounded-lg, .wf .rounded-t { border-radius: 0; }
+.wf .shadow-sm, .wf .shadow-card { box-shadow: none; }
+.wf .text-amber-900, .wf .text-amber-800, .wf .text-amber-950 { color: var(--wf-ink); }
+.wf .bg-amber-700, .wf .bg-amber-600 { background-color: var(--wf-accent); color: var(--wf-accent-ink); }
+.wf .hover\:bg-amber-800:hover { background-color: var(--wf-ink); }
+.wf .border-amber-700, .wf .border-amber-600, .wf .hover\:border-amber-700:hover { border-color: var(--wf-ink); }
+.wf .bg-amber-50 { background-color: var(--wf-paper-2); }
+.wf .border-stone-200, .wf .border-stone-300 { border-color: var(--wf-rule); }
+.wf .text-stone-700, .wf .text-stone-600 { color: var(--wf-muted); }
+.wf .bg-white { background-color: var(--wf-paper-3); }

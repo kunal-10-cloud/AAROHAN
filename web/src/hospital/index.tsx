@@ -5,9 +5,10 @@ import { useTranslation } from 'react-i18next'
 import './i18n'
 import { api } from '../shared/api'
 import { getSession } from '../shared/auth'
-import TrendPanel from './TrendPanel'
 import { Catchment } from './Catchment'
-import { IllnessRising, Infrastructure, SummaryStrip } from './Dashboard'
+import { IllnessRising } from './Dashboard'
+import Board from './Board'
+import './wayfind.css'
 import { csvTemplate, parseCsv, parseRows } from './csv'
 
 type Oxygen = { status: 'ok' | 'low' | 'critical'; cylindersFull: number; cylindersEmpty: number; concentrators: number }
@@ -16,19 +17,14 @@ type Snapshot = {
   hospitalId: string; beds: Record<string, BedCount>; icu: { free: number; ventilatorsFree: number; reserved?: number }; oxygen: Oxygen; lastShiftUpdate: string
   staffOnDuty?: Record<string, { doctors: number; nurses: number }>; blood?: Record<string, number>; supplies?: Record<string, number>
 }
-type Hospital = {
-  hospitalId: string; name: string; isDemoData: boolean
-  capacity: { bedsFree: number; icuFree: number; oxygenStatus: Oxygen['status']; lastShiftUpdate: string } | null
-}
 type SosStatus = 'sent' | 'routed' | 'acknowledged' | 'escalated' | 'closed'
 type Sos = { sosId: string; ageBand: string; type: string; geohash6: string; status: SosStatus; note?: string | null; createdAt: string }
 
-const focus = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-amber-600'
-const btn = `inline-flex min-h-11 items-center justify-center rounded-xl px-4 font-semibold ${focus}`
-const primary = `${btn} bg-amber-700 text-white hover:bg-amber-800 disabled:opacity-60`
-const outline = `${btn} border-2 border-amber-700 text-amber-900`
-const card = 'rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5'
-const STALE_MS = 8 * 3600_000
+const focus = ''  // focus ring comes from .wf :focus-visible
+const btn = 'wf-btn'
+const primary = 'wf-btn wf-btn--primary'
+const outline = 'wf-btn'
+const card = 'wf-panel wf-pad'
 const isOpen = (s: Sos) => s.status === 'sent' || s.status === 'routed' || s.status === 'escalated'
 
 const hospitalId = () => getSession()?.scopeId ?? ''
@@ -57,169 +53,7 @@ function Status({ q }: { q: { isLoading: boolean; isError: boolean; refetch: () 
 
 const BackLink = () => {
   const { t } = useTranslation('hospital')
-  return <Link to="/hospital" className={`${btn} -ml-4 text-amber-900 underline`}>← {t('back')}</Link>
-}
-
-type SurgeCat = 'resp' | 'cardiac' | 'paeds'
-type ForecastPoint = { date: string; category: SurgeCat; expected: number; capacityRatio?: number | null; drivers: string[]; lowConfidence?: boolean }
-type SurgeAlert = { date: string; category: SurgeCat; capacityRatio: number; drivers: string[]; createdAt: string }
-const ALERT_AT = 0.85
-
-function Forecast() {
-  const { t, i18n } = useTranslation('hospital')
-  const id = hospitalId()
-  const q = useQuery({ queryKey: ['forecast', id], queryFn: () => api<{ series: ForecastPoint[]; alerts: SurgeAlert[] }>(`/forecast/hospitals/${id}?days=7`) })
-  const day = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString(i18n.language === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'short', day: 'numeric' })
-  const pct = (r: number) => Math.round(r * 100)
-  const peaks = new Map<string, ForecastPoint>()
-  for (const p of q.data?.series ?? []) {
-    const cur = peaks.get(p.date)
-    if (p.capacityRatio != null && (!cur || p.capacityRatio > (cur.capacityRatio ?? 0))) peaks.set(p.date, p)
-  }
-  const days = [...peaks.values()].sort((a, b) => a.date.localeCompare(b.date))
-  const top = Math.max(1, ...days.map((p) => p.capacityRatio ?? 0))
-  const lowConf = q.data?.series.some((p) => p.lowConfidence)
-  return (
-    <>
-      <section className={card} aria-labelledby="fc">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="fc" className="text-lg font-semibold">{t('forecast')}</h2>
-          <span className="rounded-full border border-stone-400 px-2 text-sm text-stone-700">{t('estimated')}</span>
-        </div>
-        <p className="text-sm text-stone-700">{t('forecastHelp')}</p>
-        <Status q={q} />
-        {q.isSuccess && !days.length && <p>{t('noForecast')}</p>}
-        {days.length > 0 && (
-          <div className="mt-6" aria-label={t('forecast')} role="list">
-            {/* One plot box: bars, labels and the alert line all use bottom: value/top of this box. */}
-            <div className="relative flex h-36 gap-1">
-              <span aria-hidden className="pointer-events-none absolute inset-x-0 border-t-2 border-dashed border-red-700" style={{ bottom: `${(ALERT_AT / top) * 100}%` }} />
-              {days.map((p) => {
-                const r = p.capacityRatio ?? 0
-                const over = r >= ALERT_AT
-                return (
-                  <div key={p.date} role="listitem" className="relative h-full flex-1">
-                    <span className="sr-only">{t('peak', { day: day(p.date), pct: pct(r), cat: t(`sc_${p.category}`) })}</span>
-                    <span aria-hidden className={`absolute inset-x-0 bottom-0 rounded-t ${over ? 'bg-red-700' : 'bg-amber-600'}`} style={{ height: `${(r / top) * 100}%` }} />
-                    {/* Label inside the bar top (white); on short bars it would fall below the bar, so sit just above it (dark). */}
-                    {r / top < 0.2
-                      ? <span aria-hidden className="absolute inset-x-0 text-center text-xs font-semibold text-ink" style={{ bottom: `calc(${(r / top) * 100}% + 0.125rem)` }}>{pct(r)}%</span>
-                      : <span aria-hidden className="absolute inset-x-0 text-center text-xs font-semibold text-white" style={{ bottom: `calc(${(r / top) * 100}% - 1.25rem)` }}>{pct(r)}%</span>}
-                  </div>
-                )
-              })}
-            </div>
-            <div aria-hidden className="mt-1 flex gap-1">{days.map((p) => <span key={p.date} className="flex-1 text-center text-xs">{day(p.date)}</span>)}</div>
-          </div>
-        )}
-        {days.length > 0 && <p className="mt-2 text-sm">{days.reduce((a, b) => ((b.capacityRatio ?? 0) > (a.capacityRatio ?? 0) ? b : a)).drivers.join(' · ')}</p>}
-        {lowConf && <p className="mt-1 font-semibold text-amber-900">⚠ {t('lowConf')}</p>}
-      </section>
-      <section className={card} aria-labelledby="al">
-        <h2 id="al" className="mb-2 text-lg font-semibold">{t('alerts')}</h2>
-        {q.isSuccess && !q.data.alerts.length && <p>{t('noAlerts')}</p>}
-        <ul className="space-y-2">
-          {q.data?.alerts.map((a) => (
-            <li key={`${a.date}-${a.category}-${a.createdAt}`} className="border-l-4 border-l-red-700 pl-3">
-              <p className="font-semibold">{t('alertLine', { day: day(a.date), cat: t(`sc_${a.category}`), pct: pct(a.capacityRatio) })}</p>
-              <p className="text-sm">{a.drivers.join(' · ')}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </>
-  )
-}
-
-const TABS = ['overview', 'infrastructure', 'patients', 'operations'] as const
-
-function Home() {
-  const { t } = useTranslation('hospital')
-  const fmt = useFmt()
-  const id = hospitalId()
-  const district = id.slice(0, 6)
-  const hq = useQuery({ queryKey: ['hospitals', district], queryFn: () => api<{ hospitals: Hospital[] }>(`/hospitals?districtId=${district}`) })
-  const sq = useSos()
-  const h = hq.data?.hospitals.find((x) => x.hospitalId === id)
-  const c = h?.capacity
-  const stale = !c || Date.now() - new Date(c.lastShiftUpdate).getTime() > STALE_MS
-  const open = sq.data?.items.filter(isOpen).length
-  const demo = !!h?.isDemoData
-  const head = (k: string) => <h2 id={`${k}-h`} className="text-xl font-bold text-stone-900">{t(`tab_${k}`)}</h2>
-  const tile = `flex min-h-14 w-full items-center justify-between font-semibold ${focus} rounded-2xl border border-stone-200 bg-white px-4 text-left text-base text-stone-900 shadow-sm hover:border-amber-700`
-
-  return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm font-medium text-stone-700">{t('home')}</p>
-          <h1 className="text-2xl font-bold sm:text-3xl">{h?.name ?? (hq.isLoading ? '…' : id)}</h1>
-          <p className="text-sm text-stone-700">{c ? t('lastUpdate', { time: fmt.time(c.lastShiftUpdate) }) : hq.isSuccess ? t('never') : ''}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {demo && <span className="rounded-full border border-stone-400 px-2 py-0.5 text-sm text-stone-800">{t('demo')}</span>}
-          <Link to="update" className={primary}>{t('shiftUpdate')}</Link>
-        </div>
-      </header>
-      {hq.isSuccess && h && !c && (
-        <section className="rounded-2xl border-2 border-amber-600 bg-amber-50 p-4" aria-labelledby="setup-h">
-          <h2 id="setup-h" className="text-lg font-bold text-amber-950">{t('setupNeeded')}</h2>
-          <p className="mt-1 text-amber-950">{t('setupNeededHelp')}</p>
-          <Link to="setup" className={`${primary} mt-3`}>{t('setupStart')}</Link>
-        </section>
-      )}
-      {hq.isSuccess && c && stale && <p role="status" className="rounded-xl border-l-4 border-amber-600 bg-amber-50 p-3 font-semibold text-amber-950">⚠ {t('stale')} <Link to="update" className="underline">{t('shiftUpdate')}</Link></p>}
-      <Status q={hq} />
-      <nav aria-label={t('sections')} className="-mx-4 overflow-x-auto border-b border-stone-300 px-4">
-        <ul className="flex gap-1">
-          {TABS.map((k) => <li key={k}><a href={`#${k}`} className={`${btn} whitespace-nowrap rounded-none border-b-2 border-transparent px-3 text-stone-800 hover:border-amber-700`}>{t(`tab_${k}`)}</a></li>)}
-        </ul>
-      </nav>
-
-      <section id="overview" aria-labelledby="overview-h" className="scroll-mt-24 space-y-3">
-        {head('overview')}
-        <SummaryStrip demo={demo} />
-        <div className="grid items-start gap-3 lg:grid-cols-2">
-          <IllnessRising />
-          <div className="space-y-3"><Forecast /></div>
-          <TrendPanel districtId={district} />
-          <Link to="/timemachine" className={`${card} block min-h-11 hover:border-amber-700 ${focus}`}>
-            <p className="text-lg font-semibold text-amber-900 underline">{t('tm_title')} →</p>
-            <p className="text-sm text-stone-700">{t('tm_help')}</p>
-          </Link>
-        </div>
-      </section>
-
-      <section id="infrastructure" aria-labelledby="infrastructure-h" className="scroll-mt-24 space-y-3">
-        {head('infrastructure')}
-        <Infrastructure demo={demo} />
-      </section>
-
-      <section id="patients" aria-labelledby="patients-h" className="scroll-mt-24 space-y-3">
-        {head('patients')}
-        <div className="grid items-start gap-3 lg:grid-cols-2">
-          <Link to="nearby" className={`${card} block min-h-11 hover:border-amber-700 ${focus}`}>
-            <p className="text-lg font-semibold text-amber-900 underline">{t('nearbyTitle')} →</p>
-            <p className="text-sm text-stone-700">{t('nearbyHelp')}</p>
-          </Link>
-          <section className={card} aria-labelledby="sosn-h">
-            <h3 id="sosn-h" className="text-lg font-semibold">{t('sosInbox')}</h3>
-            <p className="mt-1">{t('openSos')}: <strong className="text-3xl tabular-nums">{open ?? '…'}</strong></p>
-            <Link to="sos" className={`${btn} mt-2 border-2 border-amber-700 text-amber-900`}>{t('sosInbox')}{open ? ` (${open})` : ''}</Link>
-          </section>
-        </div>
-      </section>
-
-      <section id="operations" aria-labelledby="operations-h" className="scroll-mt-24 space-y-3">
-        {head('operations')}
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {(['update', 'sos', 'transfers', 'ambulances', 'nearby'] as const).map((k) => (
-            <li key={k}><Link to={k} className={tile}><span>{t(k === 'update' ? 'shiftUpdate' : k === 'sos' ? 'sosInbox' : k === 'nearby' ? 'nearbyTitle' : k)}{k === 'sos' && open ? ` (${open})` : ''}</span><span aria-hidden>→</span></Link></li>
-          ))}
-        </ul>
-      </section>
-    </div>
-  )
+  return <Link to="/hospital" className="wf-link inline-flex min-h-11 items-center">← {t('back')}</Link>
 }
 
 function Stepper({ label, value, onChange, error }: { label: string; value: string; onChange: (v: string) => void; error?: string }) {
@@ -541,7 +375,7 @@ type Transfer = {
 type Candidate = { hospitalId: string; name: string; distanceKm: number; freeOfNeed: number; lastShiftUpdate: string; score: number }
 type Ambulance = { ambulanceId: string; regNo: string; type: 'BLS' | 'ALS' | 'PTV'; status: 'available' | 'onTrip' | 'out'; updatedAt: string }
 
-const input = `min-h-11 w-full rounded-xl border-2 border-stone-300 px-3 ${focus}`
+const input = 'min-h-11 w-full border-2 border-[var(--wf-ink)] bg-[var(--wf-paper-3)] px-3'
 
 function Select({ label, value, options, onChange, prefix = '' }: { label: string; value: string; options: string[]; onChange: (v: string) => void; prefix?: string }) {
   const { t } = useTranslation('hospital')
@@ -767,7 +601,7 @@ function Nearby() {
 
 /** Ambulance crew: the fleet of their hospital, status buttons only (the API refuses anything else). */
 export function CrewApp() {
-  return <Ambulances crew />
+  return <div className="wf"><Ambulances crew /></div>
 }
 
 /** First-time setup: a hospital with no capacity data yet adds it here (by hand now; CSV upload next). */
@@ -795,8 +629,9 @@ function Setup() {
 
 export default function App() {
   return (
+    <div className="wf">
     <Routes>
-      <Route index element={<Home />} />
+      <Route index element={<Board />} />
       <Route path="setup" element={<Setup />} />
       <Route path="update" element={<ShiftUpdate />} />
       <Route path="sos" element={<SosInbox />} />
@@ -805,5 +640,6 @@ export default function App() {
       <Route path="ambulances" element={<Ambulances />} />
       <Route path="nearby" element={<Nearby />} />
     </Routes>
+    </div>
   )
 }
