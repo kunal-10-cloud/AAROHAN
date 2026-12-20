@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { api } from '../shared/api'
 import districtsFile from '../../../contracts/districts.json'
 
@@ -12,7 +13,7 @@ export type MemberRisk = {
   memberId: string; nickname: string
   now: { score: number; level: Level; top: keyof Hazards }
   timeline: { ts: string; score: number; level: Level; hazards: Hazards }[]
-  peak: { ts: string; score: number }
+  peak: { ts: string; score: number; level?: Level; top?: keyof Hazards }
   actions: { id: string; text: string; priority: number }[]
   why: string[]
 }
@@ -66,9 +67,11 @@ export function useHousehold() {
 }
 
 export function useRisk(householdId?: string) {
+  const { i18n } = useTranslation()
+  const lang = i18n.language
   return useQuery({
-    queryKey: ['risk', householdId],
-    queryFn: () => api<HouseholdRisk>(`/households/${householdId}/risk`),
+    queryKey: ['risk', householdId, lang],
+    queryFn: () => api<HouseholdRisk>(`/households/${householdId}/risk?lang=${encodeURIComponent(lang)}`),
     enabled: !!householdId,
   })
 }

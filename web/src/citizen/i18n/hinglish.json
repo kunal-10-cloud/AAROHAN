@@ -108,6 +108,7 @@
     "refresh": "Refresh",
     "score": "Score {{score}}/100",
     "top": "Mukhya chinta: {{hazard}}",
+    "peakAhead": "Aage: {{when}} ko {{level}} ({{hazard}})",
     "actions": "Kya karein",
     "why": "Kyon?",
     "timeline": "Agle 72 ghante dekhein",

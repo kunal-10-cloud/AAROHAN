@@ -108,6 +108,7 @@
     "refresh": "Refresh",
     "score": "Score {{score}}/100",
     "top": "Main worry: {{hazard}}",
+    "peakAhead": "Coming up: {{level}} on {{when}} ({{hazard}})",
     "actions": "What to do",
     "why": "Why?",
     "timeline": "See next 72 hours",

@@ -77,5 +77,7 @@ def handler(event, context):
     if not readings:
         return _resp(503, {"error": "no readings yet for district"})
     # shortcut: RiskSnapshots write skipped (table not in template yet); add when Phase 5/12 needs history.
+    lang = (event.get("queryStringParameters") or {}).get("lang")
     return _resp(200, household_risk(meta | {"householdId": hid}, members, readings,
-                                     TERRAIN.get(meta["districtId"], "plains"), now))
+                                     TERRAIN.get(meta["districtId"], "plains"), now,
+                                     "hi" if lang in ("hi", "hinglish") else "en" if lang else None))

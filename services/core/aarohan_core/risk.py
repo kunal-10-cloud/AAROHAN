@@ -138,6 +138,9 @@ ACTIONS = [
      "{clearHour} se pehle gaadi na chalayein; low beam use karein."),
     ("air_mask", 6, lambda h, m: h["air"] >= 50, "Wear an N95 outdoors; cloth masks don't filter PM2.5.",
      "Bahar N95 mask pehnein; kapde ka mask PM2.5 nahi rokta."),
+    ("flu_season", 8, lambda h, m: h["infection"] >= 50,
+     "Flu season: wash hands often and avoid crowded indoor places; ask a doctor about a flu shot if 60+.",
+     "Flu ka mausam: haath baar baar dhoyein, bheed wali band jagah se bachein; 60+ hain to flu ke teeke ke baare mein poochein."),
     # Not in the spec table: guarantees "every danger level comes with at least one action".
     ("check_in", 9, lambda h, m: True, "Check on {nickname} today and keep them warm and indoors.",
      "Aaj {nickname} ka haal poochein aur unhein garam aur andar rakhein."),
@@ -173,10 +176,12 @@ def slots(timeline: list[dict], nickname: str) -> dict[str, str]:
 
 
 def actions(member: dict, timeline: list[dict], lang: str = "en") -> list[dict]:
-    """Actions for the current hour (timeline[0]). check_in only fires when the score is danger and nothing else did."""
-    now = timeline[0]
-    hit = [a for a in ACTIONS if a[0] != "check_in" and a[2](now["hazards"], member)]
-    if not hit and now["level"] == "danger":
+    """Actions for the worst of each hazard over the next 24 hours, so tonight's angithi or tomorrow's cold
+    morning is acted on today. check_in only fires when that day reaches danger and nothing else did."""
+    day = timeline[:24]
+    worst = {h: max(p["hazards"][h] for p in day) for h in HAZARDS}
+    hit = [a for a in ACTIONS if a[0] != "check_in" and a[2](worst, member)]
+    if not hit and any(p["level"] == "danger" for p in day):
         hit = [ACTIONS[-1]]
     s = slots(timeline, member.get("nickname", ""))
     return [{"id": a[0], "priority": a[1], "text": (a[4] if lang == "hi" else a[3]).format(**s)} for a in hit[:3]]
@@ -191,18 +196,21 @@ def member_risk(member: dict, readings: list[dict], terrain: str, heating: str, 
         "memberId": member.get("memberId"), "nickname": member.get("nickname"),
         "now": {"score": now["score"], "level": now["level"], "top": top},
         "timeline": tl,
-        "peak": {"ts": peak["ts"], "score": peak["score"]},
+        "peak": {"ts": peak["ts"], "score": peak["score"], "level": peak["level"],
+                 "top": max(peak["hazards"], key=peak["hazards"].get)},
         "actions": actions(member, tl, member.get("lang", "en")),
         "why": why(member, now),
     }
 
 
 def household_risk(household: dict, members: list[dict], readings: list[dict], terrain: str,
-                   now: datetime) -> dict:
+                   now: datetime, lang: str | None = None) -> dict:
+    """lang (the reader's UI language) overrides each member's stored language for action text."""
     return {
         "householdId": household["householdId"], "districtId": household["districtId"],
         "generatedAt": now.isoformat(timespec="seconds"),
-        "members": [member_risk(m, readings, terrain, household.get("heating", "none")) for m in members],
+        "members": [member_risk(m | ({"lang": lang} if lang else {}), readings, terrain, household.get("heating", "none"))
+                    for m in members],
     }
 
 

@@ -85,6 +85,8 @@ paths:
     get:
       operationId: getHouseholdRisk
       summary: Per-member risk now plus a 72-hour hourly timeline with hazard sub-scores and reasons
+      parameters:
+        - {name: lang, in: query, schema: {type: string, enum: [en, hi, hinglish]}, description: Language for action text; defaults to each member's language}
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/HouseholdRisk'}}}}
         '403': {$ref: '#/components/responses/Error'}
@@ -610,6 +612,8 @@ components:
           properties:
             ts: {$ref: '#/components/schemas/Timestamp'}
             score: {type: integer, minimum: 0, maximum: 100}
+            level: {$ref: '#/components/schemas/Level'}
+            top: {type: string, enum: [air, cold, fog, co, infection]}
         actions:
           type: array
           maxItems: 3

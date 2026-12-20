@@ -9,6 +9,10 @@ import { Status } from './forms'
 import CareBanner from './CareAccess'
 import { RisingCard, TimeMachineTeaser } from './Insights'
 
+const RANK: Record<Level, number> = { safe: 0, caution: 1, high: 2, danger: 3 }
+const dayHour = (ts: string, lang: string) =>
+  new Date(ts).toLocaleString(lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'short', hour: 'numeric' })
+
 export function LevelBadge({ level }: { level: Level }) {
   const { t } = useTranslation('citizen')
   return (
@@ -68,7 +72,12 @@ export default function Home({ household }: { household: Household }) {
             <h2 id={`m-${m.memberId}`} className="text-xl font-bold">{m.nickname}</h2>
             <LevelBadge level={m.now.level} />
           </div>
-          <p className="mt-1 text-sm text-stone-700">{t('home.score', { score: m.now.score })} · {t('home.top', { hazard: t(`hazard.${m.now.top}`) })}</p>
+          <p className="mt-1 text-sm text-stone-700">{t('home.score', { score: m.now.score })}{!(m.peak.level && RANK[m.peak.level] > RANK[m.now.level]) && <> · {t('home.top', { hazard: t(`hazard.${m.now.top}`) })}</>}</p>
+          {m.peak.level && m.peak.top && RANK[m.peak.level] > RANK[m.now.level] && (
+            <p className={`mt-2 rounded-lg border-2 px-3 py-2 font-semibold ${LEVEL_STYLE[m.peak.level].box}`}>
+              {t('home.peakAhead', { level: t(`level.${m.peak.level}`), when: dayHour(m.peak.ts, i18n.language), hazard: t(`hazard.${m.peak.top}`) })}
+            </p>
+          )}
           {advice.data?.members.find((a) => a.memberId === m.memberId)?.advice.map((a) => <p key={a} className="mt-2 text-stone-800">{a}</p>)}
           {m.actions.length > 0 && (
             <>

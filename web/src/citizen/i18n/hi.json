@@ -108,6 +108,7 @@
     "refresh": "रिफ़्रेश",
     "score": "स्कोर {{score}}/100",
     "top": "मुख्य चिंता: {{hazard}}",
+    "peakAhead": "आगे: {{when}} को {{level}} ({{hazard}})",
     "actions": "क्या करें",
     "why": "क्यों?",
     "timeline": "अगले 72 घंटे देखें",
