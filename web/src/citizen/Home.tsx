@@ -264,7 +264,6 @@ export default function Home({ household }: { household: Household }) {
           <HeroArt />
           <div className={h.heroText}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 id="home-h" className={h.title}>{household.name ? `${greeting(t)}, ${household.name}` : greeting(t)}</h1><PageAbout /></div>
-            <p className={h.sub}>{t('home2.sub')}</p>
             {lv && (
               <span className={s.row} role="status" style={{ gap: 'var(--gap-2)', flexWrap: 'wrap' }}>
                 <LevelBadge level={lv} /><span className={s.body}>{t(`hero.${lv}`)}</span>
@@ -357,7 +356,6 @@ export function Timeline({ household }: { household: Household }) {
       <Link to="/citizen" className={`${btnGhost}`}>← {t('back')}</Link>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 className="text-2xl font-bold">{t('timeline.title', { name: m.nickname })}</h1><PageAbout /></div>
       <p className="font-medium">{t('timeline.peak', { time: hhmm(m.peak.ts), score: m.peak.score })}</p>
-      <p className="text-sm text-stone-600">{t('timeline.hint')}</p>
       {[...days].map(([day, idx]) => (
         <div key={day}>
           <h2 className="mb-1 font-semibold">{day}</h2>

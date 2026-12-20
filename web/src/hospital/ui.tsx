@@ -104,13 +104,12 @@ export function Wait({ iso }: { iso: string }) {
 }
 
 // ---------- Layout pieces ----------
-export function Head({ title, sub, back, actions, about }: { title: ReactNode; sub?: ReactNode; back?: { to: string; label: string }; actions?: ReactNode; about?: ReactNode }) {
+export function Head({ title, back, actions, about }: { title: ReactNode; sub?: ReactNode; back?: { to: string; label: string }; actions?: ReactNode; about?: ReactNode }) {
   return (
     <header className="hx-head">
       <div>
         {back && <Link to={back.to} className="hx-crumb"><ArrowLeft size={16} aria-hidden />{back.label}</Link>}
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1>{title}</h1>{about ?? <PageAbout />}</div>
-        {sub && <p>{sub}</p>}
       </div>
       {actions && <div className="hx-actions">{actions}</div>}
     </header>

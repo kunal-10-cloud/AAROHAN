@@ -79,7 +79,6 @@ export default function Login() {
       <section className={s.card} aria-labelledby="login-h">
         <div className={s.stackSm}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 id="login-h" className={s.h1}>{t('login.title')}</h1><PageAbout page="login" /></div>
-          <p className={s.small}>{t('login.sub')}</p>
         </div>
         <div role="group" aria-label={t('login.title')} className={s.row}>
           {(['signin', 'create'] as const).map((m) => (

@@ -6,13 +6,12 @@ import { Button } from '@/components/arc/button/button'
 import { Input } from '@/components/arc/input/input'
 import { Stepper } from '@/components/arc/stepper/stepper'
 import { Select } from '@/components/arc/select/select'
-import { StatusMark, cx, s, icon } from '@/theme/kit'
+import { InfoTip, StatusMark, cx, s, icon } from '@/theme/kit'
 import { api } from '../shared/api'
 import { districtOf, useSetHousehold, type Heating, type Household, type Member, type MemberInput } from './data'
 import { HeatingField, MemberForm } from './forms'
 import HistoryEditor from './History'
 import LocationPicker, { type Spot } from './LocationPicker'
-import PageAbout from '../shared/PageAbout'
 
 export function useMemberMutations(h: Household | null) {
   const set = useSetHousehold()
@@ -113,8 +112,7 @@ export default function Onboarding({ household, onDone }: { household: Household
     <section className={cx(s.page, s.narrow)} aria-labelledby="ob-h">
       {step < 4 && <Stepper steps={steps} current={step} compact label={t('ob.progress')} onStepSelect={(i) => (i === 0 || household) && setStep(i)} />}
       <header className={s.stackSm}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 id="ob-h" className={s.h1} tabIndex={-1}>{titles[step]}</h1><PageAbout page="onboarding" /></div>
-        <p className={s.body} style={{ color: 'var(--text-secondary)' }}>{intros[step]}</p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 id="ob-h" className={s.h1} tabIndex={-1}>{titles[step]}</h1><InfoTip label={t('pageAbout.label', { ns: 'translation' })}><p>{intros[step]}</p></InfoTip></div>
       </header>
 
       {step === 0 && (

@@ -33,7 +33,6 @@ export default function HouseholdPage({ household: h }: { household: Household }
     <div className={cx(s.page)} style={{ maxInlineSize: '48rem' }}>
       <header className={s.stackSm}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gap-2)' }}><h1 className={s.h1}>{t('household.title')}</h1><PageAbout /></div>
-        <p className={s.body} style={{ color: 'var(--text-secondary)' }}>{t('profile.intro')}</p>
       </header>
 
       <section className={s.card} aria-labelledby="home-h">
