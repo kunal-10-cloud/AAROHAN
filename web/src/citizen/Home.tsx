@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
-import { Building2, ChevronRight, Flame, MapPin, Navigation, Phone, RefreshCw, Sparkles, Stethoscope, Wind } from 'lucide-react'
+import { AlertTriangle, Building2, ChevronRight, CircleAlert, Flame, Navigation, OctagonAlert, Phone, RefreshCw, ShieldCheck, Sparkles, Stethoscope } from 'lucide-react'
 import { Button } from '@/components/arc/button/button'
-import { LineChart } from '@/components/arc/line-chart/line-chart'
 import { Alert } from '@/components/arc/alert/alert'
-import { QueryView, StatusMark, cx, s, icon, type Tone } from '@/theme/kit'
-import { LEVEL_STYLE, aqiTone, btnGhost, focus, hhmm, useAir, useRecommendations, useRisk, type Hazards, type Household, type Level } from './data'
+import { InfoTip, QueryView, StatusMark, cx, s, icon, type Tone } from '@/theme/kit'
+import { Conditions, NearbyCard } from './Nearby'
+import n from './Nearby.module.css'
+import { LEVEL_STYLE, btnGhost, focus, hhmm, useRecommendations, useRisk, type Hazards, type Household, type Level } from './data'
 import { reasonText } from './i18n'
 import { Status } from './forms'
 import { useCareAccess, type CareHospital, type CareStatus } from './CareAccess'
@@ -19,51 +20,6 @@ export function LevelBadge({ level }: { level: Level }) {
 }
 
 const CARE_TONE: Record<CareStatus, Tone> = { ok: 'safe', filling: 'caution', nearFull: 'danger', stale: 'stale' }
-
-function AirCard({ household }: { household: Household }) {
-  const { t, i18n } = useTranslation('citizen')
-  const vp = useViewPoint(household)
-  const air = useAir(vp)
-  const locale = i18n.language === 'hi' ? 'hi-IN' : 'en-IN'
-  return (
-    <section className={s.card} aria-labelledby="air-h">
-      <div className={cx(s.row, s.between)}>
-        <h2 id="air-h" className={cx(s.h2, s.row)}><Wind {...icon} color="var(--accent)" />{t('air.title')}</h2>
-        <span className={s.row}>
-          <span className={s.chip}>{t('air.modelled')}</span>
-          <span className={s.chip}><MapPin size={12} strokeWidth={1.75} aria-hidden="true" />{t(`air.source.${vp.source}`)}</span>
-        </span>
-      </div>
-      <QueryView q={air} lines={4} empty={!air.data?.hours.some((h) => h.aqiIn != null)} emptyTitle={t('air.emptyTitle')} emptyText={t('air.emptyText')}>
-        {() => {
-          const hours = air.data!.hours
-          const now = hours.find((h) => h.aqiIn != null)!
-          const peak = hours.reduce((a, b) => ((b.aqiIn ?? 0) > (a.aqiIn ?? 0) ? b : a))
-          const tone = aqiTone(now.aqiIn)!
-          const day = (ts: string) => new Date(ts).toLocaleDateString(locale, { weekday: 'short' })
-          return (
-            <>
-              <div className={s.row} style={{ alignItems: 'flex-end', gap: 'var(--gap-4)' }}>
-                <span className={s.stackSm} style={{ gap: 'var(--gap-1)' }}>
-                  <span className={s.small}>{t('air.now', { name: vp.name })}</span>
-                  <span className={s.big}>{now.aqiIn}</span>
-                </span>
-                <span className={cx(s.stackSm, s.start)} style={{ gap: 'var(--gap-1)', paddingBlockEnd: 4 }}>
-                  <StatusMark tone={tone}>{t(`air.band.${tone}`)}</StatusMark>
-                  <span className={s.small}>{t('air.peak', { aqi: peak.aqiIn, day: day(peak.ts), time: hhmm(peak.ts) })}</span>
-                </span>
-              </div>
-              <LineChart label={t('air.chartLabel')} height={180} legend={false} unit="AQI" categoryLabel={t('air.time')}
-                series={[{ key: 'aqi', label: 'AQI', area: true }]}
-                data={hours.map((h, i) => ({ key: h.ts, label: `${day(h.ts)} ${hhmm(h.ts)}`, axisLabel: i % 24 === 0 ? day(h.ts) : '', values: { aqi: h.aqiIn ?? undefined } }))} />
-              <p className={s.small}>{t('air.sourceNote', { time: hhmm(air.data!.fetchedAt) })}</p>
-            </>
-          )
-        }}
-      </QueryView>
-    </section>
-  )
-}
 
 function RecsCard({ household }: { household: Household }) {
   const { t, i18n } = useTranslation('citizen')
@@ -155,7 +111,6 @@ function HospitalsCard({ household }: { household: Household }) {
         <h2 id="hosp-h" className={cx(s.h2, s.row)}><Building2 {...icon} color="var(--accent)" />{t('hosp.title')}</h2>
         <Link to="help" className={s.link}>{t('hosp.all')}<ChevronRight {...icon} /></Link>
       </div>
-      <p className={s.small}>{t('hosp.near', { name: vp.name })}</p>
       <QueryView q={q} lines={6} empty={q.data?.hospitals.length === 0} emptyTitle={t('hosp.emptyTitle')} emptyText={t('hosp.emptyText')}>
         {() => <ul className={s.list}>{q.data!.hospitals.slice(0, 3).map((h) => <HospitalRow key={h.hospitalId} h={h} />)}</ul>}
       </QueryView>
@@ -203,70 +158,100 @@ function TonightCo({ household, coPeak }: { household: Household; coPeak: number
   )
 }
 
+const HERO_ICON = { safe: ShieldCheck, caution: CircleAlert, high: AlertTriangle, danger: OctagonAlert } as const
+
+/** One sentence for the whole family: the worst level today and why. */
+function StatusHero({ household }: { household: Household }) {
+  const { t } = useTranslation('citizen')
+  const risk = useRisk(household.householdId)
+  const ms = risk.data?.members ?? []
+  if (!risk.data || !ms.length) return <QueryView q={risk} lines={2}>{() => null}</QueryView>
+  const order: Level[] = ['safe', 'caution', 'high', 'danger']
+  const worst = ms.reduce((a, b) => (order.indexOf(b.now.level) > order.indexOf(a.now.level) ? b : a))
+  const lv = worst.now.level
+  const I = HERO_ICON[lv]
+  const atRisk = ms.filter((m) => m.now.level === 'high' || m.now.level === 'danger').length
+  return (
+    <section className={cx(n.hero, s[lv])} aria-labelledby="hero-h" role="status">
+      <span className={n.heroIcon}><I size={24} strokeWidth={1.75} aria-hidden="true" /></span>
+      <span className={s.stackSm} style={{ gap: 'var(--gap-1)' }}>
+        <h2 id="hero-h" className={n.heroTitle}>{t(`hero.${lv}`)}</h2>
+        <p className={n.heroWhy}>{t('home.summary', { count: atRisk, total: ms.length })} · {t('hero.main', { name: worst.nickname, hazard: t(`hazard.${worst.now.top}`) })}</p>
+      </span>
+      <span className={n.heroAct}>
+        <a href="#recs-h" className={s.btnLink}><Sparkles {...icon} />{t('hero.what')}</a>
+      </span>
+    </section>
+  )
+}
+
 export default function Home({ household }: { household: Household }) {
   const { t } = useTranslation('citizen')
   const risk = useRisk(household.householdId)
   const vp = useViewPoint(household)
   const ms = risk.data?.members ?? []
-  const atRisk = ms.filter((m) => m.now.level === 'high' || m.now.level === 'danger').length
   // Next 12 hours of CO sub-score, worst member.
   const coPeak = Math.max(0, ...ms.flatMap((m) => m.timeline.slice(0, 12).map((h) => h.hazards.co)))
   return (
-    <div className={s.page}>
-      <header className={s.stackSm}>
-        <div className={cx(s.row, s.between)}>
+    <div className={s.page} style={{ gap: 'var(--gap-4)' }}>
+      <header className={cx(s.row, s.between)}>
+        <span className={s.stackSm} style={{ gap: 0 }}>
           <h1 className={s.h1}>{household.name ? t('home.hello', { name: household.name }) : t('home.title')}</h1>
-          <Button variant="ghost" size="sm" onClick={() => risk.refetch()} loading={risk.isFetching}><RefreshCw {...icon} />{t('home.refresh')}</Button>
-        </div>
-        {risk.data && <p className={s.body} style={{ color: 'var(--text-secondary)' }}>{t('home.summary', { count: atRisk, total: ms.length })} · {t('home.updated', { time: hhmm(risk.data.generatedAt) })}</p>}
+          {risk.data && <span className={s.small}>{t('home.updated', { time: hhmm(risk.data.generatedAt) })}</span>}
+        </span>
+        <Button variant="ghost" size="sm" onClick={() => risk.refetch()} loading={risk.isFetching} aria-label={t('home.refresh')}><RefreshCw {...icon} /></Button>
       </header>
+      <StatusHero household={household} />
+      <Warnings household={household} />
       <PlaceSwitcher household={household} />
       {!vp.isHome && <p className={s.small} role="note">{t('place.awayNote')}</p>}
-      <Warnings household={household} />
 
       <div className={s.dash}>
         <div className={s.stack} style={{ gap: 'var(--gap-6)' }}>
-          <AirCard household={household} />
+          <NearbyCard household={household} />
+          <Conditions household={household} />
           <RecsCard household={household} />
+        </div>
+        <div className={s.stack} style={{ gap: 'var(--gap-6)' }}>
+          <TonightCo household={household} coPeak={coPeak} />
           <section className={s.stack} aria-labelledby="fam-h">
             <div className={cx(s.row, s.between)}>
-              <h2 id="fam-h" className={s.h2}>{t('home.family')}</h2>
+              <h2 id="fam-h" className={s.h3}>{t('home.family')}</h2>
               <Link to="household" className={s.link}>{t('home.editFamily')}<ChevronRight {...icon} /></Link>
             </div>
             <QueryView q={risk} lines={4} empty={ms.length === 0} emptyTitle={t('home.noMembers')}>
               {() => (
-                <div className={s.grid2}>
+                <ul className={n.family}>
                   {ms.map((m) => {
                     const mem = household.members.find((x) => x.memberId === m.memberId)
+                    const act = [...m.actions].sort((a, b) => a.priority - b.priority)[0]
                     return (
-                      <article key={m.memberId} className={cx(s.card, s.edge, s[m.now.level])} aria-labelledby={`m-${m.memberId}`}>
+                      <li key={m.memberId} className={cx(s.card, s.edge, s[m.now.level], s.stackSm)} aria-labelledby={`m-${m.memberId}`}>
                         <div className={cx(s.row, s.between)}>
                           <h3 id={`m-${m.memberId}`} className={s.h3}>{m.nickname}</h3>
-                          <LevelBadge level={m.now.level} />
+                          <span className={s.row} style={{ gap: 'var(--gap-1)' }}>
+                            <LevelBadge level={m.now.level} />
+                            {m.why.length > 0 && (
+                              <InfoTip label={t('home.why')}>
+                                <p>{t('home.score', { score: m.now.score })} · {t('home.top', { hazard: t(`hazard.${m.now.top}`) })}</p>
+                                <ul className={s.bullets}>{m.why.map((w) => <li key={w}>{reasonText(t, w)}</li>)}</ul>
+                              </InfoTip>
+                            )}
+                          </span>
                         </div>
-                        <p className={s.small}>{t('home.score', { score: m.now.score })} · {t('home.top', { hazard: t(`hazard.${m.now.top}`) })}</p>
-                        {m.actions[0] && <p className={s.body}>{[...m.actions].sort((a, b) => a.priority - b.priority)[0].text}</p>}
-                        {m.why.length > 0 && (
-                          <details>
-                            <summary className={s.link} style={{ cursor: 'pointer' }}>{t('home.why')}</summary>
-                            <ul className={cx(s.bullets, s.small)} style={{ marginBlockStart: 'var(--gap-2)' }}>{m.why.map((w) => <li key={w}>{reasonText(t, w)}</li>)}</ul>
-                          </details>
-                        )}
+                        {act && <p className={s.body}>{act.text}</p>}
                         <div className={cx(s.row, s.between)}>
                           {mem && <HistoryMark m={mem} />}
                           <Link to={`member/${m.memberId}`} className={s.link}>{t('home.timeline')}<ChevronRight {...icon} /></Link>
                         </div>
                         {CHILD_BANDS.has(mem?.ageBand ?? '') && <Link to={`triage/${m.memberId}`} className={s.btnLink}><Stethoscope {...icon} />{t('triage.entryFor', { name: m.nickname })}</Link>}
-                      </article>
+                      </li>
                     )
                   })}
-                </div>
+                </ul>
               )}
             </QueryView>
           </section>
-        </div>
-        <div className={s.stack} style={{ gap: 'var(--gap-6)' }}>
-          <TonightCo household={household} coPeak={coPeak} />
           <HospitalsCard household={household} />
           <Link to="triage" className={s.btnLink}><Stethoscope {...icon} />{t('triage.entry')}</Link>
         </div>

@@ -155,6 +155,18 @@ paths:
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Recommendations'}}}}
         '403': {$ref: '#/components/responses/Error'}
+  /households/{householdId}/nearby:
+    parameters: [{$ref: '#/components/parameters/householdId'}]
+    get:
+      operationId: getNearby
+      summary: Aggregates within 5 km of the home (or of lat/lon when viewing another area) - registered people at high or danger risk now, SOS in the last 24 hours, hospitals. Counts below 5 are "<5". Owner only.
+      parameters:
+        - {name: lat, in: query, schema: {type: number, minimum: 6, maximum: 38}}
+        - {name: lon, in: query, schema: {type: number, minimum: 68, maximum: 98}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Nearby'}}}}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
   /air:
     get:
       operationId: getAirAtPoint
@@ -756,6 +768,25 @@ components:
         generatedAt: {$ref: '#/components/schemas/Timestamp'}
         members: {type: array, items: {$ref: '#/components/schemas/MemberRisk'}}
         place: {$ref: '#/components/schemas/Place'}
+    SmallCount:
+      description: A count, or "<5" when fewer than 5 so no household can be singled out
+      oneOf: [{type: integer, minimum: 5}, {type: integer, maximum: 0, minimum: 0}, {type: string, enum: ['<5']}]
+    Nearby:
+      type: object
+      required: [radiusKm, lat, lon, generatedAt, registered, atRiskNow, dangerNow, dangerSoon, sos24h, hospitals, dataLabel]
+      additionalProperties: false
+      properties:
+        radiusKm: {type: number}
+        lat: {type: number}
+        lon: {type: number}
+        generatedAt: {$ref: '#/components/schemas/Timestamp'}
+        registered: {$ref: '#/components/schemas/SmallCount'}
+        atRiskNow: {$ref: '#/components/schemas/SmallCount'}
+        dangerNow: {$ref: '#/components/schemas/SmallCount'}
+        dangerSoon: {$ref: '#/components/schemas/SmallCount'}
+        sos24h: {$ref: '#/components/schemas/SmallCount'}
+        hospitals: {type: integer, minimum: 0}
+        dataLabel: {type: string, enum: [Estimated]}
     Place:
       type: object
       description: Where the readings behind this answer come from

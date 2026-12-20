@@ -615,5 +615,47 @@
     "update": "Update karein",
     "close": "Band karein"
   },
-  "optional": "optional"
+  "optional": "optional",
+  "near": {
+    "title": "Aapse {{km}} km ke andar",
+    "about": "In numbers ke baare mein",
+    "help": "Aarohan par registered parivaron ke log jinke ghar 5 km ke andar hain, aaj ki hawa aur mausam se aanke gaye. 'High risk' ka matlab abhi high ya danger level. SOS pichhle 24 ghante ki madad ki requests ginta hai.",
+    "privacy": "Sirf total dikhaya jaata hai. 5 se kam number '5 se kam' dikhta hai taaki kisi parivar ki pehchaan na ho.",
+    "estimated": "Anumaanit",
+    "few": "5 se kam",
+    "atRisk_one": "vyakti aapke paas aaj high risk mein hai",
+    "atRisk_other": "log aapke paas aaj high risk mein hain",
+    "danger": "Abhi danger mein",
+    "soon": "12 ghante mein danger",
+    "sos": "SOS, pichhle 24 ghante",
+    "hospitals": "Hospital"
+  },
+  "cond": {
+    "title": "Abhi",
+    "about": "In readings ke baare mein",
+    "aqi": "Hawa ki quality",
+    "feels": "Mehsoos tapmaan",
+    "vis": "Visibility",
+    "worst": "Sabse kharab hawa, {{day}}",
+    "cold": {
+      "safe": "Halki thand",
+      "caution": "Thand",
+      "high": "Bahut thand",
+      "danger": "Bheeshan thand"
+    },
+    "fog": {
+      "safe": "Saaf",
+      "caution": "Dhundhla",
+      "high": "Kohra",
+      "danger": "Ghana kohra"
+    }
+  },
+  "hero": {
+    "safe": "Aaj aapka parivar surakshit hai",
+    "caution": "Aaj thodi saavdhani rakhein",
+    "high": "Aaj aapke parivar ko high risk",
+    "danger": "Aaj aapke parivar ke liye danger",
+    "main": "Mukhya chinta: {{name}} ke liye {{hazard}}",
+    "what": "Kya karein"
+  }
 }
