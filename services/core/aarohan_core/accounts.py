@@ -1,11 +1,10 @@
-"""Sign-up and approval rules (D-08..D-15). Pure: no I/O."""
+"""Sign-up and approval rules (D-08..D-15). Pure: no I/O. Ambulance crew is no longer a sign-up role."""
 import re
 
 SCOPE = {
     "citizen": re.compile(r"^$"),
     "hospital_staff": re.compile(r"^[A-Z]{2}-[A-Z]{3}-H[0-9]{2}$"),
     "hospital_admin": re.compile(r"^[A-Z]{2}-[A-Z]{3}-H[0-9]{2}$"),
-    "ambulance_crew": re.compile(r"^[A-Z]{2}-[A-Z]{3}-H[0-9]{2}$"),
     "district_officer": re.compile(r"^[A-Z]{2}-[A-Z]{3}$"),
     "health_authority": re.compile(r"^[A-Z]{2}$"),
 }

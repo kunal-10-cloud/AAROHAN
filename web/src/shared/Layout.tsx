@@ -42,8 +42,10 @@ export default function Layout() {
     navigate('/', { replace: true })
   }
 
+  // The entry page brings its own top bar and footer.
+  if (pathname === '/' || pathname === '/about') return <Outlet />
   // The hospital console brings its own shell (sidebar on desktop, tabs on phone).
-  if ((area === 'hospital' && pathname.startsWith('/hospital')) || (area === 'citizen' && pathname.startsWith('/citizen')) || (area === 'admin' && pathname.startsWith('/admin'))) return <Outlet />
+  if ((area === 'hospital' && (pathname.startsWith('/hospital') || pathname === '/approvals')) || (area === 'citizen' && pathname.startsWith('/citizen')) || (area === 'admin' && pathname.startsWith('/admin'))) return <Outlet />
 
   return (
     <div className={l.shell}>

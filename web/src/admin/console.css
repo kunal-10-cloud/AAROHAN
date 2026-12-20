@@ -1,0 +1,7 @@
+/* Super-admin console additions; everything else comes from hospital/hx.css. */
+.hx .ad-reject { display: grid; gap: 10px; padding: 0 14px 12px 66px; }
+@media (max-width: 560px) { .hx .ad-reject { padding-inline-start: 14px; } }
+.hx .ad-reject textarea { min-block-size: 64px; padding-block: 8px; resize: vertical; }
+.hx .ad-err { padding: 0 14px 10px; }
+.hx .ad-reason { white-space: normal; min-inline-size: 14rem; color: var(--hx-text-2); }
+.hx .ad-demo { margin-inline-start: 8px; }

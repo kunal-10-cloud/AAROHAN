@@ -79,6 +79,7 @@ import approveAccount from '../../../contracts/fixtures/approveAccount.json'
 import getMe from '../../../contracts/fixtures/getMe.json'
 import listNotifications from '../../../contracts/fixtures/listNotifications.json'
 import listPendingAccounts from '../../../contracts/fixtures/listPendingAccounts.json'
+import listDecidedAccounts from '../../../contracts/fixtures/listDecidedAccounts.json'
 import rejectAccount from '../../../contracts/fixtures/rejectAccount.json'
 import signUp from '../../../contracts/fixtures/signUp.json'
 
@@ -86,6 +87,7 @@ handlers.push(
   http.post('*/accounts/signup', json(signUp, 201)),
   http.get('*/me', json(getMe)),
   http.get('*/accounts/pending', json(listPendingAccounts)),
+  http.get('*/accounts/decided', json(listDecidedAccounts)),
   http.post('*/accounts/:userId/approve', json(approveAccount)),
   http.post('*/accounts/:userId/reject', json(rejectAccount)),
   http.get('*/notifications', json(listNotifications)),
