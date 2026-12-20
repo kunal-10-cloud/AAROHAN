@@ -12,6 +12,7 @@
   "signingIn": "Sign in ho raha hai…",
   "mainNav": "Main navigation",
   "comingSoon": "Is area ki screens jaldi aa rahi hain.",
+  "loading": "Load ho raha hai…",
   "signedInAs": "{{role}} ke roop mein sign in",
   "roles": {
     "citizen": "Nagrik",

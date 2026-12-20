@@ -99,8 +99,10 @@ function Forecast() {
                   <div key={p.date} role="listitem" className="relative h-full flex-1">
                     <span className="sr-only">{t('peak', { day: day(p.date), pct: pct(r), cat: t(`sc_${p.category}`) })}</span>
                     <span aria-hidden className={`absolute inset-x-0 bottom-0 rounded-t ${over ? 'bg-red-700' : 'bg-amber-600'}`} style={{ height: `${(r / top) * 100}%` }} />
-                    {/* Label inside the bar top, so it never collides with the 85% line just above it. */}
-                    <span aria-hidden className="absolute inset-x-0 text-center text-xs font-semibold text-white" style={{ bottom: `calc(${(r / top) * 100}% - 1.25rem)` }}>{pct(r)}%</span>
+                    {/* Label inside the bar top (white); on short bars it would fall below the bar, so sit just above it (dark). */}
+                    {r / top < 0.2
+                      ? <span aria-hidden className="absolute inset-x-0 text-center text-xs font-semibold text-ink" style={{ bottom: `calc(${(r / top) * 100}% + 0.125rem)` }}>{pct(r)}%</span>
+                      : <span aria-hidden className="absolute inset-x-0 text-center text-xs font-semibold text-white" style={{ bottom: `calc(${(r / top) * 100}% - 1.25rem)` }}>{pct(r)}%</span>}
                   </div>
                 )
               })}
