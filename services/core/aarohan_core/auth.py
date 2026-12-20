@@ -31,7 +31,8 @@ def identity(event: dict) -> dict:
         if not claims:
             raise Unauthorized("no verified claims")
     else:
-        header = (event.get("headers") or {}).get("authorization", "")
+        # HTTP header names are case-insensitive: API Gateway lowercases them, sam local (Flask) title-cases them.
+        header = next((v for k, v in (event.get("headers") or {}).items() if k.lower() == "authorization"), "")
         if not header.startswith("Bearer "):
             raise Unauthorized("missing bearer token")
         try:

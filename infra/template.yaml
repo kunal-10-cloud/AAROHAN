@@ -40,8 +40,10 @@ Resources:
     Properties:
       ContentUri: ../services/core/
       CompatibleRuntimes: [python3.12]
+      CompatibleArchitectures: [arm64]
     Metadata:
       BuildMethod: python3.12
+      BuildArchitecture: arm64  # must match the functions: native wheels (cedarpy) built for x86 fail to import
 
   DevLoginFunction:  # returns 404 unless AUTH_MODE=dev (local, and AWS demo per D-49)
     Type: AWS::Serverless::Function

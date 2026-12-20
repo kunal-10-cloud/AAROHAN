@@ -39,7 +39,7 @@ lint:
 	$(VENV)/bin/ruff check services scripts
 
 build:
-	$(SAM) build -t infra/template.yaml --use-container
+	$(SAM) build -t infra/template.yaml --use-container --cached --parallel
 
 deploy: build     ## make deploy ENV=dev|demo DEV_JWT_SECRET=<32+ random chars, e.g. from openssl rand -hex 32>
 	@test -n "$(DEV_JWT_SECRET)" || (echo "set DEV_JWT_SECRET (32+ random chars)"; exit 1)
