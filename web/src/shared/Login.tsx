@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { ChevronRight, Mail, ShieldCheck, UserPlus } from 'lucide-react'
+import { Button } from '@/components/arc/button/button'
+import { s, cx, icon } from '@/theme/kit'
 import { api } from './api'
 import { AREA_OF, saveSession, type Role } from './auth'
-
-const focus = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand'
-const btn = `flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 font-semibold ${focus}`
 
 type Demo = { key: string; role: Role; sub: string; scopeId?: string }
 const DEMOS: Demo[] = [
@@ -16,6 +16,12 @@ const DEMOS: Demo[] = [
   { key: 'district', role: 'district_officer', sub: 'officer-UP-KNP', scopeId: 'UP-KNP' },
   { key: 'super', role: 'super_admin', sub: 'demo-super-admin' },
 ]
+
+const demoBtn: React.CSSProperties = {
+  display: 'flex', alignItems: 'center', gap: 'var(--gap-3)', inlineSize: '100%', minBlockSize: 56, padding: 'var(--gap-2) var(--gap-4)',
+  border: '1px solid var(--border)', borderRadius: 'var(--radius-control)', background: 'var(--surface)', color: 'var(--foreground)',
+  font: 'inherit', textAlign: 'start', cursor: 'pointer',
+}
 
 export default function Login() {
   const { t } = useTranslation()
@@ -28,8 +34,8 @@ export default function Login() {
     setError(false)
     try {
       const q = new URLSearchParams({ role: d.role, scopeId: d.scopeId ?? '', sub: d.sub })
-      const s = saveSession((await api<{ token: string }>(`/dev/login?${q}`)).token)
-      navigate(`/${AREA_OF[s.role]}`, { replace: true })
+      const ses = saveSession((await api<{ token: string }>(`/dev/login?${q}`)).token)
+      navigate(`/${AREA_OF[ses.role]}`, { replace: true })
     } catch {
       setError(true)
     } finally {
@@ -38,42 +44,45 @@ export default function Login() {
   }
 
   return (
-    <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
-      <section className="rounded-card border border-line bg-white p-6 shadow-card">
-        <h1 className="text-2xl font-bold">{t('login.title')}</h1>
-        <p className="mt-1 text-muted">{t('login.sub')}</p>
-        <div className="mt-5 space-y-3">
-          <button type="button" disabled aria-describedby="aws-note" className={`${btn} border border-stone-300 bg-white text-ink disabled:opacity-60`}>
-            <span aria-hidden="true" className="font-extrabold text-blue-600">G</span>{t('login.google')}
-          </button>
-          <button type="button" disabled aria-describedby="aws-note" className={`${btn} border border-stone-300 bg-white text-ink disabled:opacity-60`}>
-            <span aria-hidden="true">✉</span>{t('login.email')}
-          </button>
-          <p id="aws-note" className="text-sm text-muted">{t('login.awsNote')}</p>
+    <div className={s.grid2} style={{ maxInlineSize: '60rem', marginInline: 'auto' }}>
+      <section className={s.card} aria-labelledby="login-h">
+        <div className={s.stackSm}>
+          <h1 id="login-h" className={s.h1}>{t('login.title')}</h1>
+          <p className={s.small}>{t('login.sub')}</p>
         </div>
-        <hr className="my-5 border-line" />
-        <button type="button" onClick={() => login({ role: 'citizen', sub: `demo-new-${crypto.randomUUID().slice(0, 8)}` }, 'new')}
-          disabled={!!busy} className={`${btn} bg-brand text-white hover:bg-brand-dark disabled:opacity-60`}>
-          {busy === 'new' ? t('signingIn') : t('login.newFamily')}
-        </button>
-        <Link to="/signup" className={`mt-3 block text-center text-brand-dark underline ${focus}`}>{t('login.staffSignup')}</Link>
+        <div className={s.stackSm}>
+          <Button variant="secondary" disabled aria-describedby="aws-note"><span aria-hidden="true" style={{ fontWeight: 500 }}>G</span>{t('login.google')}</Button>
+          <Button variant="secondary" disabled aria-describedby="aws-note"><Mail {...icon} />{t('login.email')}</Button>
+          <p id="aws-note" className={s.small}>{t('login.awsNote')}</p>
+        </div>
+        <hr style={{ border: 0, borderTop: '1px solid var(--border)', margin: 0, inlineSize: '100%' }} />
+        <Button size="lg" loading={busy === 'new'} disabled={!!busy && busy !== 'new'}
+          onClick={() => login({ role: 'citizen', sub: `demo-new-${crypto.randomUUID().slice(0, 8)}` }, 'new')}>
+          <UserPlus {...icon} />{busy === 'new' ? t('signingIn') : t('login.newFamily')}
+        </Button>
+        <Link to="/signup" className={s.link} style={{ justifyContent: 'center' }}>{t('login.staffSignup')}</Link>
       </section>
 
-      <section aria-labelledby="demo-h" className="rounded-card border-2 border-dashed border-brand bg-brand-soft p-6">
-        <h2 id="demo-h" className="text-xl font-bold">{t('login.demoTitle')}</h2>
-        <p className="mt-1 text-sm text-muted">{t('login.demoSub')}</p>
-        <ul className="mt-4 space-y-2">
+      <section aria-labelledby="demo-h" className={cx(s.card, s.muted)}>
+        <div className={s.stackSm}>
+          <h2 id="demo-h" className={s.h2}>{t('login.demoTitle')}</h2>
+          <p className={s.small}>{t('login.demoSub')}</p>
+        </div>
+        <ul className={s.stackSm} style={{ listStyle: 'none', margin: 0, padding: 0 }}>
           {DEMOS.map((d) => (
             <li key={d.key}>
-              <button type="button" onClick={() => login(d, d.key)} disabled={!!busy}
-                className={`flex min-h-14 w-full flex-col items-start rounded-xl border border-line bg-white px-4 py-2 text-left hover:border-brand disabled:opacity-60 ${focus}`}>
-                <span className="font-semibold">{busy === d.key ? t('signingIn') : t(`login.demo.${d.key}`)}</span>
-                <span className="text-sm text-muted">{t(`roles.${d.role}`)}{d.scopeId ? ` · ${d.scopeId}` : ''}</span>
+              <button type="button" onClick={() => login(d, d.key)} disabled={!!busy} style={demoBtn}>
+                <ShieldCheck {...icon} color="var(--text-secondary)" />
+                <span style={{ flex: 1, display: 'grid', gap: 2 }}>
+                  <span style={{ fontWeight: 500 }}>{busy === d.key ? t('signingIn') : t(`login.demo.${d.key}`)}</span>
+                  <span className={s.small}>{t(`roles.${d.role}`)}{d.scopeId ? ` · ${d.scopeId}` : ''}</span>
+                </span>
+                <ChevronRight {...icon} color="var(--text-secondary)" />
               </button>
             </li>
           ))}
         </ul>
-        {error && <p role="alert" className="mt-3 text-red-800">{t('loginFailed')}</p>}
+        {error && <p role="alert" className={s.body} style={{ color: 'var(--danger)' }}>{t('loginFailed')}</p>}
       </section>
     </div>
   )

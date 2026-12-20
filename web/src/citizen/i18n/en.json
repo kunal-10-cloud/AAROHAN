@@ -111,7 +111,10 @@
     "actions": "What to do",
     "why": "Why?",
     "timeline": "See next 72 hours",
-    "noMembers": "Add family members to see their risk."
+    "noMembers": "Add family members to see their risk.",
+    "hello": "{{name}}: today",
+    "family": "Your family today",
+    "editFamily": "Edit family"
   },
   "timeline": {
     "title": "{{name}}: next 72 hours",
@@ -437,5 +440,173 @@
     "s4Intro": "Here is your family's first risk card. We will update it every hour.",
     "goHome": "Go to my family's home page",
     "back": "Back"
+  },
+  "empty": {
+    "title": "Nothing here yet"
+  },
+  "editName": "Edit {{name}}",
+  "removeName": "Remove {{name}}",
+  "ob": {
+    "progress": "Setup progress",
+    "stepLocation": "Location",
+    "stepFamily": "Family",
+    "stepHistory": "Health history",
+    "stepReview": "Review",
+    "locTitle": "Where is home?",
+    "locIntro": "We use this for the air reading and the hospitals near you.",
+    "famTitle": "Who lives with you?",
+    "famIntro": "Add each person. A nickname is enough.",
+    "histTitle": "Health history",
+    "histIntro": "Upload a prescription or report, or answer a few questions. This makes advice personal.",
+    "histLater": "You can skip a person and add this later from Family.",
+    "revTitle": "Check and finish",
+    "revIntro": "Tap Edit to change anything.",
+    "revHome": "Home near {{district}} (about 1 km)",
+    "revDistrict": "{{district}} district (no exact spot)",
+    "finish": "Finish setup",
+    "doneTitle": "You are all set",
+    "doneIntro": "Your home page is ready.",
+    "doneList": [
+      "Air at your home for the next 72 hours",
+      "Advice for each person, based on their health history",
+      "Hospitals near you with beds, ICU and oxygen"
+    ],
+    "whichMember": "Family member",
+    "needPlace": "Choose a place to continue."
+  },
+  "loc": {
+    "why": "We use your location only to show the air where you live and the nearest hospitals. It is rounded to about 1 km and never shown to anyone.",
+    "gps": "Use my current location",
+    "denied": "Location is off or blocked. Search for your area or pick it on the map instead.",
+    "search": "Search area or district",
+    "searchHelp": "Type a town or district name.",
+    "searchPlaceholder": "For example, Kanpur",
+    "noMatch": "No matching area",
+    "pickOnMap": "Pick on the map",
+    "hideMap": "Hide the map",
+    "mapHelp": "Tap the map where you live. We round it to about 1 km.",
+    "mapLabel": "Map. Tap to choose a place.",
+    "chosenPoint": "Chosen: near {{district}} ({{lat}}, {{lon}})",
+    "chosenDistrict": "Chosen: {{district}} district"
+  },
+  "hist": {
+    "how": "How to add health history for {{name}}",
+    "tabUpload": "Upload files",
+    "tabQuestions": "Answer questions",
+    "uploadIntro": "Add a prescription, test report or discharge summary. We suggest conditions from it and you confirm each one.",
+    "dropLabel": "Add medical files",
+    "dropText": "Drop files here or choose from your phone",
+    "dropNote": "PDF, JPG or PNG, up to 5 MB each",
+    "dropHover": "Drop to upload",
+    "badType": "Only PDF, JPG or PNG files",
+    "suggestTitle": "Found in {{file}}",
+    "suggestIntro": "Tick only what is correct. Nothing is saved until you confirm.",
+    "quote": "From the file: “{{quote}}”",
+    "confirm": "Confirm and save",
+    "skip": "Not now",
+    "storedTitle": "File saved",
+    "storedText": "We kept the file but could not read it here. Please answer a few questions instead.",
+    "toQuestions": "Answer questions",
+    "files": "Uploaded files",
+    "noFiles": "No files yet",
+    "noFilesText": "Files you upload appear here. You can delete them any time.",
+    "status": {
+      "stored": "Saved",
+      "readyForReview": "Read",
+      "unreadable": "Could not read"
+    },
+    "deleteFile": "Delete {{file}}",
+    "privacy": "Files stay with your family. They are never shared with hospitals.",
+    "qConditions": "Does {{name}} have any of these?",
+    "none": "None of these",
+    "qMore": "A few more questions",
+    "smoker": "Someone smokes at home",
+    "outdoor": "Works outdoors or rides a two-wheeler to work",
+    "hospitalStay": "Stayed in hospital in the last 3 months",
+    "note": "Anything else (optional)",
+    "noteHelp": "Short, in your own words. Up to 120 characters.",
+    "save": "Save answers",
+    "done": "History added",
+    "notYet": "History not added",
+    "noneShort": "No long-term conditions",
+    "unknown": "Health history not added yet"
+  },
+  "place": {
+    "viewingHome": "Viewing: Home, {{name}}",
+    "viewingAway": "Viewing: {{name}} (not home)",
+    "change": "Change area",
+    "backHome": "Back to home",
+    "title": "See another area",
+    "intro": "Check air and hospitals somewhere else, for example where a relative lives.",
+    "show": "Show this area",
+    "makeHome": "Make this my home",
+    "homeNote": "Showing an area does not change your saved home.",
+    "awayNote": "Air and hospitals are for the area you picked. Family risk and advice stay based on your home."
+  },
+  "air": {
+    "title": "Air quality",
+    "modelled": "Modelled",
+    "source": {
+      "home": "Your home",
+      "district": "District centre"
+    },
+    "now": "Now near {{name}}",
+    "peak": "Worst: {{aqi}} on {{day}} at {{time}}",
+    "chartLabel": "Air quality index for the next 72 hours",
+    "time": "Time",
+    "band": {
+      "safe": "Good",
+      "caution": "Moderate",
+      "high": "Poor",
+      "danger": "Very poor"
+    },
+    "sourceNote": "Modelled by Open-Meteo, not a station reading. Updated {{time}}.",
+    "emptyTitle": "No air reading yet",
+    "emptyText": "The air model has no data for this spot right now. Try again later."
+  },
+  "recs": {
+    "title": "Saathi suggests",
+    "ask": "Ask Saathi",
+    "everyone": "For everyone",
+    "personalised": "Personal",
+    "general": "General",
+    "basis": "Based on",
+    "addHistory": "Add health history for {{name}} to get personal advice",
+    "disclaimer": "Advice comes from fixed rules about air, cold and the health history you confirmed. It is not a diagnosis.",
+    "emptyTitle": "No advice right now",
+    "emptyText": "Air and weather look fine. Check again this evening."
+  },
+  "hosp": {
+    "title": "Hospitals near you",
+    "all": "All hospitals",
+    "near": "Closest to {{name}}",
+    "emptyTitle": "No hospitals found",
+    "emptyText": "Try another area, or call 108 in an emergency."
+  },
+  "co": {
+    "title": "Tonight: smoke and gas",
+    "level": {
+      "caution": "Take care",
+      "high": "High risk",
+      "danger": "Danger"
+    },
+    "text": {
+      "angithi": "You heat with an angithi. Burning coal in a closed room builds up carbon monoxide, which you cannot smell.",
+      "gasGeyser": "You use a gas geyser. Run it only with the bathroom vent or window open.",
+      "other": "The model shows a carbon monoxide risk tonight."
+    },
+    "tips": [
+      "Keep a window or door open a little while anything burns",
+      "Never sleep with the angithi inside the room",
+      "Headache, dizziness or vomiting: go outside and call 108"
+    ]
+  },
+  "profile": {
+    "intro": "Change your home, family members and health history any time.",
+    "home": "Home location",
+    "history": "Health history",
+    "historyIntro": "Upload files or answer questions for each person. Advice becomes personal once history is added.",
+    "update": "Update",
+    "close": "Close"
   }
 }

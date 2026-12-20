@@ -11,6 +11,10 @@ const focus = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visi
 const VAPID = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined
 const useNotes = () => useQuery({ queryKey: ['notifications'], queryFn: () => api<NoteList>('/notifications'), refetchInterval: 30_000 })
 
+export function useNoteCount(enabled: boolean) {
+  return useQuery({ queryKey: ['notifications'], queryFn: () => api<NoteList>('/notifications'), refetchInterval: 30_000, enabled }).data?.unread ?? 0
+}
+
 export function Bell() {
   const { t } = useTranslation()
   const n = useNotes().data?.unread ?? 0
