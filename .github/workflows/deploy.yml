@@ -1,0 +1,84 @@
+# Deploys the backend (SAM) and the website (Amplify, manual zip deployment) to the AWS demo account.
+# Runs on a push to main or to the `deploy` branch (push any work there to ship it before it is merged).
+# One-time AWS setup: scripts/aws_bootstrap.sh (OIDC role, Amplify app, repo variables and secret). No AWS keys in GitHub.
+name: deploy
+on:
+  push:
+    branches: [main, deploy]
+  workflow_dispatch:
+concurrency: { group: deploy-demo, cancel-in-progress: false }
+permissions: { id-token: write, contents: read }
+env:
+  AWS_REGION: us-east-1
+  STACK: aarohan-demo
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+
+      - name: Test
+        run: |
+          pip install -e "services/core[dev]"
+          ruff check services scripts
+          (cd services/core && pytest -q)
+          (cd web && npm ci && node --test scripts/*.test.ts)
+
+      - uses: aws-actions/configure-aws-credentials@v6.3.1
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - uses: docker/setup-qemu-action@v3  # the Lambdas are arm64; the runner is x86
+        with: { platforms: arm64 }
+      - uses: aws-actions/setup-sam@v2
+        with: { use-installer: true }
+
+      - name: Backend
+        env: { DEV_JWT_SECRET: "${{ secrets.DEV_JWT_SECRET }}" }
+        run: |
+          sam build -t infra/template.yaml --use-container --parallel
+          sam deploy --stack-name "$STACK" --parameter-overrides Env=demo "DevJwtSecret=$DEV_JWT_SECRET" \
+            --capabilities CAPABILITY_IAM --resolve-s3 --region "$AWS_REGION" \
+            --no-confirm-changeset --no-fail-on-empty-changeset
+          API=$(aws cloudformation describe-stacks --stack-name "$STACK" \
+            --query "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue" --output text)
+          echo "API=$API" >> "$GITHUB_ENV"
+
+      - name: Data on first deploy  # seed hospitals and demo accounts, then the first readings and forecast
+        run: |
+          [ "$(aws dynamodb scan --table-name "$STACK-Hospitals" --limit 1 --query Count --output text)" != 0 ] && exit 0
+          SARDI_PROFILE=aws SARDI_TABLE_PREFIX="$STACK-" python scripts/seed.py
+          for fn in IngestFunction SurgeFunction; do
+            aws lambda invoke --function-name "$(aws cloudformation describe-stack-resource --stack-name "$STACK" \
+              --logical-resource-id "$fn" --query StackResourceDetail.PhysicalResourceId --output text)" \
+              --cli-read-timeout 900 /dev/stdout
+          done
+
+      - name: Website
+        env: { APP_ID: "${{ vars.AMPLIFY_APP_ID }}", BRANCH: demo }
+        run: |
+          (cd web && VITE_API_URL="$API" npm run build && cd dist && zip -qr ../../site.zip .)
+          read -r JOB URL < <(aws amplify create-deployment --app-id "$APP_ID" --branch-name "$BRANCH" \
+            --query '[jobId, zipUploadUrl]' --output text)
+          curl -sf -T site.zip "$URL"
+          aws amplify start-deployment --app-id "$APP_ID" --branch-name "$BRANCH" --job-id "$JOB" > /dev/null
+          for _ in $(seq 60); do
+            S=$(aws amplify get-job --app-id "$APP_ID" --branch-name "$BRANCH" --job-id "$JOB" --query job.summary.status --output text)
+            [ "$S" = SUCCEED ] && break
+            case "$S" in FAILED|CANCELLED) echo "website deployment $S"; exit 1 ;; esac
+            sleep 5
+          done
+          [ "$S" = SUCCEED ] || { echo "website deployment timed out ($S)"; exit 1; }
+          echo "SITE=https://$BRANCH.$APP_ID.amplifyapp.com" >> "$GITHUB_ENV"
+
+      - name: Smoke test
+        run: ./scripts/smoke.sh "$API"
+
+      - name: Summary
+        run: |
+          printf '### Deployed\n- Website: %s\n- API: %s\n' "$SITE" "$API" >> "$GITHUB_STEP_SUMMARY"

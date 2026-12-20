@@ -3,6 +3,22 @@
 Verified locally on 20 Dec: `sam build` (arm64), every function imports in the Lambda image, `scripts/smoke.sh` passes.
 Sign-in on AWS uses the one-click demo accounts (D-49).
 
+## Through GitHub (recommended)
+
+`.github/workflows/deploy.yml` builds, tests and deploys the backend and the website on every push to `main` or to
+`deploy`. It signs in to AWS with GitHub OIDC; there are no AWS keys in GitHub. On the first deploy it also seeds
+the data and runs the first ingest and forecast.
+
+1. Once, with admin credentials for the account (`aws sts get-caller-identity` works) and Bedrock model access
+   enabled (step 0.2): `./scripts/aws_bootstrap.sh`.
+2. Ship: `git push origin <branch>:deploy` (work not merged yet) or merge to `main`. The run summary lists the
+   website and API URLs.
+
+The deploy role `aarohan-github-deploy` can be assumed only by this repo's `main` and `deploy` branches. It has
+PowerUserAccess plus IAM on the stack's own `aarohan-demo-*` roles.
+
+## By hand
+
 ## 0. Once per machine (about 15 min)
 
 1. AWS credentials for the hackathon account: `aws configure` (region `us-east-1`), then `aws sts get-caller-identity` must print the account.
