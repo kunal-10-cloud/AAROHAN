@@ -33,7 +33,7 @@ when { principal.status != "approved" && principal.role != "citizen" };
 
 // Hospital admins approve or reject staff sign-ups for their own hospital (D-13). Super-admin is covered above.
 permit (principal, action == Action::"approveAccount", resource is Account)
-when { principal.role == "hospital_admin" && (resource.role == "hospital_staff" || resource.role == "ambulance_crew")
+when { principal.role == "hospital_admin" && resource.role == "hospital_staff"
        && principal.scopeId == resource.scopeId };
 // District overview (read-only): officers for their own district, health authority for its state.
 permit (principal, action == Action::"readDistrict", resource is District)
@@ -50,7 +50,7 @@ when { principal.role == "district_officer" && resource has districtId && princi
 permit (principal, action == Action::"readForecast", resource)
 when { principal.role == "health_authority" && resource has stateId && principal.scopeId == resource.stateId };
 
-// Phase 11 C3: staff/admin read their own snapshot, ambulances and transfers, and handle transfers for their hospital.
+// Phase 11 C3: staff/admin read their own snapshot and transfers, and handle transfers for their hospital.
 permit (principal, action in [Action::"readCapacity", Action::"handleTransfers"], resource is Hospital)
 when { (principal.role == "hospital_staff" || principal.role == "hospital_admin")
        && principal.scopeId == resource.hospitalId };
@@ -61,8 +61,3 @@ when { ((principal.role == "hospital_staff" || principal.role == "hospital_admin
        || (principal.role == "district_officer" && principal.scopeId == resource.districtId)
        || (principal.role == "health_authority" && principal.scopeId == resource.stateId) };
 
-// Ambulances: staff/admin and their hospital's ambulance crew see the fleet and switch an ambulance's status.
-// Crew can do nothing else (adding or editing an ambulance needs updateCapacity).
-permit (principal, action in [Action::"readAmbulances", Action::"setAmbulanceStatus"], resource is Hospital)
-when { (principal.role == "hospital_staff" || principal.role == "hospital_admin" || principal.role == "ambulance_crew")
-       && principal.scopeId == resource.hospitalId };

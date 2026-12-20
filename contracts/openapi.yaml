@@ -418,28 +418,6 @@ paths:
         '400': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
         '404': {$ref: '#/components/responses/Error'}
-  /hospitals/{hospitalId}/ambulances:
-    parameters: [{$ref: '#/components/parameters/hospitalId'}]
-    get:
-      operationId: listAmbulances
-      summary: This hospital's ambulances (D-24)
-      responses:
-        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/AmbulanceList'}}}}
-        '403': {$ref: '#/components/responses/Error'}
-  /hospitals/{hospitalId}/ambulances/{ambulanceId}:
-    parameters:
-      - {$ref: '#/components/parameters/hospitalId'}
-      - {name: ambulanceId, in: path, required: true, schema: {type: string, pattern: '^[A-Za-z0-9]{1,20}$'}}
-    put:
-      operationId: putAmbulance
-      summary: Add an ambulance or change its status (staff/admin of this hospital)
-      requestBody:
-        required: true
-        content: {application/json: {schema: {$ref: '#/components/schemas/AmbulanceInput'}}}
-      responses:
-        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Ambulance'}}}}
-        '400': {$ref: '#/components/responses/Error'}
-        '403': {$ref: '#/components/responses/Error'}
   /hospitals/{hospitalId}/transfer-candidates:
     parameters:
       - {$ref: '#/components/parameters/hospitalId'}
@@ -610,7 +588,7 @@ components:
       type: object
       required: [error]
       properties: {error: {type: string}}
-    Role: {type: string, enum: [citizen, hospital_staff, hospital_admin, ambulance_crew, district_officer, health_authority, super_admin]}
+    Role: {type: string, enum: [citizen, hospital_staff, hospital_admin, district_officer, health_authority, super_admin]}
     DistrictId: {type: string, pattern: '^[A-Z]{2}-[A-Z]{3}$', examples: [UP-KNP]}
     HospitalId: {type: string, pattern: '^[A-Z]{2}-[A-Z]{3}-H[0-9]{2}$', examples: [UP-KNP-H01]}
     Timestamp: {type: string, format: date-time}
@@ -1020,7 +998,7 @@ components:
       required: [role, name]
       additionalProperties: false
       properties:
-        role: {type: string, enum: [citizen, hospital_staff, hospital_admin, ambulance_crew, district_officer, health_authority]}
+        role: {type: string, enum: [citizen, hospital_staff, hospital_admin, district_officer, health_authority]}
         scopeId: {type: string, description: 'hospitalId for hospital roles, districtId for officers, state code (UP) for authority, empty for citizens'}
         name: {type: string, minLength: 1, maxLength: 80}
         newHospital: {$ref: '#/components/schemas/NewHospital'}
@@ -1103,30 +1081,6 @@ components:
       description: Counts on hand (D-19); oxygen cylinders are in Oxygen
       additionalProperties: false
       properties: {nebulisers: {type: integer, minimum: 0}, inhalers: {type: integer, minimum: 0}, fluVaccines: {type: integer, minimum: 0}, antivirals: {type: integer, minimum: 0}, blankets: {type: integer, minimum: 0}, warmers: {type: integer, minimum: 0}}
-    AmbulanceInput:
-      type: object
-      required: [regNo, type, status]
-      additionalProperties: false
-      properties:
-        regNo: {type: string, minLength: 1, maxLength: 20}
-        type: {type: string, enum: [BLS, ALS, PTV]}
-        status: {type: string, enum: [available, onTrip, out]}
-    Ambulance:
-      type: object
-      required: [ambulanceId, regNo, type, status, updatedAt]
-      additionalProperties: false
-      properties:
-        ambulanceId: {type: string}
-        regNo: {type: string}
-        type: {type: string, enum: [BLS, ALS, PTV]}
-        status: {type: string, enum: [available, onTrip, out]}
-        updatedAt: {$ref: '#/components/schemas/Timestamp'}
-    AmbulanceList:
-      type: object
-      required: [items]
-      additionalProperties: false
-      properties:
-        items: {type: array, items: {$ref: '#/components/schemas/Ambulance'}}
     TransferNeed: {type: string, enum: [icu, oxygen, general]}
     TransferStatus: {type: string, enum: [requested, accepted, rejected, in_transit, arrived, cancelled]}
     TransferCandidates:

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { AttributionControl, LngLatBounds, Map as MlMap, Marker, setWorkerUrl } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { Activity, Ambulance, ArrowLeftRight, Building2, CircleCheck, ClipboardList, HeartPulse, Lightbulb, MapPin, PieChart, ShieldCheck, Siren, TriangleAlert, Users, Wind, Zap } from 'lucide-react'
+import { Activity, ArrowLeftRight, Building2, CircleCheck, ClipboardList, HeartPulse, Lightbulb, MapPin, PieChart, ShieldCheck, Siren, TriangleAlert, Users, Wind, Zap } from 'lucide-react'
 import { Select } from '@/components/arc/select/select'
 import { InfoTip } from '@/theme/kit'
 import { api } from '../shared/api'
@@ -239,7 +239,6 @@ export default function Nearby() {
               </Panel>
               <Panel id="nb-act" icon={<Zap size={18} aria-hidden />} title={t('nb.actions')}>
                 <div className={nb.acts}>
-                  <Link to="/hospital/ambulances" className="hx-btn"><Ambulance size={18} aria-hidden />{t('nb.actAmb')}</Link>
                   <Link to="/hospital/transfers/new" className="hx-btn"><ArrowLeftRight size={18} aria-hidden />{t('nb.actTransfer')}</Link>
                   <Link to="/hospital/update" className="hx-btn"><ClipboardList size={18} aria-hidden />{t('nb.actUpdate')}</Link>
                   <Link to="/hospital/sos" className="hx-btn hx-btn--crit"><Siren size={18} aria-hidden />{t('nb.actSos')}</Link>
