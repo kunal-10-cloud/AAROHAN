@@ -150,6 +150,8 @@
   "amb_onTrip": "On trip",
   "amb_out": "Out of service",
   "crewHelp": "Tap your ambulance's status when you go on or off duty, or leave on a trip.",
+  "nearbyTitle": "Patients nearby",
+  "nearbyHelp": "Which illnesses are expected to rise in the next 7 days, and how many at-risk people live around the hospital. Estimates from weather, air quality and registered households.",
   "ambAdd": "Add ambulance",
   "regNo": "Registration number",
   "ambType": "Type",

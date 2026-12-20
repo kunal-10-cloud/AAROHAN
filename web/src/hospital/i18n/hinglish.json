@@ -150,6 +150,8 @@
   "amb_onTrip": "Trip par",
   "amb_out": "Kharab/bandh",
   "crewHelp": "Duty par aane-jaane ya trip par nikalne par apni ambulance ka status dabayein.",
+  "nearbyTitle": "Aaspaas ke mareez",
+  "nearbyHelp": "Agle 7 din mein kaunsi bimariyan badhne ki ashanka hai, aur aspatal ke aaspaas kitne risk wale log rehte hain. Mausam, hawa ki quality aur registered parivaron se anumaan.",
   "ambAdd": "Ambulance jodein",
   "regNo": "Registration number",
   "ambType": "Type",

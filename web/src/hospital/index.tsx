@@ -198,7 +198,10 @@ function Home() {
       <section id="patients" aria-labelledby="patients-h" className="scroll-mt-24 space-y-3">
         {head('patients')}
         <div className="grid items-start gap-3 lg:grid-cols-2">
-          <Catchment />
+          <Link to="nearby" className={`${card} block min-h-11 hover:border-amber-700 ${focus}`}>
+            <p className="text-lg font-semibold text-amber-900 underline">{t('nearbyTitle')} →</p>
+            <p className="text-sm text-stone-700">{t('nearbyHelp')}</p>
+          </Link>
           <section className={card} aria-labelledby="sosn-h">
             <h3 id="sosn-h" className="text-lg font-semibold">{t('sosInbox')}</h3>
             <p className="mt-1">{t('openSos')}: <strong className="text-3xl tabular-nums">{open ?? '…'}</strong></p>
@@ -210,8 +213,8 @@ function Home() {
       <section id="operations" aria-labelledby="operations-h" className="scroll-mt-24 space-y-3">
         {head('operations')}
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {(['update', 'sos', 'transfers', 'ambulances'] as const).map((k) => (
-            <li key={k}><Link to={k} className={tile}><span>{t(k === 'update' ? 'shiftUpdate' : k === 'sos' ? 'sosInbox' : k)}{k === 'sos' && open ? ` (${open})` : ''}</span><span aria-hidden>→</span></Link></li>
+          {(['update', 'sos', 'transfers', 'ambulances', 'nearby'] as const).map((k) => (
+            <li key={k}><Link to={k} className={tile}><span>{t(k === 'update' ? 'shiftUpdate' : k === 'sos' ? 'sosInbox' : k === 'nearby' ? 'nearbyTitle' : k)}{k === 'sos' && open ? ` (${open})` : ''}</span><span aria-hidden>→</span></Link></li>
           ))}
         </ul>
       </section>
@@ -727,6 +730,22 @@ function Ambulances({ crew = false }: { crew?: boolean }) {
   )
 }
 
+/** Which illnesses are expected to rise and who around the hospital is at risk (both modelled estimates). */
+function Nearby() {
+  const { t } = useTranslation('hospital')
+  return (
+    <div className="space-y-4">
+      <BackLink />
+      <h1 className="text-2xl font-bold">{t('nearbyTitle')}</h1>
+      <p className="text-stone-700">{t('nearbyHelp')}</p>
+      <div className="grid items-start gap-3 lg:grid-cols-2">
+        <IllnessRising />
+        <Catchment />
+      </div>
+    </div>
+  )
+}
+
 /** Ambulance crew: the fleet of their hospital, status buttons only (the API refuses anything else). */
 export function CrewApp() {
   return <Ambulances crew />
@@ -765,6 +784,7 @@ export default function App() {
       <Route path="transfers" element={<Transfers />} />
       <Route path="transfers/new" element={<NewTransfer />} />
       <Route path="ambulances" element={<Ambulances />} />
+      <Route path="nearby" element={<Nearby />} />
     </Routes>
   )
 }
