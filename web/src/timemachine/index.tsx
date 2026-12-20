@@ -7,7 +7,7 @@ import './i18n'
 import { api } from '../shared/api'
 import { Button } from '@/components/arc/button/button'
 import { Select } from '@/components/arc/select/select'
-import { QueryView, StatusMark, cx, icon, s } from '@/theme/kit'
+import { InfoTip, QueryView, StatusMark, cx, icon, s } from '@/theme/kit'
 import { DISTRICTS } from '../citizen/data'
 import tm from './tm.module.css'
 
@@ -84,9 +84,9 @@ export default function TimeMachine() {
 
   return (
     <div className={s.page}>
-      <header className={s.stackSm}>
+      <header className={s.titleRow}>
         <h1 className={s.h1}>{t('title')}</h1>
-        <p className={s.body} style={{ maxInlineSize: '44rem', color: 'var(--text-secondary)' }}>{t('lead')}</p>
+        <InfoTip label={t('aboutPage')}><p>{t('lead')}</p><p>{t('limitation', { version: rq.data?.coreVersion ?? '' })}</p></InfoTip>
       </header>
 
       <QueryView q={evq} lines={2}>{() => (
@@ -103,21 +103,18 @@ export default function TimeMachine() {
       <QueryView q={{ isPending: !!id && rq.isPending, isError: rq.isError, refetch: rq.refetch }} lines={6}>{() => rq.data && d && h ? (
         <>
           <div className={tm.top}>
-            <section className={cx(s.card, s.stackSm)} aria-labelledby="tm-event">
-              <div className={s.row} style={{ gap: 'var(--gap-2)' }}>
-                <CalendarDays {...icon} />
-                <h2 id="tm-event" className={s.h3}>{rq.data.event.title}</h2>
-              </div>
-              <p className={s.small}>{t('dates', { from: fmt(rq.data.event.from, lng, { dateStyle: 'medium' }), to: fmt(rq.data.event.to, lng, { dateStyle: 'medium' }) })}</p>
-              <p className={s.body}>{rq.data.event.whatHappened}</p>
-              <p className={s.small}>
-                <a className={s.link} href={rq.data.event.sourceUrl} target="_blank" rel="noreferrer">{t('source')} <ExternalLink size={14} aria-hidden="true" /></a>
-                {' · '}{rq.data.event.verified ? t('verified') : t('unverified')}
-              </p>
-            </section>
 
             <motion.section key={`${id}-${d.districtId}`} className={cx(s.card, tm.outcome, d.warnedAt ? tm.good : tm.none)} role="status"
               initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
+              <div className={s.titleRow}>
+                <CalendarDays {...icon} />
+                <p className={s.small} style={{ flex: 1 }}>{rq.data.event.title} · {t('dates', { from: fmt(rq.data.event.from, lng, { dateStyle: 'medium' }), to: fmt(rq.data.event.to, lng, { dateStyle: 'medium' }) })}</p>
+                <InfoTip label={t('aboutEvent')}>
+                  <p>{rq.data.event.whatHappened}</p>
+                  <p><a className={s.link} href={rq.data.event.sourceUrl} target="_blank" rel="noreferrer">{t('source')} <ExternalLink size={14} aria-hidden="true" /></a> · {rq.data.event.verified ? t('verified') : t('unverified')}</p>
+                  <p>{t('outcomeHelp')}</p>
+                </InfoTip>
+              </div>
               {d.warnedAt && d.leadHours != null ? (
                 <>
                   <p className={s.small}>{t('inPlace', { place: nameOf(d.districtId) })}</p>
@@ -138,7 +135,10 @@ export default function TimeMachine() {
 
           <section className={cx(s.card, s.stack)} aria-labelledby="tm-chart">
             <div className={cx(s.row, s.between)}>
-              <h2 id="tm-chart" className={s.h3}>{t('chartTitle', { place: nameOf(d.districtId) })}</h2>
+              <div className={s.titleRow}>
+                <h2 id="tm-chart" className={s.h3}>{t('chartTitle', { place: nameOf(d.districtId) })}</h2>
+                <InfoTip label={t('howToRead')}><p>{t('chartHelp')}</p></InfoTip>
+              </div>
               <ul className={tm.legend} aria-label={t('legend')}>
                 {BANDS.map(([lv]) => <li key={lv}><span className={cx(tm.swatch, tm[lv])} aria-hidden="true" />{t(lv)}</li>)}
               </ul>
@@ -198,7 +198,6 @@ export default function TimeMachine() {
             </dl>
           </section>
 
-          <p className={s.small}>{t('limitation', { version: rq.data.coreVersion })}</p>
         </>
       ) : null}</QueryView>
     </div>
