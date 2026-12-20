@@ -1,17 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import './i18n'
 import { api } from '../shared/api'
+import { ApprovalStatus, Approvals, type Account } from './Approval'
 import { AREA_OF, ROLES, getSession, saveSession, type Role } from '../shared/auth'
 import districtsFile from '../../../contracts/districts.json'
 
 type NewHospital = { name: string; districtId: string; lat: number; lon: number }
-type Account = {
-  userId: string; name: string; role: Role; scopeId: string; status: 'new' | 'pending' | 'approved' | 'rejected'
-  createdAt?: string; reason?: string; newHospital?: NewHospital
-}
 const NOT_LISTED = '__new'
 
 const focus = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-amber-600'
@@ -111,52 +108,6 @@ function NewHospitalFields({ value, onChange }: { value: NewHospital; onChange: 
   )
 }
 
-/** Approval queue. The API returns only the sign-ups this user may decide (super-admin: all; hospital admin: own staff). */
-export function Approvals() {
-  const { t, i18n } = useTranslation('admin')
-  const { t: tc } = useTranslation()
-  const qc = useQueryClient()
-  const q = useQuery({ queryKey: ['pending'], queryFn: () => api<{ items: Account[] }>('/accounts/pending') })
-  const [reasons, setReasons] = useState<Record<string, string>>({})
-  const [done, setDone] = useState('')
-  const decide = useMutation({
-    mutationFn: ({ a, verb }: { a: Account; verb: 'approve' | 'reject' }) =>
-      api<Account>(`/accounts/${a.userId}/${verb}`, verb === 'reject' && reasons[a.userId] ? { method: 'POST', body: JSON.stringify({ reason: reasons[a.userId] }) } : { method: 'POST' }),
-    onSuccess: (a) => {
-      setDone(t('done', { name: a.name, status: t(a.status) }))
-      qc.invalidateQueries({ queryKey: ['pending'] })
-    },
-  })
-  const lng = i18n.language === 'hi' ? 'hi-IN' : 'en-IN'
-
-  return (
-    <section className="space-y-4">
-      <h1 className="text-2xl font-bold">{t('approvals')}</h1>
-      <p role="status">{done}</p>
-      {q.isLoading && <p role="status">{t('loading')}</p>}
-      {q.isError && <p role="alert" className="text-red-800">{t('error')}</p>}
-      {decide.isError && <p role="alert" className="text-red-800">{t('failed')}</p>}
-      {q.data?.items.length === 0 && <p>{t('none')}</p>}
-      <ul className="space-y-3">
-        {q.data?.items.map((a) => (
-          <li key={a.userId} className="rounded-2xl border border-stone-200 bg-white p-4">
-            <p className="text-lg font-semibold">{a.name}</p>
-            <p>{tc(`roles.${a.role}`)} · {a.newHospital ? t('newHospitalScope', { name: a.newHospital.name, district: a.newHospital.districtId }) : t('scope', { scope: a.scopeId })}</p>
-            {a.createdAt && <p className="text-sm text-stone-600">{t('since', { time: new Date(a.createdAt).toLocaleString(lng, { dateStyle: 'medium', timeStyle: 'short' }) })}</p>}
-            <label htmlFor={`r-${a.userId}`} className="mt-2 block text-sm font-medium">{t('reason', { name: a.name })}</label>
-            <input id={`r-${a.userId}`} maxLength={500} value={reasons[a.userId] ?? ''} className={field}
-              onChange={(e) => setReasons({ ...reasons, [a.userId]: e.target.value })} />
-            <div className="mt-3 flex gap-2">
-              <button type="button" disabled={decide.isPending} onClick={() => decide.mutate({ a, verb: 'approve' })} className={`${btn} bg-amber-700 text-white hover:bg-amber-800`}>{t('approve')}</button>
-              <button type="button" disabled={decide.isPending} onClick={() => decide.mutate({ a, verb: 'reject' })} className={`${btn} border border-stone-400 text-stone-800`}>{t('reject')}</button>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
 /** Sign-up form. Locally it first gets a dev token for a fresh user; on AWS the Cognito session is already there. */
 /** Staff ask for access from their signed-in email account; without one, create it first. */
 export function Signup() {
@@ -179,9 +130,6 @@ function SignupForm() {
   const shown = result ?? me.data ?? null
   const ready = role === 'citizen' || !!scopeId || (newHospital?.name.trim().length ?? 0) >= 3
 
-  async function checkAgain() {
-    setResult((await me.refetch()).data ?? result)
-  }
   async function continueAs(a: Account) {
     setBusy(true)
     setError(false)
@@ -214,16 +162,10 @@ function SignupForm() {
   if (me.isPending) return <p role="status" className="text-center">{t('loading')}</p>  // don't offer a second sign-up
   if (shown) {
     return (
-      <section className="mx-auto max-w-sm space-y-4 rounded-2xl border border-amber-200 bg-white p-6" aria-live="polite">
-        <p className="text-lg">{t(shown.status === 'pending' ? 'pending' : shown.status === 'rejected' ? 'rejectedMsg' : 'welcome')}</p>
-        {shown.status === 'rejected' && shown.reason && <p className="text-stone-700">{shown.reason}</p>}
-        {shown.status === 'pending' && (
-          <button type="button" onClick={checkAgain} disabled={me.isFetching} className={`${btn} w-full border-2 border-amber-700 text-amber-900`}>{t('checkApproval')}</button>
-        )}
-        {shown.status === 'approved' && (
-          <button type="button" onClick={() => continueAs(shown)} disabled={busy} className={`${btn} w-full bg-amber-700 text-white disabled:opacity-60`}>{t('continue')}</button>
-        )}
-      </section>
+      <>
+        <ApprovalStatus account={shown} busy={busy} onContinue={() => continueAs(shown)} />
+        {error && <p role="alert" className="text-center" style={{ color: 'var(--danger)' }}>{t('signupFailed')}</p>}
+      </>
     )
   }
   return (
@@ -246,4 +188,5 @@ function SignupForm() {
   )
 }
 
+export { Approvals }
 export default Approvals
