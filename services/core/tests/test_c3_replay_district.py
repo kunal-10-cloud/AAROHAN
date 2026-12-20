@@ -102,3 +102,24 @@ def test_district_overview_includes_surge_alerts(monkeypatch):
     check("getDistrictOverview", r)
     surge = [x for x in json.loads(r["body"])["alerts"] if x["kind"] == "surgeForecast"]
     assert len(surge) == 1 and surge[0]["capacityRatio"] == 0.91 and surge[0]["hospitalId"] == "UP-KNP-H01"
+
+
+def test_documented_onset_warned():
+    # Clean air, danger from hour 30; the source dates the event 12 Nov at 02:00.
+    aqi = [80] * 30 + [380] * 40
+    r = district_replay("DL-NDL", _rows(aqi), ("2024-11-11", "2024-11-12"), onset="2024-11-12T02:00:00+05:30")
+    assert r["peakAt"] == "2024-11-12T02:00:00+05:30" and r["status"] == "warned"
+    assert r["warnedAt"] == "2024-11-11T06:00:00+05:30" and r["leadHours"] == 20 and r["dangerHours"] == 20
+
+
+def test_documented_day_without_hour_uses_first_danger_hour_that_day():
+    # Date-only source (00:00): clean until 12 Nov 09:00, then danger; earlier spikes on 11 Nov 20:00-22:00.
+    aqi = [80] * 44 + [380] * 3 + [80] * 10 + [380] * 10
+    r = district_replay("DL-NDL", _rows(aqi), ("2024-11-11", "2024-11-12"), onset="2024-11-12T00:00:00+05:30")
+    assert r["peakAt"] == "2024-11-12T09:00:00+05:30"
+    assert r["warnedAt"] == "2024-11-11T20:00:00+05:30" and r["leadHours"] == 13 and r["dangerHours"] == 3
+
+
+def test_documented_onset_missed():
+    r = district_replay("DL-NDL", _rows([80] * 60), ("2024-11-11", "2024-11-12"), onset="2024-11-11T12:00:00+05:30")
+    assert r["status"] == "missed" and r["warnedAt"] is None and r["leadHours"] is None

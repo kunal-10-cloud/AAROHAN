@@ -16,8 +16,8 @@ const EXAMPLE = [
   { id: 'DL-NDL', name: 'New Delhi', aqi: 221, minTempC: 14.4, visM: 6300 },
   { id: 'UP-LKO', name: 'Lucknow', aqi: 294, minTempC: 14.9, visM: 4920 },
 ]
-// From GET /replay?eventId=north-india-coldwave-jan-2024, UP-KNP leadHours.
-const KANPUR_LEAD_HOURS = 47
+// From GET /replay?eventId=north-india-coldwave-jan-2024, UP-KNP leadHours (documented-day definition).
+const KANPUR_LEAD_HOURS = 43
 
 const DISTRICTS = [...districtsFile.districts].sort((a, b) => a.name.localeCompare(b.name))
 type Reading = { ts: string; aqiIn?: number | null; tempC?: number | null; visibilityM?: number | null }

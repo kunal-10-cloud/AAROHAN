@@ -1007,6 +1007,7 @@ components:
         type: {type: string, enum: [aqiPeak, coldWave, fog]}
         from: {type: string, format: date}
         to: {type: string, format: date}
+        onsetAt: {type: string, format: date-time, description: "Documented time of the event from sourceUrl (the date; the hour only where the source gives one, else 00:00)"}
         whatHappened: {type: string}
         sourceUrl: {type: string, format: uri}
         verified: {type: boolean, description: Dates checked against sourceUrl}
@@ -1033,10 +1034,12 @@ components:
             additionalProperties: false
             properties:
               districtId: {$ref: '#/components/schemas/DistrictId'}
-              peakAt: {type: string, format: date-time, description: Top-scoring hour inside the event window}
+              peakAt: {type: string, format: date-time, description: "First danger hour on the documented day (onsetAt), or without one the top-scoring hour inside the window"}
               peakScore: {type: integer, minimum: 0, maximum: 100}
               warnedAt: {type: [string, 'null'], format: date-time, description: First danger hour within 72 h before the peak}
-              leadHours: {type: [integer, 'null'], minimum: 0}
+              leadHours: {type: [integer, 'null'], minimum: 0, description: Only when status is warned}
+              status: {type: string, enum: [warned, missed], description: "missed: no danger hour on the documented day"}
+              dangerHours: {type: integer, minimum: 0, description: Danger hours in the 72 h before the peak (how often the alarm was on)}
               hours:
                 type: array
                 items:

@@ -6,7 +6,7 @@ import { api } from '../shared/api'
 
 type Level = 'safe' | 'caution' | 'high' | 'danger'
 type Hour = { ts: string; score: number; level: Level; top: string; aqiIn: number | null; windChillC: number; visibilityM: number | null }
-type DistrictReplay = { districtId: string; peakAt: string; peakScore: number; warnedAt: string | null; leadHours: number | null; hours: Hour[] }
+type DistrictReplay = { districtId: string; peakAt: string; peakScore: number; warnedAt: string | null; leadHours: number | null; status?: 'warned' | 'missed'; dangerHours?: number; hours: Hour[] }
 type ReplayEvent = { eventId: string; title: string; from: string; to: string; whatHappened: string; sourceUrl: string; verified: boolean; districtIds: string[] }
 type Replay = { event: ReplayEvent; coreVersion: string; districts: DistrictReplay[] }
 
@@ -75,6 +75,7 @@ export default function TimeMachine() {
           <p className={`rounded-2xl p-4 text-lg font-bold ${d.warnedAt ? 'bg-red-50 text-red-900' : 'bg-stone-100'}`} role="status">
             {d.warnedAt ? t('warned', { time: fmt(d.warnedAt, i18n.language), hours: d.leadHours }) : t('notWarned')}
             <span className="block text-sm font-normal">{t('peak', { score: d.peakScore, time: fmt(d.peakAt, i18n.language) })}</span>
+            {d.warnedAt && d.dangerHours != null && <span className="block text-sm font-normal">{t('alarmLoad', { n: d.dangerHours })}</span>}
           </p>
 
           <div className="relative flex h-28 items-end gap-px rounded-card border border-line bg-white p-1" aria-hidden="true">
